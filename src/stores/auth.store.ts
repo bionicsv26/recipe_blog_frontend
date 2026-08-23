@@ -55,6 +55,10 @@ export const useAuthStore = defineStore('auth', () => {
   };
 
   // Actions
+  const setUser = (userData: UserProfile | null) => {
+    user.value = userData;
+  };
+
   const setAuthData = (token: string, refreshToken: string, userData?: UserProfile) => {
     accessToken.value = token;
     tokenStorage.setTokens(token, refreshToken);
@@ -90,7 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       user.value = await authApi.getProfile();
     } catch {
-      logout();
+      await logout();
     }
   };
 
@@ -140,5 +144,6 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     initAuth,
     setAuthData,
+    setUser,
   };
 });
