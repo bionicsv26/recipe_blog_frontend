@@ -2,17 +2,24 @@
     setup
     lang="ts"
 >
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 
 const router = useRouter();
 const authStore = useAuthStore();
 
+const searchQuery = ref('');
 const isAuthenticated = computed(() => authStore.isAuthenticated);
 const user = computed(() => authStore.user);
 const isChef = computed(() => authStore.isChef);
 const isAdmin = computed(() => authStore.isAdmin);
+
+const handleSearch = () => {
+  if (searchQuery.value.trim()) {
+    router.push({path: '/', query: {search: searchQuery.value.trim()}});
+  }
+};
 
 const handleLogout = async () => {
   await authStore.logout();
@@ -21,20 +28,38 @@ const handleLogout = async () => {
 
 <template>
   <div class="min-h-screen flex flex-col bg-gray-50 text-gray-900">
-    <!-- Шапка сайта -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <!-- Логотип -->
         <RouterLink
             to="/"
-            class="text-xl font-bold text-orange-600 flex items-center gap-2"
+            class="text-xl font-bold text-orange-600 flex items-center gap-2 shrink-0"
         >
-          <font-awesome-icon icon="utensils" />
+          <font-awesome-icon :icon="['fas', 'utensils']" />
           <span>RecipeBlog</span>
         </RouterLink>
 
+        <!-- Поисковая строка -->
+        <div class="flex-1 max-w-md hidden sm:block">
+          <form
+              @submit.prevent="handleSearch"
+              class="relative"
+          >
+            <input
+                v-model="searchQuery"
+                type="search"
+                placeholder="Поиск рецептов или ингредиентов..."
+                class="w-full bg-gray-100 border border-transparent rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none transition"
+            />
+            <font-awesome-icon
+                :icon="['fas', 'magnifying-glass']"
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"
+            />
+          </form>
+        </div>
+
         <!-- Навигация -->
-        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+        <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-gray-600">
           <RouterLink
               to="/"
               class="hover:text-orange-600 transition"
@@ -63,9 +88,12 @@ const handleLogout = async () => {
         <!-- Блок профиля / Входа -->
         <div class="flex items-center gap-3">
           <template v-if="isAuthenticated">
-            <span class="text-sm font-medium text-gray-700 hidden sm:inline">
+            <RouterLink
+                to="/cabinet/profile"
+                class="text-sm font-medium text-gray-700 hover:text-orange-600 transition hidden sm:inline"
+            >
               {{ user?.profile?.username || user?.email }}
-            </span>
+            </RouterLink>
             <button
                 @click="handleLogout"
                 class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
@@ -91,12 +119,10 @@ const handleLogout = async () => {
       </div>
     </header>
 
-    <!-- Основной контент страницы -->
     <main class="flex-1">
       <slot />
     </main>
 
-    <!-- Футер -->
     <footer class="bg-white border-t border-gray-200 py-6 text-center text-sm text-gray-500">
       <div class="max-w-7xl mx-auto px-4">
         &copy; 2026 RecipeBlog. Все права защищены.
