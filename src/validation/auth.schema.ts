@@ -50,3 +50,20 @@ export const forgotPasswordSchema = z.object({
 });
 
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(1, 'Пароль обязателен')
+      .min(8, 'Пароль должен быть не менее 8 символов')
+      .regex(/[A-Z]/, 'Пароль должен содержать хотя бы одну заглавную букву')
+      .regex(/[0-9]/, 'Пароль должен содержать хотя бы одну цифру'),
+    confirmPassword: z.string().min(1, 'Подтвердите пароль'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Пароли не совпадают',
+    path: ['confirmPassword'],
+  });
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
