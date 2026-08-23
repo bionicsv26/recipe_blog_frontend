@@ -53,6 +53,15 @@ const routes: RouteRecordRaw[] = [
     meta: {guestOnly: true, layout: 'auth'},
   },
   {
+    path: '/auth/forgot-password',
+    name: 'forgot-password',
+    component: () => import('@/pages/ForgotPasswordPage.vue'),
+    meta: {
+      guestOnly: true,
+      layout: 'auth',
+    },
+  },
+  {
     path: '/forbidden',
     name: 'forbidden',
     component: () => import('@/pages/ForbiddenPage.vue'),

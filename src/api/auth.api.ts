@@ -25,4 +25,13 @@ export const authApi = {
     const response = await apiClient.get<UserProfile>('/auth/me');
     return response.data;
   },
+
+  forgotPassword: async (dto: ForgotPasswordFormValues): Promise<{
+    message: string
+  }> => {
+    const response = await apiClient.post<{
+      message: string
+    }>('/auth/forgot-password', dto);
+    return response.data;
+  },
 };
