@@ -1,0 +1,144 @@
+import {defineStore} from 'pinia';
+import {ref, computed} from 'vue';
+import {jwtDecode} from 'jwt-decode';
+import {authApi} from '@/api/auth.api';
+import {tokenStorage} from '@/utils/token';
+import {router} from '@/router';
+import {
+  Role,
+  type UserProfile,
+  type JwtPayload,
+  type LoginDto,
+  type RegisterDto,
+} from '@/types/auth.types';
+
+export const useAuthStore = defineStore('auth', () => {
+  // State
+  const user = ref<UserProfile | null>(null);
+  const accessToken = ref<string | null>(tokenStorage.getAccessToken());
+  const isLoading = ref<boolean>(false);
+  const isInitialized = ref<boolean>(false);
+
+  // Getters
+  const isAuthenticated = computed<boolean>(() => !!accessToken.value);
+
+  const currentRole = computed<Role | null>(() => {
+    if (user.value) return user.value.role;
+    if (accessToken.value) {
+      try {
+        const decoded = jwtDecode<JwtPayload>(accessToken.value);
+        return decoded.role;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+
+  const isAdmin = computed<boolean>(() => currentRole.value === Role.ADMIN);
+  const isModerator = computed<boolean>(
+    () => currentRole.value === Role.ADMIN || currentRole.value === Role.MODERATOR,
+  );
+  const isChef = computed<boolean>(
+    () =>
+      currentRole.value === Role.ADMIN ||
+      currentRole.value === Role.MODERATOR ||
+      currentRole.value === Role.CHEF,
+  );
+
+  const hasRole = (role: Role | Role[]): boolean => {
+    if (!currentRole.value) return false;
+    if (Array.isArray(role)) {
+      return role.includes(currentRole.value);
+    }
+    return currentRole.value === role;
+  };
+
+  // Actions
+  const setAuthData = (token: string, refreshToken: string, userData?: UserProfile) => {
+    accessToken.value = token;
+    tokenStorage.setTokens(token, refreshToken);
+
+    if (userData) {
+      user.value = userData;
+    }
+  };
+
+  const login = async (dto: LoginDto): Promise<void> => {
+    isLoading.value = true;
+    try {
+      const data = await authApi.login(dto);
+      setAuthData(data.accessToken, data.refreshToken, data.user);
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const register = async (dto: RegisterDto): Promise<void> => {
+    isLoading.value = true;
+    try {
+      const data = await authApi.register(dto);
+      setAuthData(data.accessToken, data.refreshToken, data.user);
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const fetchProfile = async (): Promise<void> => {
+    if (!accessToken.value) return;
+
+    try {
+      user.value = await authApi.getProfile();
+    } catch {
+      logout();
+    }
+  };
+
+  const logout = async (): Promise<void> => {
+    try {
+      if (accessToken.value) {
+        await authApi.logout();
+      }
+    } catch {
+      // Игнорируем сетевые ошибки при логауте
+    } finally {
+      user.value = null;
+      accessToken.value = null;
+      tokenStorage.clearTokens();
+      router.push({name: 'login'});
+    }
+  };
+
+  const initAuth = async (): Promise<void> => {
+    if (isInitialized.value) return;
+
+    const token = tokenStorage.getAccessToken();
+    if (token) {
+      accessToken.value = token;
+      await fetchProfile();
+    }
+    isInitialized.value = true;
+  };
+
+  return {
+    // State
+    user,
+    accessToken,
+    isLoading,
+    isInitialized,
+    // Getters
+    isAuthenticated,
+    currentRole,
+    isAdmin,
+    isModerator,
+    isChef,
+    hasRole,
+    // Actions
+    login,
+    register,
+    fetchProfile,
+    logout,
+    initAuth,
+    setAuthData,
+  };
+});
