@@ -9,7 +9,7 @@ import {
   updateProfileSchema,
   type UpdateProfileFormValues
 } from '@/validation/profile.schema';
-import {AppButton, AppInput} from '@/components/ui';
+import {AppButton, AppInput, ImageUploader} from '@/components/ui';
 
 const authStore = useAuthStore();
 const user = computed(() => authStore.user);
@@ -19,8 +19,11 @@ const form = reactive<UpdateProfileFormValues>({
   firstName: '',
   lastName: '',
   bio: '',
+  avatarUrl: null,
 });
 
+const avatarFile = ref<File | null>(null);
+const isUploadingAvatar = ref<boolean>(false);
 const errors = reactive<Partial<Record<keyof UpdateProfileFormValues, string>>>({});
 const isSaving = ref<boolean>(false);
 const successMessage = ref<string | null>(null);
@@ -30,6 +33,7 @@ const fillFormFromUser = () => {
   if (user.value) {
     form.username = user.value.profile?.username || '';
     form.bio = user.value.profile?.bio || '';
+    form.avatarUrl = user.value.profile?.avatarUrl || null;
   }
 };
 
@@ -41,6 +45,32 @@ const clearFieldError = (field: keyof UpdateProfileFormValues) => {
   errors[field] = undefined;
   serverError.value = null;
   successMessage.value = null;
+};
+
+const handleAvatarSelected = async (file: File | null) => {
+  if (!file) {
+    form.avatarUrl = null;
+    return;
+  }
+
+  isUploadingAvatar.value = true;
+  serverError.value = null;
+
+  try {
+    const {avatarUrl} = await userApi.uploadAvatar(file);
+    form.avatarUrl = avatarUrl;
+    successMessage.value = 'Аватар успешно загружен. Сохраните изменения профиля.';
+  } catch (err: any) {
+    serverError.value = err.response?.data?.message || 'Не удалось загрузить изображение аватара';
+    avatarFile.value = null;
+  } finally {
+    isUploadingAvatar.value = false;
+  }
+};
+
+const removeCurrentAvatar = () => {
+  form.avatarUrl = null;
+  avatarFile.value = null;
 };
 
 const handleSaveProfile = async () => {
@@ -86,7 +116,7 @@ const handleSaveProfile = async () => {
     <div class="mb-6 border-b border-gray-100 pb-4">
       <h1 class="text-xl font-bold text-gray-900">Настройки профиля</h1>
       <p class="text-sm text-gray-500 mt-0.5">
-        Управляйте персональной информацией и отображаемым именем
+        Управляйте персональной информацией, аватаром и отображаемым именем
       </p>
     </div>
 
@@ -113,12 +143,64 @@ const handleSaveProfile = async () => {
       <span>{{ serverError }}</span>
     </div>
 
+    <!-- Блок аватара -->
+    <div class="mb-8 p-5 bg-gray-50/70 border border-gray-100 rounded-2xl">
+      <h2 class="text-sm font-semibold text-gray-800 mb-4">Фотография профиля
+      </h2>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+        <div class="relative group">
+          <div
+              v-if="form.avatarUrl"
+              class="w-24 h-24 rounded-full overflow-hidden border-2 border-orange-500 shadow-sm"
+          >
+            <img
+                :src="form.avatarUrl"
+                alt="Аватар"
+                class="w-full h-full object-cover"
+            />
+          </div>
+          <div
+              v-else
+              class="w-24 h-24 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-2xl border-2 border-orange-200"
+          >
+            {{ (form.username || user?.email || 'U')[0].toUpperCase() }}
+          </div>
+
+          <button
+              v-if="form.avatarUrl"
+              type="button"
+              class="absolute -top-1 -right-1 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center text-xs shadow hover:bg-red-700 transition"
+              title="Удалить текущий аватар"
+              @click="removeCurrentAvatar"
+          >
+            <font-awesome-icon :icon="['fas', 'xmark']" />
+          </button>
+        </div>
+
+        <div class="flex-1 w-full max-w-sm">
+          <ImageUploader
+              v-model="avatarFile"
+              label="Загрузить новое фото"
+              :disabled="isUploadingAvatar"
+              @update:model-value="handleAvatarSelected"
+          />
+          <p
+              v-if="isUploadingAvatar"
+              class="text-xs text-orange-600 mt-1 font-medium animate-pulse"
+          >
+            Загрузка на сервер...
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Форма текстовых данных -->
     <form
         @submit.prevent="handleSaveProfile"
         class="space-y-4"
         novalidate
     >
-      <!-- Email (Только чтение) -->
       <AppInput
           :model-value="user?.email || ''"
           label="Электронная почта"
@@ -127,7 +209,6 @@ const handleSaveProfile = async () => {
           hint="Email привязан к аккаунту и не подлежит изменению"
       />
 
-      <!-- Имя пользователя (Никнейм) -->
       <AppInput
           v-model="form.username"
           label="Имя пользователя"
@@ -155,7 +236,6 @@ const handleSaveProfile = async () => {
         />
       </div>
 
-      <!-- Биография / О себе -->
       <div class="flex flex-col gap-1.5 text-left">
         <label
             for="profile-bio"
@@ -189,7 +269,7 @@ const handleSaveProfile = async () => {
         <AppButton
             type="submit"
             :loading="isSaving"
-            :disabled="isSaving"
+            :disabled="isSaving || isUploadingAvatar"
         >
           Сохранить изменения
         </AppButton>
