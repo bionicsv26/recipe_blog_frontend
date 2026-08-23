@@ -6,6 +6,6 @@ declare module 'vue-router' {
     requiresAuth?: boolean;
     guestOnly?: boolean;
     roles?: Role[];
-    layout?: 'default' | 'auth';
+    layout?: 'default' | 'auth' | 'cabinet';
   }
 }
