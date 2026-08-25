@@ -90,10 +90,16 @@ const handleLogout = async () => {
           <template v-if="isAuthenticated">
             <RouterLink
                 to="/cabinet/profile"
-                class="text-sm font-medium text-gray-700 hover:text-orange-600 transition hidden sm:inline"
+                class="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-orange-600 transition"
             >
-              {{ user?.profile?.username || user?.email }}
+              <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">
+                {{
+                  authStore.displayName ? authStore.displayName[0].toUpperCase() : 'U'
+                }}
+              </div>
+              <span class="hidden sm:inline">{{ authStore.displayName }}</span>
             </RouterLink>
+
             <button
                 @click="handleLogout"
                 class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"

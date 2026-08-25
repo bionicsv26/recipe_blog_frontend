@@ -2,6 +2,7 @@ import {defineStore} from 'pinia';
 import {ref, computed} from 'vue';
 import {jwtDecode} from 'jwt-decode';
 import {authApi} from '@/api/auth.api';
+import {userApi} from '@/api/user.api';
 import {tokenStorage} from '@/utils/token';
 import {router} from '@/router';
 import {
@@ -46,6 +47,20 @@ export const useAuthStore = defineStore('auth', () => {
       currentRole.value === Role.CHEF,
   );
 
+  const displayName = computed<string>(() => {
+    if (!user.value) return '';
+    return (
+      user.value.profile?.username ||
+      user.value.username ||
+      user.value.email.split('@')[0]
+    );
+  });
+
+  const avatarUrl = computed<string | null>(() => {
+    if (!user.value) return null;
+    return user.value.profile?.avatarUrl || user.value.avatarUrl || null;
+  });
+
   const hasRole = (role: Role | Role[]): boolean => {
     if (!currentRole.value) return false;
     if (Array.isArray(role)) {
@@ -59,9 +74,13 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = userData;
   };
 
-  const setAuthData = (token: string, refreshToken: string, userData?: UserProfile) => {
+  const setAuthData = (token: string, refreshToken?: string, userData?: UserProfile) => {
     accessToken.value = token;
-    tokenStorage.setTokens(token, refreshToken);
+    if (refreshToken) {
+      tokenStorage.setTokens(token, refreshToken);
+    } else {
+      tokenStorage.setAccessToken(token);
+    }
 
     if (userData) {
       user.value = userData;
@@ -73,6 +92,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const data = await authApi.login(dto);
       setAuthData(data.accessToken, data.refreshToken, data.user);
+      if (!data.user) {
+        await fetchProfile();
+      }
     } finally {
       isLoading.value = false;
     }
@@ -83,6 +105,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const data = await authApi.register(dto);
       setAuthData(data.accessToken, data.refreshToken, data.user);
+      if (!data.user) {
+        await fetchProfile();
+      }
     } finally {
       isLoading.value = false;
     }
@@ -90,9 +115,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   const fetchProfile = async (): Promise<void> => {
     if (!accessToken.value) return;
-
     try {
-      user.value = await authApi.getProfile();
+      user.value = await userApi.getProfile();
     } catch {
       await logout();
     }
@@ -136,6 +160,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     isModerator,
     isChef,
+    displayName,
+    avatarUrl,
     hasRole,
     // Actions
     login,

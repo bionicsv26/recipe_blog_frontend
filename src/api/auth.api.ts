@@ -2,8 +2,8 @@ import apiClient from './client';
 import type {
   LoginDto,
   RegisterDto,
+  ForgotPasswordFormValues,
   AuthResponse,
-  UserProfile
 } from '@/types/auth.types';
 
 export const authApi = {
@@ -19,11 +19,6 @@ export const authApi = {
 
   logout: async (): Promise<void> => {
     await apiClient.post('/auth/logout');
-  },
-
-  getProfile: async (): Promise<UserProfile> => {
-    const response = await apiClient.get<UserProfile>('/auth/me');
-    return response.data;
   },
 
   forgotPassword: async (dto: ForgotPasswordFormValues): Promise<{

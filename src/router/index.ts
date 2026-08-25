@@ -94,35 +94,21 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
 
+  // Дожидаемся инициализации токена и профиля при первой загрузке или F5
   if (!authStore.isInitialized) {
     await authStore.initAuth();
   }
 
-  const {isAuthenticated, hasRole} = authStore;
+  const isAuthenticated = authStore.isAuthenticated;
 
-  // 1. Маршрут только для гостей
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    return {name: 'login', query: {redirect: to.fullPath}};
+  }
+
   if (to.meta.guestOnly && isAuthenticated) {
     return {name: 'home'};
   }
 
-  // 2. Требуется авторизация
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    return {
-      name: 'login',
-      query: {redirect: to.fullPath},
-    };
-  }
-
-  // 3. Проверка прав по ролям
-  if (to.meta.roles && to.meta.roles.length > 0) {
-    const hasRequiredRole = to.meta.roles.some((role) => hasRole(role));
-
-    if (!hasRequiredRole) {
-      return {name: 'forbidden'};
-    }
-  }
-
-  // Разрешить переход дальше
   return true;
 });
 

@@ -2,7 +2,7 @@
     setup
     lang="ts"
 >
-import {computed, onMounted, reactive, ref} from 'vue';
+import {computed, onMounted, reactive, ref, watch} from 'vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {userApi} from '@/api/user.api';
 import {
@@ -30,16 +30,27 @@ const successMessage = ref<string | null>(null);
 const serverError = ref<string | null>(null);
 
 const fillFormFromUser = () => {
-  if (user.value) {
-    form.username = user.value.profile?.username || '';
-    form.bio = user.value.profile?.bio || '';
-    form.avatarUrl = user.value.profile?.avatarUrl || null;
-  }
+  if (!user.value) return;
+
+  const rawUser = user.value as any;
+  form.username = rawUser.profile?.username || rawUser.username || '';
+  form.firstName = rawUser.profile?.firstName || rawUser.firstName || '';
+  form.lastName = rawUser.profile?.lastName || rawUser.lastName || '';
+  form.bio = rawUser.profile?.bio || rawUser.bio || '';
+  form.avatarUrl = rawUser.profile?.avatarUrl || rawUser.avatarUrl || null;
 };
 
 onMounted(() => {
   fillFormFromUser();
 });
+
+watch(
+    () => user.value,
+    () => {
+      fillFormFromUser();
+    },
+    {immediate: true},
+);
 
 const clearFieldError = (field: keyof UpdateProfileFormValues) => {
   errors[field] = undefined;
@@ -57,9 +68,9 @@ const handleAvatarSelected = async (file: File | null) => {
   serverError.value = null;
 
   try {
-    const {avatarUrl} = await userApi.uploadAvatar(file);
-    form.avatarUrl = avatarUrl;
-    successMessage.value = 'Аватар успешно загружен. Сохраните изменения профиля.';
+    const res = await userApi.uploadAvatar(file);
+    form.avatarUrl = res.url;
+    successMessage.value = 'Аватар загружен. Нажмите «Сохранить изменения» для применения.';
   } catch (err: any) {
     serverError.value = err.response?.data?.message || 'Не удалось загрузить изображение аватара';
     avatarFile.value = null;
@@ -95,15 +106,16 @@ const handleSaveProfile = async () => {
 
   isSaving.value = true;
   try {
-    authStore.setUser(await userApi.updateProfile(result.data));
-    successMessage.value = 'Профиль успешно обновлен';
+    const updated = await userApi.updateProfile(result.data);
+    authStore.setUser(updated);
+    successMessage.value = 'Профиль успешно сохранен';
   } catch (err: any) {
     if (err.response?.data?.message) {
       serverError.value = Array.isArray(err.response.data.message)
           ? err.response.data.message[0]
           : err.response.data.message;
     } else {
-      serverError.value = 'Не удалось обновить профиль. Попробуйте позже.';
+      serverError.value = 'Не удалось сохранить профиль. Попробуйте позже.';
     }
   } finally {
     isSaving.value = false;
@@ -127,7 +139,7 @@ const handleSaveProfile = async () => {
     >
       <font-awesome-icon
           :icon="['fas', 'circle-check']"
-          class="text-green-500"
+          class="text-green-500 shrink-0"
       />
       <span>{{ successMessage }}</span>
     </div>
@@ -138,7 +150,7 @@ const handleSaveProfile = async () => {
     >
       <font-awesome-icon
           :icon="['fas', 'circle-exclamation']"
-          class="text-red-500"
+          class="text-red-500 shrink-0"
       />
       <span>{{ serverError }}</span>
     </div>
@@ -152,7 +164,7 @@ const handleSaveProfile = async () => {
         <div class="relative group">
           <div
               v-if="form.avatarUrl"
-              class="w-24 h-24 rounded-full overflow-hidden border-2 border-orange-500 shadow-sm"
+              class="w-24 h-24 rounded-full overflow-hidden border-2 border-orange-500 shadow-sm bg-white"
           >
             <img
                 :src="form.avatarUrl"
@@ -162,9 +174,9 @@ const handleSaveProfile = async () => {
           </div>
           <div
               v-else
-              class="w-24 h-24 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-2xl border-2 border-orange-200"
+              class="w-24 h-24 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-2xl border-2 border-orange-200 select-none"
           >
-            {{ (form.username || user?.email || 'U')[0].toUpperCase() }}
+            {{ (form.username || user?.email || 'U')[0]?.toUpperCase() }}
           </div>
 
           <button
@@ -195,7 +207,7 @@ const handleSaveProfile = async () => {
       </div>
     </div>
 
-    <!-- Форма текстовых данных -->
+    <!-- Форма профиля -->
     <form
         @submit.prevent="handleSaveProfile"
         class="space-y-4"
