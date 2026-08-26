@@ -12,6 +12,7 @@ import {
 } from '@/schemas/recipe.schema';
 import type {Category, Tag} from '@/types/recipe';
 import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
+import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
 
 const route = useRoute();
 const router = useRouter();
@@ -30,6 +31,7 @@ const isSubmitting = ref(false);
 const isUploadingCover = ref(false);
 const uploadingStepIndex = ref<number | null>(null);
 const isPreviewOpen = ref(false);
+const isBannerVisible = ref(false);
 
 // Форма
 const form = reactive<RecipeFormValues>({
@@ -52,6 +54,16 @@ const form = reactive<RecipeFormValues>({
 
 const errors = ref<Record<string, string>>({});
 const serverError = ref<string | null>(null);
+
+// Ключ для localStorage и автосохранение
+const storageKey = computed(() =>
+    isEditMode.value ? `recipe_draft_${route.params.slug}` : 'recipe_draft_new',
+);
+
+const {hasDraft, restoreDraft, clearDraft} = useRecipeAutoSave(form, {
+  storageKey: storageKey.value,
+  delayMs: 800,
+});
 
 onMounted(async () => {
   isPageLoading.value = true;
@@ -90,6 +102,8 @@ onMounted(async () => {
             imageUrl: s.imageUrl || ''
           }))
           : [{stepNumber: 1, description: '', imageUrl: ''}];
+    } else if (hasDraft.value) {
+      isBannerVisible.value = true;
     }
   } catch (err: any) {
     serverError.value = err.response?.data?.message || 'Не удалось загрузить данные';
@@ -98,7 +112,21 @@ onMounted(async () => {
   }
 });
 
-// --- Работа с ингредиентами ---
+// Восстановление и сброс черновика
+function applyRestoredDraft() {
+  const saved = restoreDraft();
+  if (saved) {
+    Object.assign(form, saved);
+  }
+  isBannerVisible.value = false;
+}
+
+function discardDraft() {
+  clearDraft();
+  isBannerVisible.value = false;
+}
+
+// Управление ингредиентами
 function addIngredient() {
   form.ingredients.push({name: '', amount: 100, unit: 'г'});
 }
@@ -117,7 +145,7 @@ function moveIngredient(index: number, direction: 'up' | 'down') {
   form.ingredients.splice(targetIndex, 0, moved);
 }
 
-// --- Работа с шагами ---
+// Управление шагами
 function addStep() {
   form.steps.push({
     stepNumber: form.steps.length + 1,
@@ -148,7 +176,7 @@ function reindexSteps() {
   });
 }
 
-// --- Работа с тегами ---
+// Управление тегами
 function addTag() {
   const clean = tagInput.value.trim().toLowerCase();
   if (clean && !form.tags.includes(clean) && form.tags.length < 10) {
@@ -161,7 +189,7 @@ function removeTag(tagToRemove: string) {
   form.tags = form.tags.filter((t) => t !== tagToRemove);
 }
 
-// --- Загрузка фото в MinIO ---
+// Загрузка изображений в MinIO
 async function handleCoverUpload(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (!file) return;
@@ -206,7 +234,7 @@ async function handleStepImageUpload(event: Event, stepIndex: number) {
   }
 }
 
-// --- Сохранение формы ---
+// Сохранение и публикация
 async function handleSubmit(isDraft = false) {
   serverError.value = null;
 
@@ -229,9 +257,11 @@ async function handleSubmit(isDraft = false) {
     if (isEditMode.value) {
       const slug = route.params.slug as string;
       const updated = await apiClient.patch(`/recipes/${slug}`, payload);
+      clearDraft();
       router.push(`/recipes/${updated.data.slug}`);
     } else {
       const created = await apiClient.post('/recipes', payload);
+      clearDraft();
       router.push(`/recipes/${created.data.slug}`);
     }
   } catch (err: any) {
@@ -258,7 +288,45 @@ async function handleSubmit(isDraft = false) {
         </div>
       </div>
 
-      <!-- Ошибка сервера -->
+      <!-- Баннер восстановления черновика из localStorage -->
+      <div
+          v-if="isBannerVisible"
+          class="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/40"
+      >
+        <div class="flex items-center gap-3">
+          <font-awesome-icon
+              :icon="['fas', 'clock-rotate-left']"
+              class="text-lg text-amber-600 dark:text-amber-400"
+          />
+          <div>
+            <div class="text-xs font-bold text-amber-900 dark:text-amber-100">
+              Найден несохраненный локальный черновик
+            </div>
+            <div class="text-[11px] text-amber-700 dark:text-amber-300">
+              Хотите восстановить ранее заполненные данные рецепта?
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+              type="button"
+              class="rounded-xl px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-900/50"
+              @click="discardDraft"
+          >
+            Удалить черновик
+          </button>
+          <button
+              type="button"
+              class="rounded-xl bg-amber-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+              @click="applyRestoredDraft"
+          >
+            Восстановить
+          </button>
+        </div>
+      </div>
+
+      <!-- Сообщение об ошибке сервера -->
       <div
           v-if="serverError"
           class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
@@ -325,7 +393,7 @@ async function handleSubmit(isDraft = false) {
             >{{ errors.description }}</span>
           </div>
 
-          <!-- Обложка рецепта -->
+          <!-- Обложка рецепта (MinIO) -->
           <div class="flex flex-col gap-2">
             <label class="text-xs font-bold uppercase text-slate-500">Главное
               фото блюда
@@ -542,7 +610,7 @@ async function handleSubmit(isDraft = false) {
                 :key="idx"
                 class="flex items-start gap-2"
             >
-              <!-- Сортировка ингредиентов -->
+              <!-- Кнопки сортировки ингредиентов -->
               <div class="flex flex-col gap-0.5 pt-0.5">
                 <button
                     type="button"
@@ -660,7 +728,7 @@ async function handleSubmit(isDraft = false) {
                 :key="sIdx"
                 class="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:flex-row dark:border-slate-800 dark:bg-slate-800/30"
             >
-              <!-- Блок номера шага и стрелок сортировки -->
+              <!-- Номер шага и кнопки сортировки -->
               <div class="flex items-center gap-2 sm:flex-col sm:justify-start">
                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-600 font-bold text-xs text-white">
                   {{ step.stepNumber }}
@@ -694,7 +762,7 @@ async function handleSubmit(isDraft = false) {
                 </div>
               </div>
 
-              <!-- Поле описания и фото -->
+              <!-- Описание и фото шага -->
               <div class="flex flex-1 flex-col gap-3">
                 <textarea
                     v-model="step.description"
