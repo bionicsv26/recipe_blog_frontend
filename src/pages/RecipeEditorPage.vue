@@ -98,6 +98,7 @@ onMounted(async () => {
   }
 });
 
+// --- Работа с ингредиентами ---
 function addIngredient() {
   form.ingredients.push({name: '', amount: 100, unit: 'г'});
 }
@@ -108,6 +109,15 @@ function removeIngredient(index: number) {
   }
 }
 
+function moveIngredient(index: number, direction: 'up' | 'down') {
+  const targetIndex = direction === 'up' ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= form.ingredients.length) return;
+
+  const [moved] = form.ingredients.splice(index, 1);
+  form.ingredients.splice(targetIndex, 0, moved);
+}
+
+// --- Работа с шагами ---
 function addStep() {
   form.steps.push({
     stepNumber: form.steps.length + 1,
@@ -119,12 +129,26 @@ function addStep() {
 function removeStep(index: number) {
   if (form.steps.length > 1) {
     form.steps.splice(index, 1);
-    form.steps.forEach((s, idx) => {
-      s.stepNumber = idx + 1;
-    });
+    reindexSteps();
   }
 }
 
+function moveStep(index: number, direction: 'up' | 'down') {
+  const targetIndex = direction === 'up' ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= form.steps.length) return;
+
+  const [moved] = form.steps.splice(index, 1);
+  form.steps.splice(targetIndex, 0, moved);
+  reindexSteps();
+}
+
+function reindexSteps() {
+  form.steps.forEach((s, idx) => {
+    s.stepNumber = idx + 1;
+  });
+}
+
+// --- Работа с тегами ---
 function addTag() {
   const clean = tagInput.value.trim().toLowerCase();
   if (clean && !form.tags.includes(clean) && form.tags.length < 10) {
@@ -137,6 +161,7 @@ function removeTag(tagToRemove: string) {
   form.tags = form.tags.filter((t) => t !== tagToRemove);
 }
 
+// --- Загрузка фото в MinIO ---
 async function handleCoverUpload(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (!file) return;
@@ -181,6 +206,7 @@ async function handleStepImageUpload(event: Event, stepIndex: number) {
   }
 }
 
+// --- Сохранение формы ---
 async function handleSubmit(isDraft = false) {
   serverError.value = null;
 
@@ -232,7 +258,7 @@ async function handleSubmit(isDraft = false) {
         </div>
       </div>
 
-      <!-- Сообщение об ошибке сервера -->
+      <!-- Ошибка сервера -->
       <div
           v-if="serverError"
           class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
@@ -244,7 +270,7 @@ async function handleSubmit(isDraft = false) {
         {{ serverError }}
       </div>
 
-      <!-- Скелетон загрузки данных при редактировании -->
+      <!-- Скелетон загрузки данных -->
       <div
           v-if="isPageLoading"
           class="flex flex-col gap-6 animate-pulse"
@@ -266,7 +292,6 @@ async function handleSubmit(isDraft = false) {
             Основная информация
           </h2>
 
-          <!-- Название -->
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold uppercase text-slate-500">Название
               блюда *
@@ -284,7 +309,6 @@ async function handleSubmit(isDraft = false) {
             >{{ errors.title }}</span>
           </div>
 
-          <!-- Краткое описание -->
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold uppercase text-slate-500">Описание
             </label>
@@ -301,7 +325,7 @@ async function handleSubmit(isDraft = false) {
             >{{ errors.description }}</span>
           </div>
 
-          <!-- Обложка рецепта (Загрузка в MinIO) -->
+          <!-- Обложка рецепта -->
           <div class="flex flex-col gap-2">
             <label class="text-xs font-bold uppercase text-slate-500">Главное
               фото блюда
@@ -351,7 +375,7 @@ async function handleSubmit(isDraft = false) {
             >{{ errors.coverImageUrl }}</span>
           </div>
 
-          <!-- Параметры времени, порций и сложности -->
+          <!-- Время, порции, сложность -->
           <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-bold uppercase text-slate-500">
@@ -491,7 +515,7 @@ async function handleSubmit(isDraft = false) {
           </div>
         </section>
 
-        <!-- 2. Динамический список ингредиентов -->
+        <!-- 2. Динамический список ингредиентов с сортировкой -->
         <section class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -518,6 +542,34 @@ async function handleSubmit(isDraft = false) {
                 :key="idx"
                 class="flex items-start gap-2"
             >
+              <!-- Сортировка ингредиентов -->
+              <div class="flex flex-col gap-0.5 pt-0.5">
+                <button
+                    type="button"
+                    :disabled="idx === 0"
+                    class="flex h-4 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
+                    title="Переместить выше"
+                    @click="moveIngredient(idx, 'up')"
+                >
+                  <font-awesome-icon
+                      :icon="['fas', 'chevron-up']"
+                      class="text-[9px]"
+                  />
+                </button>
+                <button
+                    type="button"
+                    :disabled="idx === form.ingredients.length - 1"
+                    class="flex h-4 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
+                    title="Переместить ниже"
+                    @click="moveIngredient(idx, 'down')"
+                >
+                  <font-awesome-icon
+                      :icon="['fas', 'chevron-down']"
+                      class="text-[9px]"
+                  />
+                </button>
+              </div>
+
               <div class="flex flex-1 flex-col gap-1">
                 <input
                     v-model="ing.name"
@@ -581,7 +633,7 @@ async function handleSubmit(isDraft = false) {
           </div>
         </section>
 
-        <!-- 3. Пошаговые инструкции с фото -->
+        <!-- 3. Пошаговые инструкции с сортировкой и фото -->
         <section class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -608,10 +660,41 @@ async function handleSubmit(isDraft = false) {
                 :key="sIdx"
                 class="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:flex-row dark:border-slate-800 dark:bg-slate-800/30"
             >
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-600 font-bold text-xs text-white">
-                {{ sIdx + 1 }}
+              <!-- Блок номера шага и стрелок сортировки -->
+              <div class="flex items-center gap-2 sm:flex-col sm:justify-start">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-600 font-bold text-xs text-white">
+                  {{ step.stepNumber }}
+                </div>
+
+                <div class="flex gap-1 sm:flex-col sm:gap-0.5">
+                  <button
+                      type="button"
+                      :disabled="sIdx === 0"
+                      class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
+                      title="Шаг выше"
+                      @click="moveStep(sIdx, 'up')"
+                  >
+                    <font-awesome-icon
+                        :icon="['fas', 'chevron-up']"
+                        class="text-[9px]"
+                    />
+                  </button>
+                  <button
+                      type="button"
+                      :disabled="sIdx === form.steps.length - 1"
+                      class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
+                      title="Шаг ниже"
+                      @click="moveStep(sIdx, 'down')"
+                  >
+                    <font-awesome-icon
+                        :icon="['fas', 'chevron-down']"
+                        class="text-[9px]"
+                    />
+                  </button>
+                </div>
               </div>
 
+              <!-- Поле описания и фото -->
               <div class="flex flex-1 flex-col gap-3">
                 <textarea
                     v-model="step.description"
@@ -627,7 +710,6 @@ async function handleSubmit(isDraft = false) {
                   {{ errors[`steps.${sIdx}.description`] }}
                 </span>
 
-                <!-- Фото шага -->
                 <div class="flex items-center gap-3">
                   <div
                       v-if="step.imageUrl"
