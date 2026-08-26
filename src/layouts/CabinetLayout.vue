@@ -48,6 +48,7 @@ const navItems = computed(() => {
 
 const handleLogout = async () => {
   await authStore.logout();
+  router.push('/auth/login');
 };
 </script>
 
@@ -66,12 +67,13 @@ const handleLogout = async () => {
 
         <div class="flex items-center gap-4">
           <RouterLink
-              to="/"
+              to="/recipes"
               class="text-sm font-medium text-gray-600 hover:text-orange-600 transition hidden sm:inline"
           >
             К рецептам
           </RouterLink>
           <button
+              type="button"
               @click="handleLogout"
               class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
           >
@@ -88,11 +90,21 @@ const handleLogout = async () => {
         <aside class="md:col-span-1 bg-white p-4 rounded-2xl shadow-sm border border-gray-200 space-y-4">
           <!-- Карточка пользователя в сайдбаре -->
           <div class="flex items-center gap-3 p-2 border-b border-gray-100 pb-4">
-            <div class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0">
+            <img
+                v-if="user?.profile?.avatarUrl"
+                :src="user.profile.avatarUrl"
+                :alt="user.profile.username || 'Аватар'"
+                class="w-11 h-11 rounded-full object-cover ring-1 ring-gray-200 shrink-0"
+            />
+            <div
+                v-else
+                class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0"
+            >
               {{
                 (user?.profile?.username || user?.email || 'U')[0].toUpperCase()
               }}
             </div>
+
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">
                 {{ user?.profile?.username || 'Кулинар' }}
