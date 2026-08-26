@@ -11,6 +11,7 @@ import {
   type RecipeFormValues
 } from '@/schemas/recipe.schema';
 import type {Category, Tag} from '@/types/recipe';
+import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -23,11 +24,12 @@ const categories = ref<Category[]>([]);
 const availableTags = ref<Tag[]>([]);
 const tagInput = ref('');
 
-// Состояние загрузки
+// Состояния загрузки и модалок
 const isPageLoading = ref(false);
 const isSubmitting = ref(false);
 const isUploadingCover = ref(false);
 const uploadingStepIndex = ref<number | null>(null);
+const isPreviewOpen = ref(false);
 
 // Форма
 const form = reactive<RecipeFormValues>({
@@ -51,7 +53,6 @@ const form = reactive<RecipeFormValues>({
 const errors = ref<Record<string, string>>({});
 const serverError = ref<string | null>(null);
 
-// --- Загрузка данных справочников и рецепта при редактировании ---
 onMounted(async () => {
   isPageLoading.value = true;
   try {
@@ -97,7 +98,6 @@ onMounted(async () => {
   }
 });
 
-// --- Работа с ингредиентами ---
 function addIngredient() {
   form.ingredients.push({name: '', amount: 100, unit: 'г'});
 }
@@ -108,7 +108,6 @@ function removeIngredient(index: number) {
   }
 }
 
-// --- Работа с шагами ---
 function addStep() {
   form.steps.push({
     stepNumber: form.steps.length + 1,
@@ -126,7 +125,6 @@ function removeStep(index: number) {
   }
 }
 
-// --- Работа с тегами ---
 function addTag() {
   const clean = tagInput.value.trim().toLowerCase();
   if (clean && !form.tags.includes(clean) && form.tags.length < 10) {
@@ -139,7 +137,6 @@ function removeTag(tagToRemove: string) {
   form.tags = form.tags.filter((t) => t !== tagToRemove);
 }
 
-// --- Загрузка изображений в MinIO ---
 async function handleCoverUpload(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (!file) return;
@@ -184,7 +181,6 @@ async function handleStepImageUpload(event: Event, stepIndex: number) {
   }
 }
 
-// --- Сохранение формы ---
 async function handleSubmit(isDraft = false) {
   serverError.value = null;
 
@@ -248,6 +244,7 @@ async function handleSubmit(isDraft = false) {
         {{ serverError }}
       </div>
 
+      <!-- Скелетон загрузки данных при редактировании -->
       <div
           v-if="isPageLoading"
           class="flex flex-col gap-6 animate-pulse"
@@ -256,6 +253,7 @@ async function handleSubmit(isDraft = false) {
         <div class="h-96 rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
       </div>
 
+      <!-- Основная форма -->
       <form
           v-else
           @submit.prevent="handleSubmit(false)"
@@ -686,34 +684,55 @@ async function handleSubmit(isDraft = false) {
           </div>
         </section>
 
-        <!-- Кнопки сохранения -->
-        <div class="flex items-center justify-end gap-4 border-t border-slate-200 pt-6 dark:border-slate-800">
+        <!-- Кнопки действий -->
+        <div class="flex items-center justify-between border-t border-slate-200 pt-6 dark:border-slate-800">
           <button
               type="button"
-              :disabled="isSubmitting"
-              class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              @click="handleSubmit(true)"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+              @click="isPreviewOpen = true"
           >
-            Сохранить в черновик
+            <font-awesome-icon :icon="['fas', 'eye']" />
+            <span>Предпросмотр</span>
           </button>
 
-          <button
-              type="submit"
-              :disabled="isSubmitting"
-              class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-orange-700 disabled:opacity-50"
-          >
-            <font-awesome-icon
-                v-if="isSubmitting"
-                :icon="['fas', 'spinner']"
-                class="animate-spin"
-            />
-            <span>{{
-                isEditMode ? 'Сохранить изменения' : 'Опубликовать рецепт'
-              }}</span>
-          </button>
+          <div class="flex items-center gap-3">
+            <button
+                type="button"
+                :disabled="isSubmitting"
+                class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                @click="handleSubmit(true)"
+            >
+              Сохранить в черновик
+            </button>
+
+            <button
+                type="submit"
+                :disabled="isSubmitting"
+                class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-orange-700 disabled:opacity-50"
+            >
+              <font-awesome-icon
+                  v-if="isSubmitting"
+                  :icon="['fas', 'spinner']"
+                  class="animate-spin"
+              />
+              <span>{{
+                  isEditMode ? 'Сохранить изменения' : 'Опубликовать рецепт'
+                }}</span>
+            </button>
+          </div>
         </div>
 
       </form>
+
+      <!-- Модальное окно предпросмотра -->
+      <RecipePreviewModal
+          :is-open="isPreviewOpen"
+          :form="form"
+          :categories-list="categories"
+          @close="isPreviewOpen = false"
+          @publish="() => { isPreviewOpen = false; handleSubmit(false); }"
+      />
+
     </div>
   </div>
 </template>
