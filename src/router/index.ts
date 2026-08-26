@@ -2,6 +2,16 @@ import {createRouter, createWebHistory, type RouteRecordRaw} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {Role} from '@/types/auth.types';
 
+// Расширение типов RouteMeta для строгой типизации TypeScript
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean;
+    guestOnly?: boolean;
+    roles?: Role[];
+    layout?: string;
+  }
+}
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -9,10 +19,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/HomePage.vue'),
   },
   {
-    path: '/recipes/:slug',
-    name: 'recipe-detail',
-    component: () => import('@/pages/RecipeDetailPage.vue'),
+    path: '/recipes',
+    name: 'recipes',
+    component: () => import('@/pages/RecipesPage.vue'),
   },
+  // ВАЖНО: /recipes/create должен быть ОБЯЗАТЕЛЬНО перед /recipes/:slug
   {
     path: '/recipes/create',
     name: 'recipe-create',
@@ -21,6 +32,11 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: true,
       roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
     },
+  },
+  {
+    path: '/recipes/:slug',
+    name: 'recipe-detail',
+    component: () => import('@/pages/RecipeDetailPage.vue'),
   },
   {
     path: '/admin',
@@ -90,7 +106,7 @@ export const router = createRouter({
   },
 });
 
-// Глобальный Navigation Guard (Modern Return Style)
+// Глобальный Navigation Guard
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
 
@@ -100,13 +116,23 @@ router.beforeEach(async (to) => {
   }
 
   const isAuthenticated = authStore.isAuthenticated;
+  const userRole = authStore.user?.role;
 
+  // 1. Проверка требования авторизации
   if (to.meta.requiresAuth && !isAuthenticated) {
     return {name: 'login', query: {redirect: to.fullPath}};
   }
 
+  // 2. Проверка маршрутов только для неавторизованных
   if (to.meta.guestOnly && isAuthenticated) {
     return {name: 'home'};
+  }
+
+  // 3. Проверка прав доступа по ролям
+  if (to.meta.roles && to.meta.roles.length > 0) {
+    if (!userRole || !to.meta.roles.includes(userRole)) {
+      return {name: 'forbidden'};
+    }
   }
 
   return true;
