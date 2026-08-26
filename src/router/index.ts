@@ -57,6 +57,15 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/cabinet/favorites',
+    name: 'cabinet-favorites',
+    component: () => import('@/pages/FavoritesPage.vue'),
+    meta: {
+      requiresAuth: true,
+      layout: 'cabinet',
+    },
+  },
+  {
     path: '/auth/login',
     name: 'login',
     component: () => import('@/pages/LoginPage.vue'),
