@@ -39,6 +39,15 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/RecipeDetailPage.vue'),
   },
   {
+    path: '/recipes/:slug/edit',
+    name: 'recipe-edit',
+    component: () => import('@/pages/RecipeEditorPage.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
+    },
+  },
+  {
     path: '/admin',
     name: 'admin-dashboard',
     component: () => import('@/pages/AdminDashboardPage.vue'),
@@ -62,6 +71,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/FavoritesPage.vue'),
     meta: {
       requiresAuth: true,
+      layout: 'cabinet',
+    },
+  },
+  {
+    path: '/cabinet/recipes',
+    name: 'cabinet-recipes',
+    component: () => import('@/pages/MyRecipesPage.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
       layout: 'cabinet',
     },
   },

@@ -52,4 +52,11 @@ export const recipesApi = {
     });
     return response.data;
   },
+
+  /**
+   * Удалить рецепт по ID
+   */
+  async deleteRecipe(id: string): Promise<void> {
+    await apiClient.delete(`/recipes/${id}`);
+  },
 };
