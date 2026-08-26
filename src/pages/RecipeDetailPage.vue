@@ -9,8 +9,11 @@ import {useFavoritesStore} from '@/stores/favorites.store';
 import {recipesApi} from '@/api/recipes.api';
 import type {RecipeDetail} from '@/types/recipe';
 import RecipeHero from '@/components/recipes/RecipeHero.vue';
+import RecipeGallery from '@/components/recipes/RecipeGallery.vue';
 import RecipeIngredients from '@/components/recipes/RecipeIngredients.vue';
 import RecipeSteps from '@/components/recipes/RecipeSteps.vue';
+import RecipeAuthorCard from '@/components/recipes/RecipeAuthorCard.vue';
+import SimilarRecipes from '@/components/recipes/SimilarRecipes.vue';
 import RecipeReviews from '@/components/reviews/RecipeReviews.vue';
 
 const route = useRoute();
@@ -60,7 +63,7 @@ async function handleToggleFavorite() {
     try {
       await favoritesStore.toggleFavorite(recipe.value.id);
     } catch (err) {
-      console.error('Ошибка добавления в закладки:', err);
+      console.error('Ошибка изменения статуса закладки:', err);
     }
   }
 }
@@ -72,7 +75,7 @@ async function handleReviewAdded() {
       recipe.value.averageRating = updated.averageRating;
       recipe.value.ratingsCount = updated.ratingsCount;
     } catch (err) {
-      console.error('Ошибка обновления данных рецепта:', err);
+      console.error('Ошибка обновления рейтингов рецепта:', err);
     }
   }
 }
@@ -153,21 +156,39 @@ watch(
           v-else
           class="flex flex-col gap-10"
       >
+        <!-- Шапка: заголовок, навигация, метаданные и плашки характеристик -->
         <RecipeHero
             :recipe="recipe"
             :is-favorite="isFavorite"
             @toggle-favorite="handleToggleFavorite"
         />
 
+        <!-- Интерактивная галерея изображений блюда со слайдером и миниатюрами -->
+        <RecipeGallery
+            :cover-image="recipe.coverImageUrl"
+            :additional-images="(recipe as any).images || []"
+            :title="recipe.title"
+        />
+
+        <!-- Ингредиенты с динамическим пересчетом порций и чеклистом -->
         <RecipeIngredients
             :ingredients="recipe.ingredients"
             :base-servings="recipe.servings"
         />
 
+        <!-- Пошаговое руководство с прогрессом и фотографиями этапов -->
         <RecipeSteps :steps="recipe.steps" />
 
+        <!-- Карточка профиля автора рецепта -->
+        <RecipeAuthorCard :author="recipe.author" />
+
+        <!-- Блок похожих рецептов из этой же категории -->
+        <SimilarRecipes :recipe-id="recipe.id" />
+
+        <!-- Блок отзывов с модальным окном и фото блюд -->
         <RecipeReviews
             :recipe-id="recipe.id"
+            :recipe-title="recipe.title"
             :average-rating="recipe.averageRating"
             :ratings-count="recipe.ratingsCount"
             @review-added="handleReviewAdded"
