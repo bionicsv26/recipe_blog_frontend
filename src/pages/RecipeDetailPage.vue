@@ -2,8 +2,10 @@
     setup
     lang="ts"
 >
-import {ref, onMounted, watch} from 'vue';
+import {ref, onMounted, computed, watch} from 'vue';
 import {useRoute, useRouter, RouterLink} from 'vue-router';
+import {useAuthStore} from '@/stores/auth.store';
+import {useFavoritesStore} from '@/stores/favorites.store';
 import {recipesApi} from '@/api/recipes.api';
 import type {RecipeDetail} from '@/types/recipe';
 import RecipeHero from '@/components/recipes/RecipeHero.vue';
@@ -13,11 +15,16 @@ import RecipeReviews from '@/components/reviews/RecipeReviews.vue';
 
 const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
+const favoritesStore = useFavoritesStore();
 
 const recipe = ref<RecipeDetail | null>(null);
 const isLoading = ref(true);
 const error = ref<string | null>(null);
-const isFavorite = ref(false);
+
+const isFavorite = computed(() => {
+  return recipe.value ? favoritesStore.isFavorite(recipe.value.id) : false;
+});
 
 async function loadRecipe(slug: string) {
   isLoading.value = true;
@@ -26,8 +33,11 @@ async function loadRecipe(slug: string) {
   try {
     const data = await recipesApi.getRecipeBySlug(slug);
     recipe.value = data;
-    // Обновляем title страницы
     document.title = `${data.title} | Книга Рецептов`;
+
+    if (authStore.isAuthenticated) {
+      await favoritesStore.checkFavoriteStatus(data.id);
+    }
   } catch (err: any) {
     if (err.response?.status === 404) {
       error.value = 'Рецепт не найден или был удален.';
@@ -40,16 +50,30 @@ async function loadRecipe(slug: string) {
   }
 }
 
-function handleToggleFavorite() {
-  isFavorite.value = !isFavorite.value;
-  // TODO: интеграция с API закладок
+async function handleToggleFavorite() {
+  if (!authStore.isAuthenticated) {
+    router.push({name: 'login', query: {redirect: route.fullPath}});
+    return;
+  }
+
+  if (recipe.value) {
+    try {
+      await favoritesStore.toggleFavorite(recipe.value.id);
+    } catch (err) {
+      console.error('Ошибка добавления в закладки:', err);
+    }
+  }
 }
 
 async function handleReviewAdded() {
   if (recipe.value?.slug) {
-    const updated = await recipesApi.getRecipeBySlug(recipe.value.slug);
-    recipe.value.averageRating = updated.averageRating;
-    recipe.value.ratingsCount = updated.ratingsCount;
+    try {
+      const updated = await recipesApi.getRecipeBySlug(recipe.value.slug);
+      recipe.value.averageRating = updated.averageRating;
+      recipe.value.ratingsCount = updated.ratingsCount;
+    } catch (err) {
+      console.error('Ошибка обновления данных рецепта:', err);
+    }
   }
 }
 
@@ -60,7 +84,6 @@ onMounted(() => {
   }
 });
 
-// Отслеживание смены маршрута при переходе между рецептами
 watch(
     () => route.params.slug,
     (newSlug) => {
@@ -80,7 +103,6 @@ watch(
           v-if="isLoading"
           class="flex flex-col gap-8 animate-pulse"
       >
-        <!-- Скелетон Hero -->
         <div class="flex flex-col gap-4">
           <div class="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800"></div>
           <div class="h-10 w-3/4 rounded-xl bg-slate-200 dark:bg-slate-800"></div>
@@ -88,7 +110,6 @@ watch(
           <div class="aspect-[16/9] w-full rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
         </div>
 
-        <!-- Скелетон характеристик -->
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div
               v-for="i in 4"
@@ -97,7 +118,6 @@ watch(
           ></div>
         </div>
 
-        <!-- Скелетон ингредиентов и шагов -->
         <div class="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
         <div class="h-96 rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
       </div>
@@ -116,7 +136,7 @@ watch(
         <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">
           {{ error || 'Не удалось загрузить данные' }}
         </h2>
-        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+        <p class="mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
           Возможно, ссылка устарела или рецепт был скрыт автором.
         </p>
         <RouterLink
@@ -133,23 +153,19 @@ watch(
           v-else
           class="flex flex-col gap-10"
       >
-        <!-- Шапка: заголовок, автор, обложка, бейджи -->
         <RecipeHero
             :recipe="recipe"
             :is-favorite="isFavorite"
             @toggle-favorite="handleToggleFavorite"
         />
 
-        <!-- Ингредиенты с динамическим масштабированием порций -->
         <RecipeIngredients
             :ingredients="recipe.ingredients"
             :base-servings="recipe.servings"
         />
 
-        <!-- Пошаговое руководство приготовления -->
         <RecipeSteps :steps="recipe.steps" />
 
-        <!-- Блок отзывов и интерактивной оценки -->
         <RecipeReviews
             :recipe-id="recipe.id"
             :average-rating="recipe.averageRating"
