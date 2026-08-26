@@ -1,0 +1,187 @@
+<script
+    setup
+    lang="ts"
+>
+import {computed, ref} from 'vue';
+import {RouterLink} from 'vue-router';
+import type {RecipeSummary, RecipeDifficulty} from '@/types/recipe';
+
+const props = defineProps<{
+  recipe: RecipeSummary;
+}>();
+
+// Обработка fallback при ошибке загрузки картинки
+const imageError = ref(false);
+
+const totalTime = computed(() => {
+  const prep = props.recipe.prepTime || 0;
+  const cook = props.recipe.cookTime || 0;
+  const total = prep + cook;
+
+  if (total < 60) {
+    return `${total} мин`;
+  }
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  return minutes > 0 ? `${hours} ч ${minutes} мин` : `${hours} ч`;
+});
+
+const difficultyConfig = computed<{
+  label: string;
+  badgeClass: string;
+}>(() => {
+  const map: Record<RecipeDifficulty, { label: string; badgeClass: string }> = {
+    EASY: {
+      label: 'Легко',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60',
+    },
+    MEDIUM: {
+      label: 'Средне',
+      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
+    },
+    HARD: {
+      label: 'Сложно',
+      badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
+    },
+  };
+
+  return map[props.recipe.difficulty] || map.MEDIUM;
+});
+
+const formattedRating = computed(() => {
+  return (props.recipe.averageRating || 0).toFixed(1);
+});
+</script>
+
+<template>
+  <article
+      class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+  >
+    <!-- Превью обложки -->
+    <RouterLink
+        :to="`/recipes/${recipe.slug}`"
+        class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
+        :aria-label="recipe.title"
+    >
+      <img
+          v-if="recipe.coverImageUrl && !imageError"
+          :src="recipe.coverImageUrl"
+          :alt="recipe.title"
+          loading="lazy"
+          class="h-full w-full object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
+          @error="imageError = true"
+      />
+
+      <!-- Fallback заглушка при отсутствии фото или ошибке сети -->
+      <div
+          v-else
+          class="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-slate-800 dark:to-slate-900 dark:text-slate-600"
+      >
+        <font-awesome-icon
+            icon="utensils"
+            class="text-3xl"
+        />
+        <span class="text-xs font-medium">Нет фото</span>
+      </div>
+
+      <!-- Бейдж рейтинга -->
+      <div
+          class="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md"
+      >
+        <font-awesome-icon
+            icon="star"
+            class="text-amber-400"
+        />
+        <span>{{ formattedRating }}</span>
+        <span
+            v-if="recipe.ratingsCount > 0"
+            class="text-[10px] font-normal text-white/70"
+        >
+          ({{ recipe.ratingsCount }})
+        </span>
+      </div>
+
+      <!-- Бейдж первой категории (если есть) -->
+      <span
+          v-if="recipe.categories && recipe.categories.length > 0"
+          class="absolute bottom-3 left-3 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-md dark:bg-slate-900/90 dark:text-slate-200"
+      >
+        {{ recipe.categories[0].name }}
+      </span>
+    </RouterLink>
+
+    <!-- Основное содержимое карточки -->
+    <div class="flex flex-1 flex-col p-4 sm:p-5">
+      <!-- Мета-информация (Сложность и Время) -->
+      <div class="mb-3 flex items-center justify-between gap-2 text-xs">
+        <span
+            class="inline-flex items-center rounded-md border px-2 py-0.5 font-medium"
+            :class="difficultyConfig.badgeClass"
+        >
+          {{ difficultyConfig.label }}
+        </span>
+
+        <span
+            class="inline-flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400"
+            title="Общее время приготовления"
+        >
+          <font-awesome-icon
+              icon="clock"
+              class="text-slate-400 dark:text-slate-500"
+          />
+          {{ totalTime }}
+        </span>
+      </div>
+
+      <!-- Заголовок -->
+      <h3
+          class="mb-2 line-clamp-2 text-base font-bold text-slate-900 transition-colors group-hover:text-emerald-600 dark:text-slate-100 dark:group-hover:text-emerald-400"
+      >
+        <RouterLink :to="`/recipes/${recipe.slug}`">
+          {{ recipe.title }}
+        </RouterLink>
+      </h3>
+
+      <!-- Краткое описание -->
+      <p
+          v-if="recipe.description"
+          class="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
+      >
+        {{ recipe.description }}
+      </p>
+
+      <!-- Нижний блок (Автор и просмотры) -->
+      <div
+          class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80"
+      >
+        <!-- Автор -->
+        <div class="flex items-center gap-2">
+          <img
+              v-if="recipe.author.avatarUrl"
+              :src="recipe.author.avatarUrl"
+              :alt="recipe.author.username"
+              class="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+          />
+          <div
+              v-else
+              class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+          >
+            {{ recipe.author.username.charAt(0).toUpperCase() }}
+          </div>
+          <span class="max-w-[120px] truncate text-xs font-medium text-slate-700 dark:text-slate-300">
+            {{ recipe.author.username }}
+          </span>
+        </div>
+
+        <!-- Просмотры -->
+        <div
+            class="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500"
+            title="Количество просмотров"
+        >
+          <font-awesome-icon icon="eye" />
+          <span>{{ recipe.viewsCount }}</span>
+        </div>
+      </div>
+    </div>
+  </article>
+</template>
