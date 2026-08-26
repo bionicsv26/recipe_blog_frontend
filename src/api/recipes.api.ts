@@ -42,4 +42,14 @@ export const recipesApi = {
     const response = await apiClient.get<Tag[]>('/tags');
     return response.data;
   },
+
+  /**
+   * Получение похожих рецептов по ID текущего рецепта
+   */
+  async getSimilarRecipes(recipeId: string, limit = 3): Promise<RecipeSummary[]> {
+    const response = await apiClient.get<RecipeSummary[]>(`/recipes/${recipeId}/similar`, {
+      params: {limit},
+    });
+    return response.data;
+  },
 };
