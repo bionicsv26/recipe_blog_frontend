@@ -3,7 +3,7 @@
     lang="ts"
 >
 import {ref, onMounted, computed} from 'vue';
-import {RouterLink, useRouter, useRoute} from 'vue-router';
+import {useRouter, useRoute} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {reviewsApi} from '@/api/reviews.api';
 import type {Review} from '@/types/review';
