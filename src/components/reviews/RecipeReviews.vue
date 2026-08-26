@@ -3,37 +3,44 @@
     lang="ts"
 >
 import {ref, onMounted, computed} from 'vue';
-import {RouterLink} from 'vue-router';
+import {RouterLink, useRouter, useRoute} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {reviewsApi} from '@/api/reviews.api';
 import type {Review} from '@/types/review';
 import StarRating from './StarRating.vue';
+import ReviewModal from './ReviewModal.vue';
 
-const props = defineProps<{
+interface Props {
   recipeId: string;
+  recipeTitle?: string;
   averageRating?: number;
   ratingsCount?: number;
-}>();
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  recipeTitle: '',
+  averageRating: 0,
+  ratingsCount: 0,
+});
 
 const emit = defineEmits<{
   (e: 'review-added'): void;
 }>();
 
+const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 
 // Состояние отзывов
 const reviews = ref<Review[]>([]);
 const isLoading = ref(false);
-const isSubmitting = ref(false);
 const page = ref(1);
 const totalPages = ref(1);
 const totalReviews = ref(0);
 
-// Состояние формы нового отзыва
-const newRating = ref(5);
-const newComment = ref('');
-const formError = ref<string | null>(null);
-const formSuccess = ref(false);
+// Модальные окна
+const isReviewModalOpen = ref(false);
+const previewModalImage = ref<string | null>(null);
 
 const isAuthenticated = computed(() => authStore.isAuthenticated);
 const currentUserId = computed(() => authStore.user?.id);
@@ -41,57 +48,40 @@ const currentUserId = computed(() => authStore.user?.id);
 async function loadReviews(targetPage = 1) {
   isLoading.value = true;
   try {
-    const res = await reviewsApi.getRecipeReviews(props.recipeId, targetPage, 5);
+    const res = await reviewsApi.getRecipeReviews(props.recipeId, targetPage, 6);
     reviews.value = res.data;
     page.value = res.meta.page;
     totalPages.value = res.meta.totalPages;
     totalReviews.value = res.meta.total;
   } catch (err) {
-    console.error('Ошибка загрузки отзывов', err);
+    console.error('Ошибка загрузки отзывов:', err);
   } finally {
     isLoading.value = false;
   }
 }
 
-async function handleSubmitReview() {
-  if (newRating.value < 1) {
-    formError.value = 'Пожалуйста, поставьте оценку от 1 до 5 звезд';
+function handleOpenModal() {
+  if (!isAuthenticated.value) {
+    router.push({name: 'login', query: {redirect: route.fullPath}});
     return;
   }
+  isReviewModalOpen.value = true;
+}
 
-  isSubmitting.value = true;
-  formError.value = null;
-  formSuccess.value = false;
-
-  try {
-    await reviewsApi.addReview(props.recipeId, {
-      rating: newRating.value,
-      comment: newComment.value.trim() || undefined,
-    });
-
-    newComment.value = '';
-    newRating.value = 5;
-    formSuccess.value = true;
-
-    emit('review-added');
-    await loadReviews(1);
-  } catch (err: any) {
-    formError.value =
-        err.response?.data?.message || 'Не удалось отправить отзыв. Попробуйте позже.';
-  } finally {
-    isSubmitting.value = false;
-  }
+async function handleReviewCreated() {
+  emit('review-added');
+  await loadReviews(1);
 }
 
 async function handleDeleteReview(reviewId: string) {
-  if (!confirm('Вы уверены, что хотите удалить этот отзыв?')) return;
+  if (!confirm('Вы действительно хотите удалить свой отзыв?')) return;
   try {
     await reviewsApi.deleteReview(reviewId);
     reviews.value = reviews.value.filter((r) => r.id !== reviewId);
     totalReviews.value = Math.max(0, totalReviews.value - 1);
     emit('review-added');
   } catch (err) {
-    console.error('Ошибка при удалении отзыва', err);
+    console.error('Ошибка при удалении отзыва:', err);
   }
 }
 
@@ -109,123 +99,46 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-6 dark:border-slate-800">
+  <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <!-- Шапка блока отзывов со сводкой и кнопкой вызова модального окна -->
+    <div class="flex flex-col gap-6 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
       <div>
         <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">
           Отзывы и оценки
         </h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Всего отзывов: <span class="font-semibold">{{ totalReviews }}</span>
-        </p>
-      </div>
-
-      <!-- Сводный рейтинг -->
-      <div class="flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-2.5 dark:bg-amber-950/30">
-        <font-awesome-icon
-            icon="star"
-            class="text-2xl text-amber-400"
-        />
-        <div>
-          <div class="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-none">
-            {{ (averageRating || 0).toFixed(1) }}
-          </div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">
-            из 5 звезд
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 1. Форма отправки отзыва -->
-    <div class="mb-10 rounded-2xl border border-slate-100 bg-slate-50/60 p-5 dark:border-slate-800 dark:bg-slate-800/40">
-      <div v-if="isAuthenticated">
-        <h3 class="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
-          Оставить отзыв
-        </h3>
-
-        <form
-            @submit.prevent="handleSubmitReview"
-            class="flex flex-col gap-4"
-        >
-          <!-- Выбор оценки звездами -->
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Ваша оценка:</span>
-            <StarRating
-                v-model="newRating"
-                size="lg"
+        <div class="mt-1 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span>Всего отзывов: <strong class="text-slate-700 dark:text-slate-200">{{
+              totalReviews
+            }}</strong></span>
+          <span>•</span>
+          <div class="flex items-center gap-1">
+            <font-awesome-icon
+                icon="star"
+                class="text-amber-400"
             />
+            <strong class="text-slate-900 dark:text-slate-100">{{
+                (averageRating || 0).toFixed(1)
+              }}</strong>
+            <span>/ 5</span>
           </div>
-
-          <!-- Текстовое поле -->
-          <div>
-            <textarea
-                v-model="newComment"
-                rows="3"
-                placeholder="Поделитесь впечатлениями о рецепте (что изменили, как получилось)..."
-                class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500"
-            ></textarea>
-          </div>
-
-          <!-- Ошибки / Успех -->
-          <p
-              v-if="formError"
-              class="text-xs font-medium text-rose-600 dark:text-rose-400"
-          >
-            {{ formError }}
-          </p>
-          <p
-              v-if="formSuccess"
-              class="text-xs font-medium text-emerald-600 dark:text-emerald-400"
-          >
-            Спасибо! Ваш отзыв успешно опубликован.
-          </p>
-
-          <div class="flex justify-end">
-            <button
-                type="submit"
-                :disabled="isSubmitting"
-                class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 disabled:opacity-50"
-            >
-              <font-awesome-icon
-                  v-if="isSubmitting"
-                  icon="spinner"
-                  class="animate-spin"
-              />
-              <span>{{
-                  isSubmitting ? 'Отправка...' : 'Опубликовать отзыв'
-                }}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Призыв к авторизации для гостей -->
-      <div
-          v-else
-          class="flex flex-col sm:flex-row items-center justify-between gap-4 py-2 text-center sm:text-left"
-      >
-        <div>
-          <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Хотите оценить блюдо?
-          </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Авторизуйтесь, чтобы оставлять отзывы и ставить оценки.
-          </p>
         </div>
-        <RouterLink
-            to="/auth/login"
-            class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
-        >
-          Войти
-        </RouterLink>
       </div>
+
+      <!-- Кнопка вызова модалки создания отзыва -->
+      <button
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-95"
+          @click="handleOpenModal"
+      >
+        <font-awesome-icon icon="pen-to-square" />
+        <span>Оставить отзыв с фото</span>
+      </button>
     </div>
 
-    <!-- 2. Список отзывов -->
+    <!-- Индикатор загрузки -->
     <div
         v-if="isLoading"
-        class="flex justify-center py-8"
+        class="flex justify-center py-12"
     >
       <font-awesome-icon
           icon="spinner"
@@ -233,42 +146,45 @@ onMounted(() => {
       />
     </div>
 
+    <!-- Список отзывов -->
     <div
         v-else-if="reviews.length > 0"
-        class="flex flex-col divide-y divide-slate-100 dark:divide-slate-800"
+        class="mt-6 flex flex-col divide-y divide-slate-100 dark:divide-slate-800"
     >
-      <div
+      <article
           v-for="review in reviews"
           :key="review.id"
-          class="flex flex-col gap-2 py-5 first:pt-0 last:pb-0"
+          class="flex flex-col gap-3 py-6 first:pt-0 last:pb-0"
       >
+        <!-- Шапка отзыва: автор, аватар, дата, рейтинг, удаление -->
         <div class="flex items-center justify-between">
-          <!-- Автор отзыва -->
           <div class="flex items-center gap-3">
             <img
                 v-if="review.user.avatarUrl"
                 :src="review.user.avatarUrl"
                 :alt="review.user.username"
-                class="h-8 w-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+                class="h-9 w-9 rounded-full object-cover ring-2 ring-slate-100 dark:ring-slate-800"
             />
             <div
                 v-else
-                class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
             >
               {{ review.user.username.charAt(0).toUpperCase() }}
             </div>
 
             <div>
-              <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-none">
+              <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {{ review.user.username }}
               </div>
-              <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+              <time
+                  :datetime="review.createdAt"
+                  class="text-[11px] text-slate-400 dark:text-slate-500"
+              >
                 {{ formatDate(review.createdAt) }}
-              </div>
+              </time>
             </div>
           </div>
 
-          <!-- Оценка и удаление -->
           <div class="flex items-center gap-3">
             <StarRating
                 :model-value="review.rating"
@@ -278,11 +194,15 @@ onMounted(() => {
             <button
                 v-if="currentUserId === review.user.id"
                 type="button"
-                class="text-xs text-rose-500 hover:text-rose-700 p-1"
-                title="Удалить свой отзыв"
+                class="p-1 text-slate-400 transition-colors hover:text-rose-500"
+                title="Удалить отзыв"
+                aria-label="Удалить отзыв"
                 @click="handleDeleteReview(review.id)"
             >
-              <font-awesome-icon icon="trash" />
+              <font-awesome-icon
+                  icon="trash"
+                  class="text-xs"
+              />
             </button>
           </div>
         </div>
@@ -290,32 +210,57 @@ onMounted(() => {
         <!-- Текст комментария -->
         <p
             v-if="review.comment"
-            class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-11"
+            class="whitespace-pre-line pl-12 text-sm leading-relaxed text-slate-700 dark:text-slate-300"
         >
           {{ review.comment }}
         </p>
-      </div>
 
-      <!-- Пагинация отзывов -->
+        <!-- Прикрепленное фото приготовленного блюда -->
+        <div
+            v-if="(review as any).imageUrl"
+            class="pl-12 pt-1"
+        >
+          <button
+              type="button"
+              class="group relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 focus:outline-none dark:border-slate-700"
+              aria-label="Увеличить фото блюда"
+              @click="previewModalImage = (review as any).imageUrl"
+          >
+            <img
+                :src="(review as any).imageUrl"
+                alt="Фото готового блюда"
+                class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-110"
+            />
+            <span class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
+              <font-awesome-icon
+                  icon="magnifying-glass-plus"
+                  class="text-sm text-white"
+              />
+            </span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Пагинация списка отзывов -->
       <div
           v-if="totalPages > 1"
-          class="flex justify-between items-center pt-6"
+          class="flex items-center justify-between pt-6"
       >
         <button
             type="button"
             :disabled="page <= 1"
-            class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             @click="loadReviews(page - 1)"
         >
           Назад
         </button>
         <span class="text-xs text-slate-500">
-          {{ page }} из {{ totalPages }}
+          Страница {{ page }} из {{ totalPages }}
         </span>
         <button
             type="button"
             :disabled="page >= totalPages"
-            class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             @click="loadReviews(page + 1)"
         >
           Вперед
@@ -323,11 +268,59 @@ onMounted(() => {
       </div>
     </div>
 
+    <!-- Заглушка, если отзывов еще нет -->
     <div
         v-else
-        class="py-8 text-center text-sm text-slate-500 dark:text-slate-400"
+        class="flex flex-col items-center justify-center py-10 text-center"
     >
-      Отзывов пока нет. Будьте первым, кто оценит этот рецепт!
+      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800">
+        <font-awesome-icon
+            icon="comment-dots"
+            class="text-xl"
+        />
+      </div>
+      <p class="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+        Отзывов пока нет
+      </p>
+      <p class="mt-0.5 max-w-xs text-xs text-slate-500 dark:text-slate-400">
+        Приготовьте это блюдо и поделитесь впечатлением первым!
+      </p>
     </div>
+
+    <!-- Модальное окно написания отзыва -->
+    <ReviewModal
+        :is-open="isReviewModalOpen"
+        :recipe-id="recipeId"
+        :recipe-title="recipeTitle"
+        @close="isReviewModalOpen = false"
+        @review-created="handleReviewCreated"
+    />
+
+    <!-- Полноэкранный просмотр прикрепленного фото -->
+    <Teleport to="body">
+      <div
+          v-if="previewModalImage"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          @click="previewModalImage = null"
+      >
+        <button
+            type="button"
+            class="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            aria-label="Закрыть фото"
+            @click="previewModalImage = null"
+        >
+          <font-awesome-icon
+              icon="xmark"
+              class="text-lg"
+          />
+        </button>
+        <img
+            :src="previewModalImage"
+            alt="Увеличенное фото блюда"
+            class="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+            @click.stop
+        />
+      </div>
+    </Teleport>
   </section>
 </template>
