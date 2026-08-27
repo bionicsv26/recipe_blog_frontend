@@ -13,6 +13,8 @@ import {
 import type {Category, Tag} from '@/types/recipe';
 import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
 import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
+import {validateImageFile} from '@/utils/file-validation';
+import {useImageUpload} from '@/composables/useImageUpload';
 
 const route = useRoute();
 const router = useRouter();
@@ -32,6 +34,14 @@ const isUploadingCover = ref(false);
 const uploadingStepIndex = ref<number | null>(null);
 const isPreviewOpen = ref(false);
 const isBannerVisible = ref(false);
+const {
+  isUploading: isCoverUploading,
+  uploadImageFromEvent: uploadCover
+} = useImageUpload();
+const {
+  isUploading: isStepUploading,
+  uploadImageFromEvent: uploadStepImg
+} = useImageUpload();
 
 // Форма
 const form = reactive<RecipeFormValues>({
@@ -191,46 +201,16 @@ function removeTag(tagToRemove: string) {
 
 // Загрузка изображений в MinIO
 async function handleCoverUpload(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-
-  const formData = new FormData();
-  formData.append('file', file);
-
-  isUploadingCover.value = true;
-  try {
-    const res = await apiClient.post<{
-      url: string
-    }>('/upload/image', formData, {
-      headers: {'Content-Type': 'multipart/form-data'},
-    });
-    form.coverImageUrl = res.data.url;
-  } catch (err: any) {
-    alert(err.response?.data?.message || 'Ошибка загрузки обложки');
-  } finally {
-    isUploadingCover.value = false;
+  const url = await uploadCover(event, {folder: 'recipes', maxSizeMb: 5});
+  if (url) {
+    form.coverImageUrl = url;
   }
 }
 
 async function handleStepImageUpload(event: Event, stepIndex: number) {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-
-  const formData = new FormData();
-  formData.append('file', file);
-
-  uploadingStepIndex.value = stepIndex;
-  try {
-    const res = await apiClient.post<{
-      url: string
-    }>('/upload/image', formData, {
-      headers: {'Content-Type': 'multipart/form-data'},
-    });
-    form.steps[stepIndex].imageUrl = res.data.url;
-  } catch (err: any) {
-    alert(err.response?.data?.message || 'Ошибка загрузки фото шага');
-  } finally {
-    uploadingStepIndex.value = null;
+  const url = await uploadStepImg(event, {folder: 'recipes', maxSizeMb: 5});
+  if (url) {
+    form.steps[stepIndex].imageUrl = url;
   }
 }
 

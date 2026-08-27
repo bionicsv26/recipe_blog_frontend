@@ -2,135 +2,49 @@
     setup
     lang="ts"
 >
-import {ref, watch, onMounted, onUnmounted} from 'vue';
+import {ref, reactive, watch, onMounted, onUnmounted} from 'vue';
 import apiClient from '@/api/client';
-import {reviewsApi} from '@/api/reviews.api';
-import StarRating from './StarRating.vue';
+import {useImageUpload} from '@/composables/useImageUpload';
 
 interface Props {
   isOpen: boolean;
   recipeId: string;
-  recipeTitle?: string;
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  recipeTitle: 'рецепту',
-});
+const props = defineProps<Props>();
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'review-created'): void;
+  (e: 'submitted'): void;
 }>();
 
-const rating = ref(5);
-const comment = ref('');
+const {isUploading, uploadError, uploadImageFromEvent} = useImageUpload();
+
+const form = reactive({
+  rating: 5,
+  comment: '',
+  imageUrl: '' as string,
+});
+
+const hoveredRating = ref<number | null>(null);
 const isSubmitting = ref(false);
-const isUploadingImage = ref(false);
 const errorMessage = ref<string | null>(null);
 
-// Состояние загрузки изображения
-const selectedFile = ref<File | null>(null);
-const previewUrl = ref<string | null>(null);
-const uploadedImageUrl = ref<string | null>(null);
-const fileInputRef = ref<HTMLInputElement | null>(null);
-
-function handleFileChange(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-
-  // Валидация формата (только JPG, PNG, WEBP)
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-  if (!allowedTypes.includes(file.type)) {
-    errorMessage.value = 'Поддерживаются только форматы JPEG, PNG и WEBP';
-    return;
-  }
-
-  // Валидация размера (макс 5MB)
-  if (file.size > 5 * 1024 * 1024) {
-    errorMessage.value = 'Размер фото не должен превышать 5 МБ';
-    return;
-  }
-
-  errorMessage.value = null;
-  selectedFile.value = file;
-  previewUrl.value = URL.createObjectURL(file);
-}
-
-function removeImage() {
-  selectedFile.value = null;
-  uploadedImageUrl.value = null;
-  if (previewUrl.value) {
-    URL.revokeObjectURL(previewUrl.value);
-    previewUrl.value = null;
-  }
-  if (fileInputRef.value) {
-    fileInputRef.value.value = '';
-  }
-}
-
-async function uploadImageToMinio(): Promise<string | null> {
-  if (!selectedFile.value) return null;
-
-  const formData = new FormData();
-  formData.append('file', selectedFile.value);
-
-  isUploadingImage.value = true;
-  try {
-    const res = await apiClient.post<{
-      url: string
-    }>('/upload/image', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    return res.data.url;
-  } finally {
-    isUploadingImage.value = false;
-  }
-}
-
-async function handleSubmit() {
-  if (rating.value < 1) {
-    errorMessage.value = 'Пожалуйста, укажите оценку от 1 до 5 звезд';
-    return;
-  }
-
-  isSubmitting.value = true;
-  errorMessage.value = null;
-
-  try {
-    let imageUrl: string | undefined = undefined;
-
-    if (selectedFile.value) {
-      const uploaded = await uploadImageToMinio();
-      if (uploaded) imageUrl = uploaded;
-    }
-
-    await reviewsApi.addReview(props.recipeId, {
-      rating: rating.value,
-      comment: comment.value.trim() || undefined,
-      ...(imageUrl ? {imageUrl} : {}),
-    });
-
-    // Очистка и закрытие
-    resetForm();
-    emit('review-created');
-    emit('close');
-  } catch (err: any) {
-    errorMessage.value =
-        err.response?.data?.message || 'Не удалось сохранить отзыв. Попробуйте снова.';
-  } finally {
-    isSubmitting.value = false;
-  }
-}
-
-function resetForm() {
-  rating.value = 5;
-  comment.value = '';
-  errorMessage.value = null;
-  removeImage();
-}
+// Сброс формы при открытии модалки
+watch(
+    () => props.isOpen,
+    (val) => {
+      if (val) {
+        form.rating = 5;
+        form.comment = '';
+        form.imageUrl = '';
+        errorMessage.value = null;
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = '';
+      }
+    },
+);
 
 function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && props.isOpen) {
@@ -138,25 +52,53 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-// Блокировка прокрутки фона при открытом модальном окне
-watch(
-    () => props.isOpen,
-    (val) => {
-      if (val) {
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = '';
-        resetForm();
-      }
-    },
-);
-
 onMounted(() => window.addEventListener('keydown', handleKeydown));
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown);
   document.body.style.overflow = '';
-  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
 });
+
+// Загрузка фото к отзыву через composable
+async function handlePhotoUpload(event: Event) {
+  const url = await uploadImageFromEvent(event, {
+    folder: 'reviews',
+    maxSizeMb: 5
+  });
+  if (url) {
+    form.imageUrl = url;
+  }
+}
+
+function removeAttachedPhoto() {
+  form.imageUrl = '';
+}
+
+// Отправка отзыва
+async function handleSubmit() {
+  if (!form.comment.trim()) {
+    errorMessage.value = 'Пожалуйста, напишите ваш отзыв о рецепте';
+    return;
+  }
+
+  errorMessage.value = null;
+  isSubmitting.value = true;
+
+  try {
+    await apiClient.post(`/recipes/${props.recipeId}/reviews`, {
+      rating: form.rating,
+      comment: form.comment.trim(),
+      imageUrl: form.imageUrl || undefined,
+    });
+
+    emit('submitted');
+    emit('close');
+  } catch (err: any) {
+    const msg = err.response?.data?.message || 'Не удалось отправить отзыв';
+    errorMessage.value = Array.isArray(msg) ? msg[0] : msg;
+  } finally {
+    isSubmitting.value = false;
+  }
+}
 </script>
 
 <template>
@@ -165,138 +107,148 @@ onUnmounted(() => {
         v-if="isOpen"
         class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
-      <!-- Затемнение фона (Backdrop) -->
+      <!-- Затемнение фона -->
       <div
           class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
           @click="emit('close')"
       ></div>
 
-      <!-- Контейнер модального окна -->
+      <!-- Модальное окно -->
       <div
-          class="relative w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl transition-all sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+          class="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
       >
-        <!-- Кнопка закрытия -->
-        <button
-            type="button"
-            class="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-            aria-label="Закрыть окно"
-            @click="emit('close')"
-        >
-          <font-awesome-icon
-              icon="xmark"
-              class="text-base"
-          />
-        </button>
-
-        <!-- Заголовок -->
-        <div class="mb-6">
-          <h3 class="text-xl font-bold text-slate-900 dark:text-slate-100">
-            Оставить отзыв
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Поделитесь впечатлением и фото готового блюда
-          </p>
-        </div>
-
-        <form
-            @submit.prevent="handleSubmit"
-            class="flex flex-col gap-5"
-        >
-          <!-- 1. Выбор рейтинга -->
-          <div class="flex flex-col items-center gap-2 rounded-2xl bg-slate-50 py-3 dark:bg-slate-800/50">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Ваша оценка блюда
-            </span>
-            <StarRating
-                v-model="rating"
-                size="lg"
-            />
+        <!-- Шапка модального окна -->
+        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">
+              Оставить отзыв
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Поделитесь впечатлением и фотографией блюда
+            </p>
           </div>
 
-          <!-- 2. Поле комментария -->
+          <button
+              type="button"
+              class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              @click="emit('close')"
+          >
+            <font-awesome-icon
+                :icon="['fas', 'xmark']"
+                class="text-base"
+            />
+          </button>
+        </div>
+
+        <!-- Тело формы -->
+        <form
+            @submit.prevent="handleSubmit"
+            class="flex flex-col gap-5 p-6"
+        >
+
+          <!-- Сообщение об ошибке -->
+          <div
+              v-if="errorMessage || uploadError"
+              class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+          >
+            <font-awesome-icon
+                :icon="['fas', 'triangle-exclamation']"
+                class="mr-1.5"
+            />
+            {{ errorMessage || uploadError }}
+          </div>
+
+          <!-- Выбор оценки звёздами -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Комментарий
+            <label class="text-xs font-bold uppercase text-slate-500">Оценка
+              блюда
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button
+                  v-for="star in 5"
+                  :key="star"
+                  type="button"
+                  class="p-1 text-xl transition-transform hover:scale-110 focus:outline-none"
+                  :class="(hoveredRating || form.rating) >= star ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'"
+                  @mouseenter="hoveredRating = star"
+                  @mouseleave="hoveredRating = null"
+                  @click="form.rating = star"
+              >
+                <font-awesome-icon :icon="['fas', 'star']" />
+              </button>
+              <span class="ml-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {{ form.rating }} из 5
+              </span>
+            </div>
+          </div>
+
+          <!-- Поле комментария -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold uppercase text-slate-500">Ваш отзыв
+              *
             </label>
             <textarea
-                v-model="comment"
-                rows="3"
-                placeholder="Что понравилось? Были ли сложности в приготовлении?"
-                class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500"
+                v-model="form.comment"
+                rows="4"
+                required
+                placeholder="Получилось ли приготовить? Что изменили в рецепте?..."
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             ></textarea>
           </div>
 
-          <!-- 3. Загрузка фото блюда в MinIO -->
+          <!-- Прикрепление фотографии результата -->
           <div class="flex flex-col gap-2">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Фото вашего блюда (опционально)
+            <label class="text-xs font-bold uppercase text-slate-500">Фото
+              готового блюда
             </label>
 
-            <!-- Скрытый файловый инпут -->
-            <input
-                ref="fileInputRef"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                class="hidden"
-                @change="handleFileChange"
-            />
-
-            <!-- Превью выбранного фото -->
             <div
-                v-if="previewUrl"
-                class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
+                v-if="form.imageUrl"
+                class="relative h-28 w-36 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
             >
               <img
-                  :src="previewUrl"
-                  alt="Превью фото блюда"
+                  :src="form.imageUrl"
+                  alt="Фото результата"
                   class="h-full w-full object-cover"
               />
               <button
                   type="button"
-                  class="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
-                  aria-label="Удалить прикрепленное фото"
-                  @click="removeImage"
+                  class="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                  @click="removeAttachedPhoto"
               >
                 <font-awesome-icon
-                    icon="trash"
-                    class="text-xs"
+                    :icon="['fas', 'trash']"
+                    class="text-[10px]"
                 />
               </button>
             </div>
 
-            <!-- Зона загрузки / клика -->
-            <button
+            <label
                 v-else
-                type="button"
-                class="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-4 text-slate-500 transition-colors hover:border-emerald-500 hover:bg-emerald-50/20 hover:text-emerald-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-emerald-500"
-                @click="fileInputRef?.click()"
+                class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-4 text-xs font-medium text-slate-500 transition hover:border-orange-500 hover:bg-orange-50/20 dark:border-slate-700 dark:text-slate-400"
             >
               <font-awesome-icon
-                  icon="cloud-arrow-up"
-                  class="text-2xl"
+                  :icon="isUploading ? ['fas', 'spinner'] : ['fas', 'camera']"
+                  :class="{ 'animate-spin': isUploading }"
               />
-              <span class="text-xs font-medium">
-                Нажмите, чтобы прикрепить фото готового блюда
-              </span>
-              <span class="text-[10px] text-slate-400">
-                PNG, JPG или WEBP до 5 МБ
-              </span>
-            </button>
+              <span>{{
+                  isUploading ? 'Загрузка...' : 'Прикрепить фото результата (до 5 МБ)'
+                }}</span>
+              <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  :disabled="isUploading"
+                  @change="handlePhotoUpload"
+              />
+            </label>
           </div>
 
-          <!-- Вывод ошибки -->
-          <p
-              v-if="errorMessage"
-              class="text-xs font-medium text-rose-600 dark:text-rose-400"
-          >
-            {{ errorMessage }}
-          </p>
-
           <!-- Кнопки действий -->
-          <div class="mt-2 flex items-center justify-end gap-3">
+          <div class="mt-2 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <button
                 type="button"
-                class="rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                class="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                 @click="emit('close')"
             >
               Отмена
@@ -304,20 +256,19 @@ onUnmounted(() => {
 
             <button
                 type="submit"
-                :disabled="isSubmitting || isUploadingImage"
-                class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="isSubmitting || isUploading"
+                class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
             >
               <font-awesome-icon
-                  v-if="isSubmitting || isUploadingImage"
-                  icon="spinner"
+                  v-if="isSubmitting"
+                  :icon="['fas', 'spinner']"
                   class="animate-spin"
               />
-              <span>{{
-                  isSubmitting || isUploadingImage ? 'Сохранение...' : 'Опубликовать'
-                }}</span>
+              <span>Отправить отзыв</span>
             </button>
           </div>
         </form>
+
       </div>
     </div>
   </Teleport>

@@ -5,6 +5,7 @@
 import {computed, ref} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
+import {Role} from '@/types/auth.types';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -14,6 +15,12 @@ const isAuthenticated = computed(() => authStore.isAuthenticated);
 const user = computed(() => authStore.user);
 const isChef = computed(() => authStore.isChef);
 const isAdmin = computed(() => authStore.isAdmin);
+
+// Доступ к кнопке имеют роли CHEF, MODERATOR и ADMIN
+const canCreateRecipe = computed(() => {
+  const role = authStore.user?.role;
+  return role === Role.CHEF || role === Role.MODERATOR || role === Role.ADMIN || role === Role.USER;
+});
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
@@ -68,7 +75,7 @@ const handleLogout = async () => {
             Рецепты
           </RouterLink>
           <RouterLink
-              v-if="isChef"
+              v-if="canCreateRecipe"
               to="/recipes/create"
               class="hover:text-orange-600 transition"
               active-class="text-orange-600"

@@ -2,290 +2,373 @@
     setup
     lang="ts"
 >
-import {computed, onMounted, reactive, ref, watch} from 'vue';
+import {ref, reactive, onMounted} from 'vue';
 import {useAuthStore} from '@/stores/auth.store';
-import {userApi} from '@/api/user.api';
-import {
-  updateProfileSchema,
-  type UpdateProfileFormValues
-} from '@/validation/profile.schema';
-import {AppButton, AppInput, ImageUploader} from '@/components/ui';
+import {useImageUpload} from '@/composables/useImageUpload';
+import apiClient from '@/api/client';
 
 const authStore = useAuthStore();
-const user = computed(() => authStore.user);
+const {
+  isUploading: isAvatarUploading,
+  uploadError: avatarError,
+  uploadImageFromEvent
+} = useImageUpload();
 
-const form = reactive<UpdateProfileFormValues>({
+const isSavingProfile = ref(false);
+const isChangingPassword = ref(false);
+const profileSuccessMessage = ref<string | null>(null);
+const profileErrorMessage = ref<string | null>(null);
+const passwordSuccessMessage = ref<string | null>(null);
+const passwordErrorMessage = ref<string | null>(null);
+
+// Форма профиля
+const profileForm = reactive({
   username: '',
-  firstName: '',
-  lastName: '',
   bio: '',
-  avatarUrl: null,
 });
 
-const avatarFile = ref<File | null>(null);
-const isUploadingAvatar = ref<boolean>(false);
-const errors = reactive<Partial<Record<keyof UpdateProfileFormValues, string>>>({});
-const isSaving = ref<boolean>(false);
-const successMessage = ref<string | null>(null);
-const serverError = ref<string | null>(null);
-
-const fillFormFromUser = () => {
-  if (!user.value) return;
-
-  const rawUser = user.value as any;
-  form.username = rawUser.profile?.username || rawUser.username || '';
-  form.firstName = rawUser.profile?.firstName || rawUser.firstName || '';
-  form.lastName = rawUser.profile?.lastName || rawUser.lastName || '';
-  form.bio = rawUser.profile?.bio || rawUser.bio || '';
-  form.avatarUrl = rawUser.profile?.avatarUrl || rawUser.avatarUrl || null;
-};
+// Форма смены пароля
+const passwordForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+});
 
 onMounted(() => {
-  fillFormFromUser();
+  if (authStore.user) {
+    profileForm.username = authStore.user.profile?.username || '';
+    profileForm.bio = authStore.user.profile?.bio || '';
+  }
 });
 
-watch(
-    () => user.value,
-    () => {
-      fillFormFromUser();
-    },
-    {immediate: true},
-);
+// Загрузка и обновление аватара через composable
+async function handleAvatarUpload(event: Event) {
+  profileErrorMessage.value = null;
+  profileSuccessMessage.value = null;
 
-const clearFieldError = (field: keyof UpdateProfileFormValues) => {
-  errors[field] = undefined;
-  serverError.value = null;
-  successMessage.value = null;
-};
-
-const handleAvatarSelected = async (file: File | null) => {
-  if (!file) {
-    form.avatarUrl = null;
-    return;
-  }
-
-  isUploadingAvatar.value = true;
-  serverError.value = null;
-
-  try {
-    const res = await userApi.uploadAvatar(file);
-    form.avatarUrl = res.url;
-    successMessage.value = 'Аватар загружен. Нажмите «Сохранить изменения» для применения.';
-  } catch (err: any) {
-    serverError.value = err.response?.data?.message || 'Не удалось загрузить изображение аватара';
-    avatarFile.value = null;
-  } finally {
-    isUploadingAvatar.value = false;
-  }
-};
-
-const removeCurrentAvatar = () => {
-  form.avatarUrl = null;
-  avatarFile.value = null;
-};
-
-const handleSaveProfile = async () => {
-  serverError.value = null;
-  successMessage.value = null;
-
-  Object.keys(errors).forEach((key) => {
-    errors[key as keyof UpdateProfileFormValues] = undefined;
+  const url = await uploadImageFromEvent(event, {
+    folder: 'avatars',
+    maxSizeMb: 2
   });
+  if (!url) return;
 
-  const result = updateProfileSchema.safeParse(form);
-
-  if (!result.success) {
-    result.error.issues.forEach((issue) => {
-      const field = issue.path[0] as keyof UpdateProfileFormValues;
-      if (field && !errors[field]) {
-        errors[field] = issue.message;
+  try {
+    const res = await apiClient.patch('/users/profile', {avatarUrl: url});
+    if (authStore.user) {
+      if (!authStore.user.profile) {
+        authStore.user.profile = res.data;
+      } else {
+        authStore.user.profile.avatarUrl = url;
       }
+    }
+    profileSuccessMessage.value = 'Аватар успешно обновлен';
+  } catch (err: any) {
+    profileErrorMessage.value = err.response?.data?.message || 'Не удалось обновить аватар';
+  }
+}
+
+// Удаление текущего аватара
+async function handleRemoveAvatar() {
+  if (!confirm('Вы уверены, что хотите удалить аватар?')) return;
+
+  try {
+    await apiClient.patch('/users/profile', {avatarUrl: null});
+    if (authStore.user?.profile) {
+      authStore.user.profile.avatarUrl = null;
+    }
+    profileSuccessMessage.value = 'Аватар удален';
+  } catch (err: any) {
+    profileErrorMessage.value = err.response?.data?.message || 'Ошибка при удалении аватара';
+  }
+}
+
+// Сохранение текстовых данных профиля
+async function handleUpdateProfile() {
+  profileErrorMessage.value = null;
+  profileSuccessMessage.value = null;
+  isSavingProfile.value = true;
+
+  try {
+    const res = await apiClient.patch('/users/profile', {
+      username: profileForm.username.trim(),
+      bio: profileForm.bio.trim(),
     });
+
+    if (authStore.user) {
+      authStore.user.profile = {
+        ...authStore.user.profile,
+        ...res.data,
+      };
+    }
+    profileSuccessMessage.value = 'Данные профиля успешно сохранены';
+  } catch (err: any) {
+    profileErrorMessage.value = err.response?.data?.message || 'Не удалось сохранить профиль';
+  } finally {
+    isSavingProfile.value = false;
+  }
+}
+
+// Смена пароля учетной записи
+async function handleChangePassword() {
+  passwordErrorMessage.value = null;
+  passwordSuccessMessage.value = null;
+
+  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    passwordErrorMessage.value = 'Новые пароли не совпадают';
     return;
   }
 
-  isSaving.value = true;
-  try {
-    const updated = await userApi.updateProfile(result.data);
-    authStore.setUser(updated);
-    successMessage.value = 'Профиль успешно сохранен';
-  } catch (err: any) {
-    if (err.response?.data?.message) {
-      serverError.value = Array.isArray(err.response.data.message)
-          ? err.response.data.message[0]
-          : err.response.data.message;
-    } else {
-      serverError.value = 'Не удалось сохранить профиль. Попробуйте позже.';
-    }
-  } finally {
-    isSaving.value = false;
+  if (passwordForm.newPassword.length < 6) {
+    passwordErrorMessage.value = 'Новый пароль должен содержать минимум 6 символов';
+    return;
   }
-};
+
+  isChangingPassword.value = true;
+
+  try {
+    await apiClient.patch('/auth/change-password', {
+      currentPassword: passwordForm.currentPassword,
+      newPassword: passwordForm.newPassword,
+    });
+
+    passwordSuccessMessage.value = 'Пароль успешно изменен';
+    passwordForm.currentPassword = '';
+    passwordForm.newPassword = '';
+    passwordForm.confirmPassword = '';
+  } catch (err: any) {
+    passwordErrorMessage.value = err.response?.data?.message || 'Неверный текущий пароль или ошибка сервера';
+  } finally {
+    isChangingPassword.value = false;
+  }
+}
 </script>
 
 <template>
-  <div class="max-w-2xl">
-    <div class="mb-6 border-b border-gray-100 pb-4">
-      <h1 class="text-xl font-bold text-gray-900">Настройки профиля</h1>
-      <p class="text-sm text-gray-500 mt-0.5">
-        Управляйте персональной информацией, аватаром и отображаемым именем
+  <div class="flex flex-col gap-8">
+    <!-- Заголовок секции -->
+    <div class="border-b border-gray-100 pb-5">
+      <h1 class="text-xl font-bold text-gray-900">
+        Настройки профиля
+      </h1>
+      <p class="mt-1 text-xs text-gray-500">
+        Управление персональными данными, аватаром и безопасностью
       </p>
     </div>
 
-    <!-- Баннеры статуса -->
-    <div
-        v-if="successMessage"
-        class="mb-5 p-3.5 text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl flex items-center gap-2"
-    >
-      <font-awesome-icon
-          :icon="['fas', 'circle-check']"
-          class="text-green-500 shrink-0"
-      />
-      <span>{{ successMessage }}</span>
-    </div>
+    <!-- 1. Секция Аватара -->
+    <section class="flex flex-col gap-4 border-b border-gray-100 pb-8 sm:flex-row sm:items-center sm:gap-6">
+      <div class="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-orange-50 ring-4 ring-gray-50">
+        <img
+            v-if="authStore.user?.profile?.avatarUrl"
+            :src="authStore.user.profile.avatarUrl"
+            :alt="authStore.user?.profile?.username || 'Аватар'"
+            class="h-full w-full object-cover"
+        />
+        <span
+            v-else
+            class="text-3xl font-extrabold text-orange-600"
+        >
+          {{
+            (authStore.user?.profile?.username || authStore.user?.email || 'U')[0].toUpperCase()
+          }}
+        </span>
 
-    <div
-        v-if="serverError"
-        class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2"
-    >
-      <font-awesome-icon
-          :icon="['fas', 'circle-exclamation']"
-          class="text-red-500 shrink-0"
-      />
-      <span>{{ serverError }}</span>
-    </div>
+        <div
+            v-if="isAvatarUploading"
+            class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
+        >
+          <font-awesome-icon
+              :icon="['fas', 'spinner']"
+              class="animate-spin text-lg"
+          />
+        </div>
+      </div>
 
-    <!-- Блок аватара -->
-    <div class="mb-8 p-5 bg-gray-50/70 border border-gray-100 rounded-2xl">
-      <h2 class="text-sm font-semibold text-gray-800 mb-4">Фотография профиля
-      </h2>
-
-      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-        <div class="relative group">
-          <div
-              v-if="form.avatarUrl"
-              class="w-24 h-24 rounded-full overflow-hidden border-2 border-orange-500 shadow-sm bg-white"
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <label
+              class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700"
           >
-            <img
-                :src="form.avatarUrl"
-                alt="Аватар"
-                class="w-full h-full object-cover"
+            <font-awesome-icon :icon="['fas', 'camera']" />
+            <span>Загрузить фото</span>
+            <input
+                type="file"
+                accept="image/*"
+                class="hidden"
+                :disabled="isAvatarUploading"
+                @change="handleAvatarUpload"
             />
-          </div>
-          <div
-              v-else
-              class="w-24 h-24 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-2xl border-2 border-orange-200 select-none"
-          >
-            {{ (form.username || user?.email || 'U')[0]?.toUpperCase() }}
-          </div>
+          </label>
 
           <button
-              v-if="form.avatarUrl"
+              v-if="authStore.user?.profile?.avatarUrl"
               type="button"
-              class="absolute -top-1 -right-1 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center text-xs shadow hover:bg-red-700 transition"
-              title="Удалить текущий аватар"
-              @click="removeCurrentAvatar"
+              class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
+              @click="handleRemoveAvatar"
           >
-            <font-awesome-icon :icon="['fas', 'xmark']" />
+            Удалить
           </button>
         </div>
 
-        <div class="flex-1 w-full max-w-sm">
-          <ImageUploader
-              v-model="avatarFile"
-              label="Загрузить новое фото"
-              :disabled="isUploadingAvatar"
-              @update:model-value="handleAvatarSelected"
+        <p class="text-[11px] text-gray-400">
+          JPG, PNG, WEBP или AVIF. Максимальный размер 2 МБ.
+        </p>
+        <span
+            v-if="avatarError"
+            class="text-xs text-rose-500"
+        >{{ avatarError }}</span>
+      </div>
+    </section>
+
+    <!-- 2. Секция Основной информации -->
+    <section class="flex flex-col gap-4 border-b border-gray-100 pb-8">
+      <h2 class="text-sm font-bold text-gray-900">
+        Основная информация
+      </h2>
+
+      <div
+          v-if="profileSuccessMessage"
+          class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700"
+      >
+        {{ profileSuccessMessage }}
+      </div>
+      <div
+          v-if="profileErrorMessage"
+          class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+      >
+        {{ profileErrorMessage }}
+      </div>
+
+      <form
+          @submit.prevent="handleUpdateProfile"
+          class="flex flex-col gap-4 max-w-lg"
+      >
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold uppercase text-gray-500">Email</label>
+          <input
+              type="email"
+              :value="authStore.user?.email"
+              disabled
+              class="rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-xs text-gray-500 cursor-not-allowed"
           />
-          <p
-              v-if="isUploadingAvatar"
-              class="text-xs text-orange-600 mt-1 font-medium animate-pulse"
-          >
-            Загрузка на сервер...
-          </p>
         </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold uppercase text-gray-500">Имя
+            кулинара
+          </label>
+          <input
+              v-model="profileForm.username"
+              type="text"
+              placeholder="Ваш никнейм или имя"
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold uppercase text-gray-500">О себе
+          </label>
+          <textarea
+              v-model="profileForm.bio"
+              rows="3"
+              placeholder="Расскажите о своем кулинарном опыте или любимых блюдах..."
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button
+              type="submit"
+              :disabled="isSavingProfile"
+              class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
+          >
+            <font-awesome-icon
+                v-if="isSavingProfile"
+                :icon="['fas', 'spinner']"
+                class="animate-spin"
+            />
+            <span>Сохранить профиль</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Секция Безопасности (Смена пароля) -->
+    <section class="flex flex-col gap-4">
+      <h2 class="text-sm font-bold text-gray-900">
+        Безопасность
+      </h2>
+
+      <div
+          v-if="passwordSuccessMessage"
+          class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700"
+      >
+        {{ passwordSuccessMessage }}
       </div>
-    </div>
-
-    <!-- Форма профиля -->
-    <form
-        @submit.prevent="handleSaveProfile"
-        class="space-y-4"
-        novalidate
-    >
-      <AppInput
-          :model-value="user?.email || ''"
-          label="Электронная почта"
-          type="email"
-          disabled
-          hint="Email привязан к аккаунту и не подлежит изменению"
-      />
-
-      <AppInput
-          v-model="form.username"
-          label="Имя пользователя"
-          placeholder="chef_mario"
-          required
-          :error="errors.username"
-          @input="clearFieldError('username')"
-      />
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <AppInput
-            v-model="form.firstName"
-            label="Имя"
-            placeholder="Марио"
-            :error="errors.firstName"
-            @input="clearFieldError('firstName')"
-        />
-
-        <AppInput
-            v-model="form.lastName"
-            label="Фамилия"
-            placeholder="Росси"
-            :error="errors.lastName"
-            @input="clearFieldError('lastName')"
-        />
-      </div>
-
-      <div class="flex flex-col gap-1.5 text-left">
-        <label
-            for="profile-bio"
-            class="text-sm font-medium text-gray-700"
-        >
-          О себе
-        </label>
-        <textarea
-            id="profile-bio"
-            v-model="form.bio"
-            rows="4"
-            placeholder="Расскажите о своем кулинарном опыте..."
-            class="block w-full rounded-xl border border-gray-300 bg-white p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 transition-colors"
-            @input="clearFieldError('bio')"
-        />
-        <p
-            v-if="errors.bio"
-            class="text-xs text-red-600"
-        >
-          {{ errors.bio }}
-        </p>
-        <p
-            v-else
-            class="text-xs text-gray-500"
-        >
-          Максимум 300 символов
-        </p>
+      <div
+          v-if="passwordErrorMessage"
+          class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+      >
+        {{ passwordErrorMessage }}
       </div>
 
-      <div class="pt-2">
-        <AppButton
-            type="submit"
-            :loading="isSaving"
-            :disabled="isSaving || isUploadingAvatar"
-        >
-          Сохранить изменения
-        </AppButton>
-      </div>
-    </form>
+      <form
+          @submit.prevent="handleChangePassword"
+          class="flex flex-col gap-4 max-w-lg"
+      >
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold uppercase text-gray-500">Текущий
+            пароль
+          </label>
+          <input
+              v-model="passwordForm.currentPassword"
+              type="password"
+              required
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold uppercase text-gray-500">Новый
+            пароль
+          </label>
+          <input
+              v-model="passwordForm.newPassword"
+              type="password"
+              required
+              minlength="6"
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold uppercase text-gray-500">Повторите
+            новый пароль
+          </label>
+          <input
+              v-model="passwordForm.confirmPassword"
+              type="password"
+              required
+              minlength="6"
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+
+        <div class="pt-2">
+          <button
+              type="submit"
+              :disabled="isChangingPassword"
+              class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50"
+          >
+            <font-awesome-icon
+                v-if="isChangingPassword"
+                :icon="['fas', 'spinner']"
+                class="animate-spin"
+            />
+            <span>Обновить пароль</span>
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </template>

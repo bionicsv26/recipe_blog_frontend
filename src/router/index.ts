@@ -16,12 +16,14 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'home',
-    component: () => import('@/pages/HomePage.vue'),
+    component: () => import('@/pages/RecipesPage.vue'),
+    meta: {layout: 'default'},
   },
   {
     path: '/recipes',
     name: 'recipes',
     component: () => import('@/pages/RecipesPage.vue'),
+    meta: {layout: 'default'},
   },
   // ВАЖНО: /recipes/create должен быть ОБЯЗАТЕЛЬНО перед /recipes/:slug
   {
@@ -30,13 +32,15 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/RecipeEditorPage.vue'),
     meta: {
       requiresAuth: true,
-      roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
+      // roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
+      layout: 'default',
     },
   },
   {
     path: '/recipes/:slug',
     name: 'recipe-detail',
     component: () => import('@/pages/RecipeDetailPage.vue'),
+    meta: {layout: 'default'},
   },
   {
     path: '/recipes/:slug/edit',
@@ -45,6 +49,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
+      layout: 'default',
     },
   },
   {
