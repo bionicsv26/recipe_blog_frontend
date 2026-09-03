@@ -55,10 +55,16 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/admin',
     name: 'admin-dashboard',
-    component: () => import('@/pages/AdminDashboardPage.vue'),
+    component: () => import('@/pages/admin/AdminDashboardPage.vue'),
     meta: {
       requiresAuth: true,
-      roles: [Role.ADMIN, Role.MODERATOR],
+      requiredRole: ['ADMIN', 'MODERATOR'],
+    },
+    beforeEnter: () => {
+      const authStore = useAuthStore();
+      if (!authStore.isAdmin && !authStore.isModerator) {
+        return {path: '/'};
+      }
     },
   },
   {
