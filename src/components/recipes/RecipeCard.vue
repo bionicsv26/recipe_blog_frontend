@@ -3,15 +3,60 @@
     lang="ts"
 >
 import {computed, ref} from 'vue';
-import {RouterLink} from 'vue-router';
+import {RouterLink, useRouter} from 'vue-router';
+import {useAbility} from '@casl/vue';
+import {Action, subject} from '@/plugins/casl';
 import type {RecipeSummary, RecipeDifficulty} from '@/types/recipe';
 
 const props = defineProps<{
   recipe: RecipeSummary;
 }>();
 
+const emit = defineEmits<{
+  (e: 'delete', recipeId: string): void;
+}>();
+
+const router = useRouter();
+const {can} = useAbility();
+
 // Обработка fallback при ошибке загрузки картинки
 const imageError = ref(false);
+
+// Проверка прав через CASL
+const canEditRecipe = computed(() => {
+  return can(
+      Action.Update,
+      subject('Recipe', {
+        ...props.recipe,
+        authorId: props.recipe.author?.id,
+      }),
+  );
+});
+
+const canDeleteRecipe = computed(() => {
+  return can(
+      Action.Delete,
+      subject('Recipe', {
+        ...props.recipe,
+        authorId: props.recipe.author?.id,
+      }),
+  );
+});
+
+function handleEdit(event: Event) {
+  event.stopPropagation();
+  event.preventDefault();
+  router.push(`/recipes/${props.recipe.slug}/edit`);
+}
+
+function handleDelete(event: Event) {
+  event.stopPropagation();
+  event.preventDefault();
+
+  if (window.confirm(`Удалить рецепт «${props.recipe.title}»?`)) {
+    emit('delete', props.recipe.id);
+  }
+}
 
 const totalTime = computed(() => {
   const prep = props.recipe.prepTime || 0;
@@ -33,15 +78,18 @@ const difficultyConfig = computed<{
   const map: Record<RecipeDifficulty, { label: string; badgeClass: string }> = {
     EASY: {
       label: 'Легко',
-      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60',
+      badgeClass:
+          'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60',
     },
     MEDIUM: {
       label: 'Средне',
-      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
+      badgeClass:
+          'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
     },
     HARD: {
       label: 'Сложно',
-      badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
+      badgeClass:
+          'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
     },
   };
 
@@ -55,7 +103,7 @@ const formattedRating = computed(() => {
 
 <template>
   <article
-      class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+      class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
   >
     <!-- Превью обложки -->
     <RouterLink
@@ -78,7 +126,7 @@ const formattedRating = computed(() => {
           class="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-slate-800 dark:to-slate-900 dark:text-slate-600"
       >
         <font-awesome-icon
-            icon="utensils"
+            :icon="['fas', 'utensils']"
             class="text-3xl"
         />
         <span class="text-xs font-medium">Нет фото</span>
@@ -89,7 +137,7 @@ const formattedRating = computed(() => {
           class="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md"
       >
         <font-awesome-icon
-            icon="star"
+            :icon="['fas', 'star']"
             class="text-amber-400"
         />
         <span>{{ formattedRating }}</span>
@@ -99,6 +147,40 @@ const formattedRating = computed(() => {
         >
           ({{ recipe.ratingsCount }})
         </span>
+      </div>
+
+      <!-- Панель быстрых действий CASL (Редактировать / Удалить) -->
+      <div
+          v-if="canEditRecipe || canDeleteRecipe"
+          class="absolute right-3 top-3 z-10 flex items-center gap-1.5 opacity-90 transition-opacity group-hover:opacity-100"
+      >
+        <button
+            v-if="canEditRecipe"
+            type="button"
+            class="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md backdrop-blur-md transition-colors hover:bg-white hover:text-emerald-600 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900 dark:hover:text-emerald-400"
+            title="Редактировать рецепт"
+            aria-label="Редактировать рецепт"
+            @click="handleEdit"
+        >
+          <font-awesome-icon
+              :icon="['fas', 'pen']"
+              class="text-[11px]"
+          />
+        </button>
+
+        <button
+            v-if="canDeleteRecipe"
+            type="button"
+            class="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-md backdrop-blur-md transition-colors hover:bg-white hover:text-rose-600 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900 dark:hover:text-rose-400"
+            title="Удалить рецепт"
+            aria-label="Удалить рецепт"
+            @click="handleDelete"
+        >
+          <font-awesome-icon
+              :icon="['fas', 'trash']"
+              class="text-[11px]"
+          />
+        </button>
       </div>
 
       <!-- Бейдж первой категории (если есть) -->
@@ -126,7 +208,7 @@ const formattedRating = computed(() => {
             title="Общее время приготовления"
         >
           <font-awesome-icon
-              icon="clock"
+              :icon="['fas', 'clock']"
               class="text-slate-400 dark:text-slate-500"
           />
           {{ totalTime }}
@@ -178,7 +260,7 @@ const formattedRating = computed(() => {
             class="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500"
             title="Количество просмотров"
         >
-          <font-awesome-icon icon="eye" />
+          <font-awesome-icon :icon="['fas', 'eye']" />
           <span>{{ recipe.viewsCount }}</span>
         </div>
       </div>
