@@ -2,7 +2,7 @@
     setup
     lang="ts"
 >
-import {ref, computed} from 'vue';
+import {ref, computed, watch} from 'vue';
 import type {Ingredient} from '@/types/recipe';
 
 const props = defineProps<{
@@ -10,10 +10,28 @@ const props = defineProps<{
   baseServings: number;
 }>();
 
-// Текущее выбранное количество порций
+// Текущее выбранное количество порций со сбросом при смене рецепта
 const currentServings = ref(props.baseServings || 1);
 
-// Множество выбранных (добавленных) ингредиентов для режима готовки
+watch(
+    () => props.baseServings,
+    (newBase) => {
+      if (newBase) {
+        currentServings.value = newBase;
+      }
+    },
+);
+
+// Сброс отмеченных ингредиентов при переходе на другой рецепт
+watch(
+    () => props.ingredients,
+    () => {
+      checkedIngredients.value.clear();
+    },
+    {deep: true},
+);
+
+// Множество выбранных ингредиентов для режима готовки
 const checkedIngredients = ref<Set<number>>(new Set());
 
 function incrementServings() {
@@ -35,12 +53,13 @@ function toggleIngredient(index: number) {
 /**
  * Динамический пересчет веса/количества ингредиента под количество порций
  */
-function calculateAmount(baseAmount: number): string {
-  if (!baseAmount) return '';
-  const ratio = currentServings.value / (props.baseServings || 1);
-  const calculated = baseAmount * ratio;
+function calculateAmount(baseAmount: number | string): string {
+  const numericAmount = Number(baseAmount);
+  if (!numericAmount || isNaN(numericAmount)) return '';
 
-  // Округляем до 1 знака после запятой, если число дробное, либо оставляем целым
+  const ratio = currentServings.value / (props.baseServings || 1);
+  const calculated = numericAmount * ratio;
+
   return Number.isInteger(calculated)
       ? calculated.toString()
       : calculated.toFixed(1).replace(/\.0$/, '');
@@ -53,9 +72,9 @@ const progressPercentage = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+  <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
     <!-- Заголовок и селектор порций -->
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-6 dark:border-slate-800">
+    <div class="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
       <div>
         <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">
           Ингредиенты
@@ -79,7 +98,7 @@ const progressPercentage = computed(() => {
               @click="decrementServings"
           >
             <font-awesome-icon
-                icon="minus"
+                :icon="['fas', 'minus']"
                 class="text-xs"
             />
           </button>
@@ -96,7 +115,7 @@ const progressPercentage = computed(() => {
               @click="incrementServings"
           >
             <font-awesome-icon
-                icon="plus"
+                :icon="['fas', 'plus']"
                 class="text-xs"
             />
           </button>
@@ -109,7 +128,7 @@ const progressPercentage = computed(() => {
         v-if="ingredients.length > 0"
         class="my-4"
     >
-      <div class="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+      <div class="mb-1.5 flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
         <span>Собрано продуктов: {{
             checkedIngredients.size
           }} из {{ ingredients.length }}</span>
@@ -128,8 +147,12 @@ const progressPercentage = computed(() => {
       <li
           v-for="(item, index) in ingredients"
           :key="item.id || index"
-          class="group flex cursor-pointer items-center justify-between py-3.5 transition-colors select-none"
+          role="button"
+          tabindex="0"
+          class="group flex cursor-pointer items-center justify-between py-3.5 transition-colors select-none focus:outline-none"
           @click="toggleIngredient(index)"
+          @keydown.space.prevent="toggleIngredient(index)"
+          @keydown.enter.prevent="toggleIngredient(index)"
       >
         <div class="flex items-center gap-3">
           <!-- Чекбокс -->
@@ -143,7 +166,7 @@ const progressPercentage = computed(() => {
           >
             <font-awesome-icon
                 v-if="checkedIngredients.has(index)"
-                icon="check"
+                :icon="['fas', 'check']"
                 class="text-[10px]"
             />
           </div>

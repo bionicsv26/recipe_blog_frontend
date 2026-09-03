@@ -2,7 +2,7 @@
     setup
     lang="ts"
 >
-import {ref, onMounted, computed} from 'vue';
+import {ref, onMounted, computed, watch} from 'vue';
 import {useRouter, useRoute} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {reviewsApi} from '@/api/reviews.api';
@@ -24,7 +24,10 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  (e: 'review-added'): void;
+  (e: 'review-added', stats?: {
+    averageRating: number;
+    ratingsCount: number
+  }): void;
 }>();
 
 const router = useRouter();
@@ -43,9 +46,17 @@ const isReviewModalOpen = ref(false);
 const previewModalImage = ref<string | null>(null);
 
 const isAuthenticated = computed(() => authStore.isAuthenticated);
-const currentUserId = computed(() => authStore.user?.id);
+
+// Проверка прав на удаление отзыва (Автор, Модератор или Администратор)
+function canDeleteReview(authorId: string): boolean {
+  if (!authStore.isAuthenticated || !authStore.user) return false;
+  const user = authStore.user;
+  return user.role === 'ADMIN' || user.role === 'MODERATOR' || user.id === authorId;
+}
 
 async function loadReviews(targetPage = 1) {
+  if (!props.recipeId) return;
+
   isLoading.value = true;
   try {
     const res = await reviewsApi.getRecipeReviews(props.recipeId, targetPage, 6);
@@ -60,6 +71,15 @@ async function loadReviews(targetPage = 1) {
   }
 }
 
+watch(
+    () => props.recipeId,
+    (newId) => {
+      if (newId) {
+        loadReviews(1);
+      }
+    },
+);
+
 function handleOpenModal() {
   if (!isAuthenticated.value) {
     router.push({name: 'login', query: {redirect: route.fullPath}});
@@ -68,13 +88,17 @@ function handleOpenModal() {
   isReviewModalOpen.value = true;
 }
 
-async function handleReviewCreated() {
-  emit('review-added');
+async function handleReviewCreated(stats?: {
+  averageRating: number;
+  ratingsCount: number
+}) {
+  emit('review-added', stats);
   await loadReviews(1);
 }
 
 async function handleDeleteReview(reviewId: string) {
-  if (!confirm('Вы действительно хотите удалить свой отзыв?')) return;
+  if (!confirm('Вы действительно хотите удалить этот отзыв?')) return;
+
   try {
     await reviewsApi.deleteReview(reviewId);
     reviews.value = reviews.value.filter((r) => r.id !== reviewId);
@@ -113,7 +137,7 @@ onMounted(() => {
           <span>•</span>
           <div class="flex items-center gap-1">
             <font-awesome-icon
-                icon="star"
+                :icon="['fas', 'star']"
                 class="text-amber-400"
             />
             <strong class="text-slate-900 dark:text-slate-100">{{
@@ -130,7 +154,7 @@ onMounted(() => {
           class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-95"
           @click="handleOpenModal"
       >
-        <font-awesome-icon icon="pen-to-square" />
+        <font-awesome-icon :icon="['fas', 'pen-to-square']" />
         <span>Оставить отзыв с фото</span>
       </button>
     </div>
@@ -141,7 +165,7 @@ onMounted(() => {
         class="flex justify-center py-12"
     >
       <font-awesome-icon
-          icon="spinner"
+          :icon="['fas', 'spinner']"
           class="animate-spin text-2xl text-emerald-600"
       />
     </div>
@@ -192,7 +216,7 @@ onMounted(() => {
                 size="sm"
             />
             <button
-                v-if="currentUserId === review.user.id"
+                v-if="canDeleteReview(review.user.id)"
                 type="button"
                 class="p-1 text-slate-400 transition-colors hover:text-rose-500"
                 title="Удалить отзыв"
@@ -200,7 +224,7 @@ onMounted(() => {
                 @click="handleDeleteReview(review.id)"
             >
               <font-awesome-icon
-                  icon="trash"
+                  :icon="['fas', 'trash']"
                   class="text-xs"
               />
             </button>
@@ -217,23 +241,23 @@ onMounted(() => {
 
         <!-- Прикрепленное фото приготовленного блюда -->
         <div
-            v-if="(review as any).imageUrl"
+            v-if="review.imageUrl"
             class="pl-12 pt-1"
         >
           <button
               type="button"
               class="group relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 focus:outline-none dark:border-slate-700"
               aria-label="Увеличить фото блюда"
-              @click="previewModalImage = (review as any).imageUrl"
+              @click="previewModalImage = review.imageUrl ?? null"
           >
             <img
-                :src="(review as any).imageUrl"
+                :src="review.imageUrl"
                 alt="Фото готового блюда"
                 class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-110"
             />
             <span class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
               <font-awesome-icon
-                  icon="magnifying-glass-plus"
+                  :icon="['fas', 'magnifying-glass-plus']"
                   class="text-sm text-white"
               />
             </span>
@@ -275,7 +299,7 @@ onMounted(() => {
     >
       <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800">
         <font-awesome-icon
-            icon="comment-dots"
+            :icon="['fas', 'comment-dots']"
             class="text-xl"
         />
       </div>
@@ -310,7 +334,7 @@ onMounted(() => {
             @click="previewModalImage = null"
         >
           <font-awesome-icon
-              icon="xmark"
+              :icon="['fas', 'xmark']"
               class="text-lg"
           />
         </button>

@@ -2,7 +2,7 @@
     setup
     lang="ts"
 >
-import {ref, onMounted, computed, watch} from 'vue';
+import {ref, onMounted, onUnmounted, computed, watch} from 'vue';
 import {useRoute, useRouter, RouterLink} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {useFavoritesStore} from '@/stores/favorites.store';
@@ -23,18 +23,57 @@ const favoritesStore = useFavoritesStore();
 
 const recipe = ref<RecipeDetail | null>(null);
 const isLoading = ref(true);
+const isDeleting = ref(false);
 const error = ref<string | null>(null);
 
 const isFavorite = computed(() => {
   return recipe.value ? favoritesStore.isFavorite(recipe.value.id) : false;
 });
 
+// Проверка прав CASL / Ролей на управление данным рецептом
+const canEditRecipe = computed(() => {
+  if (!authStore.isAuthenticated || !recipe.value) return false;
+  const user = authStore.user;
+  if (!user) return false;
+
+  // Администратор или автор рецепта
+  return user.role === 'ADMIN' || user.id === recipe.value.author?.id;
+});
+
+const canDeleteRecipe = computed(() => {
+  if (!authStore.isAuthenticated || !recipe.value) return false;
+  const user = authStore.user;
+  if (!user) return false;
+
+  // Администратор, модератор или автор рецепта
+  return (
+      user.role === 'ADMIN' ||
+      user.role === 'MODERATOR' ||
+      user.id === recipe.value.author?.id
+  );
+});
+
+// Дополнительные фото блюда (из шагов приготовления)
+const galleryImages = computed(() => {
+  if (!recipe.value?.steps) return [];
+  return recipe.value.steps
+      .map((s) => s.imageUrl)
+      .filter((url): url is string => Boolean(url));
+});
+
+let currentRequestSlug = '';
+
 async function loadRecipe(slug: string) {
+  currentRequestSlug = slug;
   isLoading.value = true;
   error.value = null;
 
   try {
     const data = await recipesApi.getRecipeBySlug(slug);
+
+    // Защита от race condition при быстром переходе по ссылкам
+    if (currentRequestSlug !== slug) return;
+
     recipe.value = data;
     document.title = `${data.title} | Книга Рецептов`;
 
@@ -42,6 +81,8 @@ async function loadRecipe(slug: string) {
       await favoritesStore.checkFavoriteStatus(data.id);
     }
   } catch (err: any) {
+    if (currentRequestSlug !== slug) return;
+
     if (err.response?.status === 404) {
       error.value = 'Рецепт не найден или был удален.';
     } else {
@@ -49,7 +90,9 @@ async function loadRecipe(slug: string) {
     }
     recipe.value = null;
   } finally {
-    isLoading.value = false;
+    if (currentRequestSlug === slug) {
+      isLoading.value = false;
+    }
   }
 }
 
@@ -68,15 +111,36 @@ async function handleToggleFavorite() {
   }
 }
 
-async function handleReviewAdded() {
-  if (recipe.value?.slug) {
-    try {
-      const updated = await recipesApi.getRecipeBySlug(recipe.value.slug);
-      recipe.value.averageRating = updated.averageRating;
-      recipe.value.ratingsCount = updated.ratingsCount;
-    } catch (err) {
-      console.error('Ошибка обновления рейтингов рецепта:', err);
-    }
+async function handleReviewAdded(stats?: {
+  averageRating: number;
+  ratingsCount: number
+}) {
+  if (!recipe.value) return;
+
+  if (stats) {
+    recipe.value.averageRating = stats.averageRating;
+    recipe.value.ratingsCount = stats.ratingsCount;
+  } else if (recipe.value.slug) {
+    await loadRecipe(recipe.value.slug);
+  }
+}
+
+async function handleDeleteRecipe() {
+  if (!recipe.value) return;
+
+  const confirmed = window.confirm(
+      'Вы уверены, что хотите безвозвратно удалить этот рецепт?',
+  );
+  if (!confirmed) return;
+
+  isDeleting.value = true;
+  try {
+    await recipesApi.deleteRecipe(recipe.value.id);
+    router.push({path: '/recipes', query: {deleted: 'true'}});
+  } catch (err: any) {
+    alert(err.response?.data?.message || 'Не удалось удалить рецепт');
+  } finally {
+    isDeleting.value = false;
   }
 }
 
@@ -87,10 +151,15 @@ onMounted(() => {
   }
 });
 
+onUnmounted(() => {
+  document.title = 'Книга Рецептов';
+});
+
 watch(
     () => route.params.slug,
     (newSlug) => {
       if (newSlug && typeof newSlug === 'string') {
+        window.scrollTo({top: 0, behavior: 'smooth'});
         loadRecipe(newSlug);
       }
     },
@@ -132,7 +201,7 @@ watch(
       >
         <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
           <font-awesome-icon
-              icon="triangle-exclamation"
+              :icon="['fas', 'triangle-exclamation']"
               class="text-2xl"
           />
         </div>
@@ -146,7 +215,7 @@ watch(
             to="/recipes"
             class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
         >
-          <font-awesome-icon icon="arrow-left" />
+          <font-awesome-icon :icon="['fas', 'arrow-left']" />
           <span>Вернуться в каталог</span>
         </RouterLink>
       </div>
@@ -156,6 +225,42 @@ watch(
           v-else
           class="flex flex-col gap-10"
       >
+        <!-- Панель действий автора/модератора -->
+        <div
+            v-if="canEditRecipe || canDeleteRecipe"
+            class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
+        >
+          <div class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+            <font-awesome-icon :icon="['fas', 'shield-halved']" />
+            <span>Панель управления рецептом</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <RouterLink
+                v-if="canEditRecipe"
+                :to="`/recipes/${recipe.slug}/edit`"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-sm transition-colors hover:bg-amber-50 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-slate-800"
+            >
+              <font-awesome-icon :icon="['fas', 'pen-to-square']" />
+              <span>Редактировать</span>
+            </RouterLink>
+
+            <button
+                v-if="canDeleteRecipe"
+                type="button"
+                :disabled="isDeleting"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-rose-700 disabled:opacity-50"
+                @click="handleDeleteRecipe"
+            >
+              <font-awesome-icon
+                  :icon="isDeleting ? ['fas', 'spinner'] : ['fas', 'trash']"
+                  :class="{ 'animate-spin': isDeleting }"
+              />
+              <span>Удалить</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Шапка: заголовок, навигация, метаданные и плашки характеристик -->
         <RecipeHero
             :recipe="recipe"
@@ -166,7 +271,7 @@ watch(
         <!-- Интерактивная галерея изображений блюда со слайдером и миниатюрами -->
         <RecipeGallery
             :cover-image="recipe.coverImageUrl"
-            :additional-images="(recipe as any).images || []"
+            :additional-images="galleryImages"
             :title="recipe.title"
         />
 

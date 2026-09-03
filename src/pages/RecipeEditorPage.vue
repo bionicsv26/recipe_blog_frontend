@@ -8,12 +8,11 @@ import apiClient from '@/api/client';
 import {recipesApi} from '@/api/recipes.api';
 import {
   validateRecipeForm,
-  type RecipeFormValues
+  type RecipeFormValues,
 } from '@/schemas/recipe.schema';
 import type {Category, Tag} from '@/types/recipe';
 import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
 import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
-import {validateImageFile} from '@/utils/file-validation';
 import {useImageUpload} from '@/composables/useImageUpload';
 
 const route = useRoute();
@@ -30,17 +29,17 @@ const tagInput = ref('');
 // Состояния загрузки и модалок
 const isPageLoading = ref(false);
 const isSubmitting = ref(false);
-const isUploadingCover = ref(false);
 const uploadingStepIndex = ref<number | null>(null);
 const isPreviewOpen = ref(false);
 const isBannerVisible = ref(false);
+
 const {
   isUploading: isCoverUploading,
-  uploadImageFromEvent: uploadCover
+  uploadImageFromEvent: uploadCover,
 } = useImageUpload();
+
 const {
-  isUploading: isStepUploading,
-  uploadImageFromEvent: uploadStepImg
+  uploadImageFromEvent: uploadStepImg,
 } = useImageUpload();
 
 // Форма
@@ -51,14 +50,14 @@ const form = reactive<RecipeFormValues>({
   cookTime: 30,
   servings: 4,
   difficulty: 'MEDIUM',
-  coverImageUrl: '',
+  coverImageUrl: null,
   categoryIds: [],
   tags: [],
   ingredients: [
     {name: '', amount: 100, unit: 'г'},
   ],
   steps: [
-    {stepNumber: 1, description: '', imageUrl: ''},
+    {stepNumber: 1, description: '', imageUrl: null},
   ],
 });
 
@@ -95,23 +94,23 @@ onMounted(async () => {
       form.cookTime = data.cookTime;
       form.servings = data.servings;
       form.difficulty = data.difficulty;
-      form.coverImageUrl = data.coverImageUrl || '';
+      form.coverImageUrl = data.coverImageUrl || null;
       form.categoryIds = data.categories?.map((c) => c.id) || [];
       form.tags = data.tags?.map((t) => t.name) || [];
       form.ingredients = data.ingredients?.length
           ? data.ingredients.map((i) => ({
             name: i.name,
-            amount: i.amount,
-            unit: i.unit
+            amount: Number(i.amount),
+            unit: i.unit,
           }))
           : [{name: '', amount: 100, unit: 'г'}];
       form.steps = data.steps?.length
           ? data.steps.map((s, idx) => ({
             stepNumber: idx + 1,
             description: s.description,
-            imageUrl: s.imageUrl || ''
+            imageUrl: s.imageUrl || null,
           }))
-          : [{stepNumber: 1, description: '', imageUrl: ''}];
+          : [{stepNumber: 1, description: '', imageUrl: null}];
     } else if (hasDraft.value) {
       isBannerVisible.value = true;
     }
@@ -122,7 +121,6 @@ onMounted(async () => {
   }
 });
 
-// Восстановление и сброс черновика
 function applyRestoredDraft() {
   const saved = restoreDraft();
   if (saved) {
@@ -160,7 +158,7 @@ function addStep() {
   form.steps.push({
     stepNumber: form.steps.length + 1,
     description: '',
-    imageUrl: '',
+    imageUrl: null,
   });
 }
 
@@ -199,7 +197,7 @@ function removeTag(tagToRemove: string) {
   form.tags = form.tags.filter((t) => t !== tagToRemove);
 }
 
-// Загрузка изображений в MinIO
+// Загрузка изображений
 async function handleCoverUpload(event: Event) {
   const url = await uploadCover(event, {folder: 'recipes', maxSizeMb: 5});
   if (url) {
@@ -208,9 +206,14 @@ async function handleCoverUpload(event: Event) {
 }
 
 async function handleStepImageUpload(event: Event, stepIndex: number) {
-  const url = await uploadStepImg(event, {folder: 'recipes', maxSizeMb: 5});
-  if (url) {
-    form.steps[stepIndex].imageUrl = url;
+  uploadingStepIndex.value = stepIndex;
+  try {
+    const url = await uploadStepImg(event, {folder: 'recipes', maxSizeMb: 5});
+    if (url) {
+      form.steps[stepIndex].imageUrl = url;
+    }
+  } finally {
+    uploadingStepIndex.value = null;
   }
 }
 
@@ -231,7 +234,7 @@ async function handleSubmit(isDraft = false) {
   try {
     const payload = {
       ...validation.data,
-      status: isDraft ? 'DRAFT' : 'PUBLISHED',
+      isPublished: !isDraft,
     };
 
     if (isEditMode.value) {
@@ -391,7 +394,7 @@ async function handleSubmit(isDraft = false) {
               <button
                   type="button"
                   class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
-                  @click="form.coverImageUrl = ''"
+                  @click="form.coverImageUrl = null"
               >
                 <font-awesome-icon
                     :icon="['fas', 'trash']"
@@ -405,9 +408,9 @@ async function handleSubmit(isDraft = false) {
                 class="flex max-w-md cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-6 text-slate-500 transition-colors hover:border-orange-500 hover:bg-orange-50/20 dark:border-slate-700 dark:text-slate-400"
             >
               <font-awesome-icon
-                  :icon="isUploadingCover ? ['fas', 'spinner'] : ['fas', 'cloud-arrow-up']"
+                  :icon="isCoverUploading ? ['fas', 'spinner'] : ['fas', 'cloud-arrow-up']"
                   class="text-2xl"
-                  :class="{ 'animate-spin': isUploadingCover }"
+                  :class="{ 'animate-spin': isCoverUploading }"
               />
               <span class="text-xs font-medium">Загрузить обложку (JPG, PNG, WEBP)</span>
               <input
@@ -771,7 +774,7 @@ async function handleSubmit(isDraft = false) {
                     <button
                         type="button"
                         class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
-                        @click="step.imageUrl = ''"
+                        @click="step.imageUrl = null"
                     >
                       <font-awesome-icon
                           :icon="['fas', 'xmark']"
