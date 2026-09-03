@@ -441,12 +441,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Получение профиля текущего пользователя и правил CASL */
         get: operations["UsersController_getProfile"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
+        /** Обновление данных профиля */
         patch: operations["UsersController_updateProfile"];
         trace?: never;
     };
@@ -571,6 +573,77 @@ export interface components {
                 /** @default 0 */
                 order: number;
             }[];
+        };
+        /**
+         * @description Системная роль
+         * @enum {string}
+         */
+        Role: "USER" | "CHEF" | "MODERATOR" | "ADMIN";
+        UserProfileDetailsDto: {
+            /**
+             * @description Никнейм пользователя
+             * @example chef_mario
+             */
+            username?: string;
+            /**
+             * @description Имя
+             * @example Иван
+             */
+            firstName?: string;
+            /**
+             * @description Фамилия
+             * @example Иванов
+             */
+            lastName?: string;
+            /**
+             * @description О себе
+             * @example Шеф-повар с 10-летним стажем
+             */
+            bio?: string;
+            /**
+             * @description URL аватара
+             * @example https://s3.example.com/avatars/user1.webp
+             */
+            avatarUrl?: Record<string, never> | null;
+        };
+        CaslRuleDto: {
+            /**
+             * @description Разрешенное действие
+             * @example manage
+             */
+            action: string;
+            /**
+             * @description Сущность
+             * @example Recipe
+             */
+            subject: string;
+            /** @description Условия применимости правила */
+            conditions?: Record<string, never>;
+            /** @description Список доступных полей */
+            fields?: string[];
+            /** @description Флаг инверсии правила */
+            inverted?: boolean;
+        };
+        UserProfileResponseDto: {
+            /**
+             * @description Уникальный ID пользователя
+             * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+             */
+            id: string;
+            /**
+             * @description Электронная почта
+             * @example user@example.com
+             */
+            email: string;
+            /**
+             * @description Системная роль
+             * @example CHEF
+             */
+            role: components["schemas"]["Role"];
+            /** @description Расширенные данные профиля */
+            profile?: components["schemas"]["UserProfileDetailsDto"];
+            /** @description Сериализованный массив правил CASL для фронтенда */
+            rules: components["schemas"]["CaslRuleDto"][];
         };
     };
     responses: never;
@@ -1065,7 +1138,10 @@ export interface operations {
     };
     UploadsController_uploadImage: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Целевая папка (по умолчанию temp) */
+                folder?: "temp" | "recipes" | "avatars" | "reviews";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1681,7 +1757,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Данные профиля и массив правил авторизации */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponseDto"];
+                };
+            };
+            /** @description Требуется авторизация */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1698,7 +1784,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Профиль успешно обновлен */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponseDto"];
+                };
+            };
+            /** @description Требуется авторизация */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

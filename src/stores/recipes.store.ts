@@ -7,17 +7,21 @@ import type {
   RecipeDifficulty,
   RecipeQueryParams,
   RecipeSummary,
+  RecipeDetail,
   Tag,
 } from '@/types/recipe';
+import type {RecipeFormValues} from '@/schemas/recipe.schema';
 
 export const useRecipesStore = defineStore('recipes', () => {
-  // Состояние данных
+  // Состояние данных каталога
   const recipes = ref<RecipeSummary[]>([]);
+  const currentRecipe = ref<RecipeDetail | null>(null);
   const categories = ref<Category[]>([]);
   const tags = ref<Tag[]>([]);
 
   // Состояния загрузки и ошибок
   const isLoading = ref(false);
+  const isSubmitting = ref(false);
   const isCategoriesLoading = ref(false);
   const error = ref<string | null>(null);
 
@@ -78,7 +82,7 @@ export const useRecipesStore = defineStore('recipes', () => {
     return params;
   });
 
-  // Действия (Actions)
+  // Действия: Каталог и списки
   async function fetchRecipes(page = 1) {
     isLoading.value = true;
     error.value = null;
@@ -97,13 +101,11 @@ export const useRecipesStore = defineStore('recipes', () => {
   }
 
   async function fetchCategoriesAndTags() {
-    if (categories.value.length && tags.value.length) return;
-
     isCategoriesLoading.value = true;
     try {
       const [cats, tgs] = await Promise.all([
-        recipesApi.getCategories().catch(() => []),
-        recipesApi.getTags().catch(() => []),
+        categories.value.length ? Promise.resolve(categories.value) : recipesApi.getCategories().catch(() => []),
+        tags.value.length ? Promise.resolve(tags.value) : recipesApi.getTags().catch(() => []),
       ]);
       categories.value = cats;
       tags.value = tgs;
@@ -131,12 +133,64 @@ export const useRecipesStore = defineStore('recipes', () => {
     await fetchRecipes(1);
   }
 
+  async function fetchRecipeById(id: string) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const recipe = await recipesApi.getRecipeById(id);
+      currentRecipe.value = recipe;
+      return recipe;
+    } catch (err: any) {
+      error.value = err.response?.data?.message || 'Ошибка при загрузке рецепта';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function createRecipe(payload: RecipeFormValues) {
+    isSubmitting.value = true;
+    error.value = null;
+    try {
+      const created = await recipesApi.createRecipe(payload);
+      return created;
+    } catch (err: any) {
+      error.value = err.response?.data?.message || 'Не удалось создать рецепт';
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  async function updateRecipe(id: string, payload: RecipeFormValues) {
+    isSubmitting.value = true;
+    error.value = null;
+    try {
+      const updated = await recipesApi.updateRecipe(id, payload);
+      if (currentRecipe.value?.id === id) {
+        currentRecipe.value = updated;
+      }
+      return updated;
+    } catch (err: any) {
+      error.value = err.response?.data?.message || 'Не удалось обновить рецепт';
+      throw err;
+    } finally {
+      isSubmitting.value = false;
+    }
+  }
+
+  function clearCurrentRecipe() {
+    currentRecipe.value = null;
+  }
+
   return {
     // State
     recipes,
+    currentRecipe,
     categories,
     tags,
     isLoading,
+    isSubmitting,
     isCategoriesLoading,
     error,
     pagination,
@@ -147,6 +201,10 @@ export const useRecipesStore = defineStore('recipes', () => {
     // Actions
     fetchRecipes,
     fetchCategoriesAndTags,
+    fetchRecipeById,
+    createRecipe,
+    updateRecipe,
+    clearCurrentRecipe,
     setPage,
     resetFilters,
   };

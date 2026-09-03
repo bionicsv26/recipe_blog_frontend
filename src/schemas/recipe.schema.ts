@@ -1,16 +1,25 @@
 import {z, type ZodError} from 'zod';
 
 export const RecipeDifficultyEnum = z.enum(['EASY', 'MEDIUM', 'HARD'], {
-  errorMap: () => ({message: 'Выберите уровень сложности'}),
+  message: 'Выберите уровень сложности',
 });
+
+// Хелпер для необязательных строковых URL (пустая строка превращается в null)
+const optionalUrlSchema = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((val) => (val === '' ? null : val))
+  .pipe(z.url('Некорректный URL изображения').nullable().optional());
 
 export const ingredientSchema = z.object({
   name: z
-    .string()
+    .string({required_error: 'Укажите название ингредиента'})
     .trim()
     .min(1, 'Укажите название ингредиента')
     .max(100, 'Название ингредиента слишком длинное'),
-  amount: z
+  amount: z.coerce
     .number({
       required_error: 'Укажите количество',
       invalid_type_error: 'Количество должно быть числом',
@@ -18,29 +27,25 @@ export const ingredientSchema = z.object({
     .positive('Количество должно быть больше 0')
     .max(99999, 'Слишком большое значение'),
   unit: z
-    .string()
+    .string({required_error: 'Укажите единицу измерения'})
     .trim()
     .min(1, 'Укажите единицу измерения')
     .max(20, 'Единица измерения не должна превышать 20 символов'),
 });
 
 export const recipeStepSchema = z.object({
-  stepNumber: z.number().int().positive(),
+  stepNumber: z.coerce.number().int().positive(),
   description: z
-    .string()
+    .string({required_error: 'Описание шага обязательно'})
     .trim()
     .min(5, 'Описание шага должно содержать не менее 5 символов')
     .max(2000, 'Описание шага не должно превышать 2000 символов'),
-  imageUrl: z
-    .url('Некорректный URL изображения')
-    .optional()
-    .nullable()
-    .or(z.literal('')),
+  imageUrl: optionalUrlSchema,
 });
 
 export const recipeFormSchema = z.object({
   title: z
-    .string()
+    .string({required_error: 'Название рецепта обязательно'})
     .trim()
     .min(3, 'Название рецепта должно быть не менее 3 символов')
     .max(150, 'Название рецепта не должно превышать 150 символов'),
@@ -50,9 +55,9 @@ export const recipeFormSchema = z.object({
     .trim()
     .max(1000, 'Краткое описание не должно превышать 1000 символов')
     .optional()
-    .or(z.literal('')),
+    .default(''),
 
-  prepTime: z
+  prepTime: z.coerce
     .number({
       required_error: 'Укажите время подготовки',
       invalid_type_error: 'Время должно быть числом',
@@ -61,7 +66,7 @@ export const recipeFormSchema = z.object({
     .nonnegative('Время не может быть отрицательным')
     .max(1440, 'Время подготовки не может превышать 24 часа'),
 
-  cookTime: z
+  cookTime: z.coerce
     .number({
       required_error: 'Укажите время приготовления',
       invalid_type_error: 'Время должно быть числом',
@@ -70,7 +75,7 @@ export const recipeFormSchema = z.object({
     .positive('Время готовки должно быть больше 0 минут')
     .max(1440, 'Время готовки не может превышать 24 часа'),
 
-  servings: z
+  servings: z.coerce
     .number({
       required_error: 'Укажите количество порций',
       invalid_type_error: 'Количество порций должно быть числом',
@@ -81,11 +86,7 @@ export const recipeFormSchema = z.object({
 
   difficulty: RecipeDifficultyEnum,
 
-  coverImageUrl: z
-    .url('Некорректный URL обложки')
-    .optional()
-    .nullable()
-    .or(z.literal('')),
+  coverImageUrl: optionalUrlSchema,
 
   categoryIds: z
     .array(z.uuid('Некорректный ID категории'))
@@ -129,7 +130,7 @@ export function validateRecipeForm(data: unknown): {
 
   const errors: Record<string, string> = {};
   for (const issue of (result.error as ZodError).issues) {
-    const path = issue.path.join('.'); // Преобразует путь вида ['ingredients', 0, 'name'] в строку 'ingredients.0.name'
+    const path = issue.path.join('.'); // 'ingredients.0.name', 'steps.1.description'
     if (!errors[path]) {
       errors[path] = issue.message;
     }
