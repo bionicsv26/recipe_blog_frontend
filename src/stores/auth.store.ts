@@ -5,6 +5,7 @@ import {authApi} from '@/api/auth.api';
 import {userApi} from '@/api/user.api';
 import {tokenStorage} from '@/utils/token';
 import {router} from '@/router';
+import {ability, defineRulesFor} from '@/plugins/casl';
 import {
   Role,
   type UserProfile,
@@ -69,9 +70,18 @@ export const useAuthStore = defineStore('auth', () => {
     return currentRole.value === role;
   };
 
+  const syncCaslRules = (userData: UserProfile | null) => {
+    if (userData) {
+      ability.update(defineRulesFor({id: userData.id, role: userData.role}));
+    } else {
+      ability.update(defineRulesFor(null));
+    }
+  };
+
   // Actions
   const setUser = (userData: UserProfile | null) => {
     user.value = userData;
+    syncCaslRules(userData);
   };
 
   const setAuthData = (token: string, refreshToken?: string, userData?: UserProfile) => {
@@ -84,6 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (userData) {
       user.value = userData;
+      syncCaslRules(userData);
     }
   };
 
@@ -116,7 +127,9 @@ export const useAuthStore = defineStore('auth', () => {
   const fetchProfile = async (): Promise<void> => {
     if (!accessToken.value) return;
     try {
-      user.value = await userApi.getProfile();
+      const profile = await userApi.getProfile();
+      user.value = profile;
+      syncCaslRules(profile);
     } catch {
       await logout();
     }
@@ -128,11 +141,12 @@ export const useAuthStore = defineStore('auth', () => {
         await authApi.logout();
       }
     } catch {
-      // Игнорируем сетевые ошибки при логауте
+      // Игнорируем сетевые ошибки при выходе
     } finally {
       user.value = null;
       accessToken.value = null;
       tokenStorage.clearTokens();
+      syncCaslRules(null);
       router.push({name: 'login'});
     }
   };
@@ -144,6 +158,8 @@ export const useAuthStore = defineStore('auth', () => {
     if (token) {
       accessToken.value = token;
       await fetchProfile();
+    } else {
+      syncCaslRules(null);
     }
     isInitialized.value = true;
   };

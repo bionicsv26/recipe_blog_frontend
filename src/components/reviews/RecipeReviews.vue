@@ -4,8 +4,10 @@
 >
 import {ref, onMounted, computed, watch} from 'vue';
 import {useRouter, useRoute} from 'vue-router';
+import {useAbility} from '@casl/vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {reviewsApi} from '@/api/reviews.api';
+import {Action, subject} from '@/plugins/casl';
 import type {Review} from '@/types/review';
 import StarRating from './StarRating.vue';
 import ReviewModal from './ReviewModal.vue';
@@ -33,6 +35,7 @@ const emit = defineEmits<{
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const {can} = useAbility();
 
 // Состояние отзывов
 const reviews = ref<Review[]>([]);
@@ -47,11 +50,9 @@ const previewModalImage = ref<string | null>(null);
 
 const isAuthenticated = computed(() => authStore.isAuthenticated);
 
-// Проверка прав на удаление отзыва (Автор, Модератор или Администратор)
+// Проверка прав на удаление отзыва через CASL
 function canDeleteReview(authorId: string): boolean {
-  if (!authStore.isAuthenticated || !authStore.user) return false;
-  const user = authStore.user;
-  return user.role === 'ADMIN' || user.role === 'MODERATOR' || user.id === authorId;
+  return can(Action.Delete, subject('Review', {userId: authorId}));
 }
 
 async function loadReviews(targetPage = 1) {

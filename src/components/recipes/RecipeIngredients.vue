@@ -147,7 +147,6 @@ const progressPercentage = computed(() => {
       <li
           v-for="(item, index) in ingredients"
           :key="item.id || index"
-          role="button"
           tabindex="0"
           class="group flex cursor-pointer items-center justify-between py-3.5 transition-colors select-none focus:outline-none"
           @click="toggleIngredient(index)"

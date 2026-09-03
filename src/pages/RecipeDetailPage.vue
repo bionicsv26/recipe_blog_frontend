@@ -1,13 +1,12 @@
-<script
-    setup
-    lang="ts"
->
-import {ref, onMounted, onUnmounted, computed, watch} from 'vue';
-import {useRoute, useRouter, RouterLink} from 'vue-router';
-import {useAuthStore} from '@/stores/auth.store';
-import {useFavoritesStore} from '@/stores/favorites.store';
-import {recipesApi} from '@/api/recipes.api';
-import type {RecipeDetail} from '@/types/recipe';
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useAbility } from '@casl/vue';
+import { useAuthStore } from '@/stores/auth.store';
+import { useFavoritesStore } from '@/stores/favorites.store';
+import { recipesApi } from '@/api/recipes.api';
+import { Action, subject } from '@/plugins/casl';
+import type { RecipeDetail } from '@/types/recipe';
 import RecipeHero from '@/components/recipes/RecipeHero.vue';
 import RecipeGallery from '@/components/recipes/RecipeGallery.vue';
 import RecipeIngredients from '@/components/recipes/RecipeIngredients.vue';
@@ -20,6 +19,7 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const favoritesStore = useFavoritesStore();
+const { can } = useAbility();
 
 const recipe = ref<RecipeDetail | null>(null);
 const isLoading = ref(true);
@@ -30,30 +30,30 @@ const isFavorite = computed(() => {
   return recipe.value ? favoritesStore.isFavorite(recipe.value.id) : false;
 });
 
-// Проверка прав CASL / Ролей на управление данным рецептом
+// Проверка прав через CASL на редактирование и удаление рецепта
 const canEditRecipe = computed(() => {
-  if (!authStore.isAuthenticated || !recipe.value) return false;
-  const user = authStore.user;
-  if (!user) return false;
-
-  // Администратор или автор рецепта
-  return user.role === 'ADMIN' || user.id === recipe.value.author?.id;
-});
-
-const canDeleteRecipe = computed(() => {
-  if (!authStore.isAuthenticated || !recipe.value) return false;
-  const user = authStore.user;
-  if (!user) return false;
-
-  // Администратор, модератор или автор рецепта
-  return (
-      user.role === 'ADMIN' ||
-      user.role === 'MODERATOR' ||
-      user.id === recipe.value.author?.id
+  if (!recipe.value) return false;
+  return can(
+      Action.Update,
+      subject('Recipe', {
+        ...recipe.value,
+        authorId: recipe.value.author?.id,
+      }),
   );
 });
 
-// Дополнительные фото блюда (из шагов приготовления)
+const canDeleteRecipe = computed(() => {
+  if (!recipe.value) return false;
+  return can(
+      Action.Delete,
+      subject('Recipe', {
+        ...recipe.value,
+        authorId: recipe.value.author?.id,
+      }),
+  );
+});
+
+// Дополнительные фото блюда (из шагов приготовления с валидным URL)
 const galleryImages = computed(() => {
   if (!recipe.value?.steps) return [];
   return recipe.value.steps
@@ -71,7 +71,7 @@ async function loadRecipe(slug: string) {
   try {
     const data = await recipesApi.getRecipeBySlug(slug);
 
-    // Защита от race condition при быстром переходе по ссылкам
+    // Защита от race condition при быстром переходе по похожим ссылкам
     if (currentRequestSlug !== slug) return;
 
     recipe.value = data;
@@ -98,7 +98,7 @@ async function loadRecipe(slug: string) {
 
 async function handleToggleFavorite() {
   if (!authStore.isAuthenticated) {
-    router.push({name: 'login', query: {redirect: route.fullPath}});
+    router.push({ name: 'login', query: { redirect: route.fullPath } });
     return;
   }
 
@@ -111,10 +111,7 @@ async function handleToggleFavorite() {
   }
 }
 
-async function handleReviewAdded(stats?: {
-  averageRating: number;
-  ratingsCount: number
-}) {
+async function handleReviewAdded(stats?: { averageRating: number; ratingsCount: number }) {
   if (!recipe.value) return;
 
   if (stats) {
@@ -136,7 +133,7 @@ async function handleDeleteRecipe() {
   isDeleting.value = true;
   try {
     await recipesApi.deleteRecipe(recipe.value.id);
-    router.push({path: '/recipes', query: {deleted: 'true'}});
+    router.push({ path: '/recipes', query: { deleted: 'true' } });
   } catch (err: any) {
     alert(err.response?.data?.message || 'Не удалось удалить рецепт');
   } finally {
@@ -159,7 +156,7 @@ watch(
     () => route.params.slug,
     (newSlug) => {
       if (newSlug && typeof newSlug === 'string') {
-        window.scrollTo({top: 0, behavior: 'smooth'});
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         loadRecipe(newSlug);
       }
     },
@@ -225,14 +222,14 @@ watch(
           v-else
           class="flex flex-col gap-10"
       >
-        <!-- Панель действий автора/модератора -->
+        <!-- Панель действий автора / модератора через CASL -->
         <div
             v-if="canEditRecipe || canDeleteRecipe"
             class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
         >
           <div class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
             <font-awesome-icon :icon="['fas', 'shield-halved']" />
-            <span>Панель управления рецептом</span>
+            <span>Управление рецептом</span>
           </div>
 
           <div class="flex items-center gap-2">
