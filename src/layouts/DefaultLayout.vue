@@ -4,23 +4,18 @@
 >
 import {computed, ref} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
+import {useAbility} from '@casl/vue';
 import {useAuthStore} from '@/stores/auth.store';
-import {Role} from '@/types/auth.types';
+import {Action} from '@/plugins/casl';
 
 const router = useRouter();
 const authStore = useAuthStore();
 
 const searchQuery = ref('');
 const isAuthenticated = computed(() => authStore.isAuthenticated);
-const user = computed(() => authStore.user);
-const isChef = computed(() => authStore.isChef);
 const isAdmin = computed(() => authStore.isAdmin);
 
-// Доступ к кнопке имеют роли CHEF, MODERATOR и ADMIN
-const canCreateRecipe = computed(() => {
-  const role = authStore.user?.role;
-  return role === Role.CHEF || role === Role.MODERATOR || role === Role.ADMIN || role === Role.USER;
-});
+const canCreateRecipe = computed(() => can(Action.Create, 'Recipe'));
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
@@ -74,6 +69,7 @@ const handleLogout = async () => {
           >
             Рецепты
           </RouterLink>
+
           <RouterLink
               v-if="canCreateRecipe"
               to="/recipes/create"
@@ -82,6 +78,7 @@ const handleLogout = async () => {
           >
             Добавить рецепт
           </RouterLink>
+
           <RouterLink
               v-if="isAdmin"
               to="/admin"
