@@ -4,16 +4,17 @@
 >
 import {computed, ref} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
+import {useAbility} from '@casl/vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {Action} from '@/plugins/casl';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const {can} = useAbility();
 
 const searchQuery = ref('');
 const isAuthenticated = computed(() => authStore.isAuthenticated);
 const isAdmin = computed(() => authStore.isAdmin);
-
 const canCreateRecipe = computed(() => can(Action.Create, 'Recipe'));
 
 const handleSearch = () => {

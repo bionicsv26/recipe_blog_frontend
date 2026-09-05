@@ -1,9 +1,9 @@
 import {
   AbilityBuilder,
   createMongoAbility,
-  ExtractSubjectType,
-  InferSubjects,
-  MongoAbility,
+  type ExtractSubjectType,
+  type InferSubjects,
+  type MongoAbility,
   subject as caslSubject,
 } from '@casl/ability';
 import {Role} from '@/types/auth.types';
