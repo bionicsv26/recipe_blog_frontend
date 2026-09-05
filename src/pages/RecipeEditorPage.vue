@@ -12,8 +12,8 @@ import {
 } from '@/schemas/recipe.schema';
 import type {Category, Tag} from '@/types/recipe';
 import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
+import ImageUploader from '@/components/common/ImageUploader.vue';
 import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
-import {useImageUpload} from '@/composables/useImageUpload';
 
 const route = useRoute();
 const router = useRouter();
@@ -29,18 +29,8 @@ const tagInput = ref('');
 // Состояния загрузки и модалок
 const isPageLoading = ref(false);
 const isSubmitting = ref(false);
-const uploadingStepIndex = ref<number | null>(null);
 const isPreviewOpen = ref(false);
 const isBannerVisible = ref(false);
-
-const {
-  isUploading: isCoverUploading,
-  uploadImageFromEvent: uploadCover,
-} = useImageUpload();
-
-const {
-  uploadImageFromEvent: uploadStepImg,
-} = useImageUpload();
 
 // Форма
 const form = reactive<RecipeFormValues>({
@@ -197,26 +187,6 @@ function removeTag(tagToRemove: string) {
   form.tags = form.tags.filter((t) => t !== tagToRemove);
 }
 
-// Загрузка изображений
-async function handleCoverUpload(event: Event) {
-  const url = await uploadCover(event, {folder: 'recipes', maxSizeMb: 5});
-  if (url) {
-    form.coverImageUrl = url;
-  }
-}
-
-async function handleStepImageUpload(event: Event, stepIndex: number) {
-  uploadingStepIndex.value = stepIndex;
-  try {
-    const url = await uploadStepImg(event, {folder: 'recipes', maxSizeMb: 5});
-    if (url) {
-      form.steps[stepIndex].imageUrl = url;
-    }
-  } finally {
-    uploadingStepIndex.value = null;
-  }
-}
-
 // Сохранение и публикация
 async function handleSubmit(isDraft = false) {
   serverError.value = null;
@@ -258,7 +228,6 @@ async function handleSubmit(isDraft = false) {
 <template>
   <div class="min-h-screen bg-slate-50 py-8 dark:bg-slate-950">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
       <!-- Заголовок страницы -->
       <div class="mb-8 flex items-center justify-between border-b border-slate-200 pb-5 dark:border-slate-800">
         <div>
@@ -336,7 +305,6 @@ async function handleSubmit(isDraft = false) {
           @submit.prevent="handleSubmit(false)"
           class="flex flex-col gap-8"
       >
-
         <!-- 1. Основная информация и обложка -->
         <section class="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -344,8 +312,8 @@ async function handleSubmit(isDraft = false) {
           </h2>
 
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold uppercase text-slate-500">Название
-              блюда *
+            <label class="text-xs font-bold uppercase text-slate-500">
+              Название блюда *
             </label>
             <input
                 v-model="form.title"
@@ -361,7 +329,8 @@ async function handleSubmit(isDraft = false) {
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold uppercase text-slate-500">Описание
+            <label class="text-xs font-bold uppercase text-slate-500">
+              Описание
             </label>
             <textarea
                 v-model="form.description"
@@ -376,50 +345,15 @@ async function handleSubmit(isDraft = false) {
             >{{ errors.description }}</span>
           </div>
 
-          <!-- Обложка рецепта (MinIO) -->
+          <!-- Обложка рецепта через ImageUploader -->
           <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold uppercase text-slate-500">Главное
-              фото блюда
-            </label>
-
-            <div
-                v-if="form.coverImageUrl"
-                class="relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
-            >
-              <img
-                  :src="form.coverImageUrl"
-                  alt="Обложка"
-                  class="h-full w-full object-cover"
-              />
-              <button
-                  type="button"
-                  class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
-                  @click="form.coverImageUrl = null"
-              >
-                <font-awesome-icon
-                    :icon="['fas', 'trash']"
-                    class="text-xs"
-                />
-              </button>
-            </div>
-
-            <label
-                v-else
-                class="flex max-w-md cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-6 text-slate-500 transition-colors hover:border-orange-500 hover:bg-orange-50/20 dark:border-slate-700 dark:text-slate-400"
-            >
-              <font-awesome-icon
-                  :icon="isCoverUploading ? ['fas', 'spinner'] : ['fas', 'cloud-arrow-up']"
-                  class="text-2xl"
-                  :class="{ 'animate-spin': isCoverUploading }"
-              />
-              <span class="text-xs font-medium">Загрузить обложку (JPG, PNG, WEBP)</span>
-              <input
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                  @change="handleCoverUpload"
-              />
-            </label>
+            <ImageUploader
+                v-model="form.coverImageUrl"
+                folder="recipes"
+                variant="cover"
+                label="Главное фото блюда"
+                :max-size-mb="5"
+            />
             <span
                 v-if="errors.coverImageUrl"
                 class="text-xs text-rose-500"
@@ -445,8 +379,8 @@ async function handleSubmit(isDraft = false) {
             </div>
 
             <div class="flex flex-col gap-1.5">
-              <label class="text-xs font-bold uppercase text-slate-500">Готовка
-                (мин) *
+              <label class="text-xs font-bold uppercase text-slate-500">
+                Готовка (мин) *
               </label>
               <input
                   v-model.number="form.cookTime"
@@ -461,8 +395,8 @@ async function handleSubmit(isDraft = false) {
             </div>
 
             <div class="flex flex-col gap-1.5">
-              <label class="text-xs font-bold uppercase text-slate-500">Порции
-                *
+              <label class="text-xs font-bold uppercase text-slate-500">
+                Порции *
               </label>
               <input
                   v-model.number="form.servings"
@@ -493,8 +427,8 @@ async function handleSubmit(isDraft = false) {
 
           <!-- Категории -->
           <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold uppercase text-slate-500">Категории
-              *
+            <label class="text-xs font-bold uppercase text-slate-500">
+              Категории *
             </label>
             <div class="flex flex-wrap gap-2">
               <label
@@ -524,7 +458,8 @@ async function handleSubmit(isDraft = false) {
 
           <!-- Теги -->
           <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold uppercase text-slate-500">Теги
+            <label class="text-xs font-bold uppercase text-slate-500">
+              Теги
             </label>
             <div class="flex items-center gap-2">
               <input
@@ -745,7 +680,7 @@ async function handleSubmit(isDraft = false) {
                 </div>
               </div>
 
-              <!-- Описание и фото шага -->
+              <!-- Описание и фото шага через ImageUploader -->
               <div class="flex flex-1 flex-col gap-3">
                 <textarea
                     v-model="step.description"
@@ -761,44 +696,13 @@ async function handleSubmit(isDraft = false) {
                   {{ errors[`steps.${sIdx}.description`] }}
                 </span>
 
-                <div class="flex items-center gap-3">
-                  <div
-                      v-if="step.imageUrl"
-                      class="relative h-16 w-24 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700"
-                  >
-                    <img
-                        :src="step.imageUrl"
-                        alt="Шаг"
-                        class="h-full w-full object-cover"
-                    />
-                    <button
-                        type="button"
-                        class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
-                        @click="step.imageUrl = null"
-                    >
-                      <font-awesome-icon
-                          :icon="['fas', 'xmark']"
-                          class="text-[10px]"
-                      />
-                    </button>
-                  </div>
-
-                  <label
-                      v-else
-                      class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                  >
-                    <font-awesome-icon
-                        :icon="uploadingStepIndex === sIdx ? ['fas', 'spinner'] : ['fas', 'camera']"
-                        :class="{ 'animate-spin': uploadingStepIndex === sIdx }"
-                    />
-                    <span>Прикрепить фото</span>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        class="hidden"
-                        @change="handleStepImageUpload($event, sIdx)"
-                    />
-                  </label>
+                <div class="flex items-center">
+                  <ImageUploader
+                      v-model="step.imageUrl"
+                      folder="recipes"
+                      variant="compact"
+                      :max-size-mb="5"
+                  />
                 </div>
               </div>
 
@@ -854,7 +758,6 @@ async function handleSubmit(isDraft = false) {
             </button>
           </div>
         </div>
-
       </form>
 
       <!-- Модальное окно предпросмотра -->
@@ -865,7 +768,6 @@ async function handleSubmit(isDraft = false) {
           @close="isPreviewOpen = false"
           @publish="() => { isPreviewOpen = false; handleSubmit(false); }"
       />
-
     </div>
   </div>
 </template>

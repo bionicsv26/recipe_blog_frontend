@@ -3,21 +3,23 @@
     lang="ts"
 >
 import {ref} from 'vue';
-import apiClient from '@/api/client';
+import {useImageUpload, type UploadFolder} from '@/composables/useImageUpload';
 
 interface Props {
   modelValue?: string | null;
-  folder?: 'temp' | 'recipes' | 'avatars';
+  folder?: UploadFolder;
   label?: string;
-  error?: string;
+  variant?: 'cover' | 'avatar' | 'compact';
+  maxSizeMb?: number;
   disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: '',
+  modelValue: null,
   folder: 'temp',
-  label: 'Загрузить фото',
-  error: '',
+  label: '',
+  variant: 'cover',
+  maxSizeMb: 5,
   disabled: false,
 });
 
@@ -25,9 +27,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', val: string | null): void;
 }>();
 
+const {isUploading, uploadError, uploadImageFromEvent} = useImageUpload();
 const fileInputRef = ref<HTMLInputElement | null>(null);
-const isUploading = ref(false);
-const uploadError = ref<string | null>(null);
 const isDragging = ref(false);
 
 function triggerSelect() {
@@ -36,45 +37,13 @@ function triggerSelect() {
   }
 }
 
-async function uploadFile(file: File) {
-  // Проверка размера на клиенте (5 MB)
-  if (file.size > 5 * 1024 * 1024) {
-    uploadError.value = 'Файл не должен превышать 5 МБ';
-    return;
-  }
-
-  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'];
-  if (!allowedTypes.includes(file.type)) {
-    uploadError.value = 'Разрешены только форматы JPG, PNG, WEBP, AVIF';
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append('file', file);
-
-  isUploading.value = true;
-  uploadError.value = null;
-
-  try {
-    const response = await apiClient.post<{ url: string }>(
-        `/uploads/image?folder=${props.folder}`,
-        formData,
-        {headers: {'Content-Type': 'multipart/form-data'}},
-    );
-    emit('update:modelValue', response.data.url);
-  } catch (err: any) {
-    uploadError.value = err.response?.data?.message || 'Ошибка загрузки изображения';
-  } finally {
-    isUploading.value = false;
-    if (fileInputRef.value) fileInputRef.value.value = '';
-  }
-}
-
-function handleFileChange(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file) {
-    uploadFile(file);
+async function handleFileChange(event: Event) {
+  const url = await uploadImageFromEvent(event, {
+    folder: props.folder,
+    maxSizeMb: props.maxSizeMb,
+  });
+  if (url) {
+    emit('update:modelValue', url);
   }
 }
 
@@ -83,19 +52,15 @@ function handleDrop(event: DragEvent) {
   if (props.disabled || isUploading.value) return;
 
   const file = event.dataTransfer?.files?.[0];
-  if (file) {
-    uploadFile(file);
+  if (file && fileInputRef.value) {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    fileInputRef.value.files = dataTransfer.files;
+    fileInputRef.value.dispatchEvent(new Event('change'));
   }
 }
 
-function handleDragOver(event: DragEvent) {
-  if (props.disabled || isUploading.value) return;
-  event.preventDefault();
-  isDragging.value = true;
-}
-
 function removeImage() {
-  uploadError.value = null;
   emit('update:modelValue', null);
 }
 </script>
@@ -104,7 +69,7 @@ function removeImage() {
   <div class="flex flex-col gap-1.5 text-left">
     <label
         v-if="label"
-        class="text-xs font-semibold text-slate-700 dark:text-slate-300"
+        class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400"
     >
       {{ label }}
     </label>
@@ -118,92 +83,171 @@ function removeImage() {
         @change="handleFileChange"
     />
 
-    <!-- Контейнер с превью уже загруженной картинки -->
+    <!-- Вариант 1: Аватар (Круглый блок) -->
     <div
-        v-if="modelValue"
-        class="group relative h-48 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
+        v-if="variant === 'avatar'"
+        class="flex items-center gap-4"
     >
-      <img
-          :src="modelValue"
-          alt="Превью"
-          class="h-full w-full object-cover"
-      />
       <div
-          class="absolute inset-0 flex items-center justify-center gap-3 bg-black/45 opacity-0 transition-opacity group-hover:opacity-100"
+          class="relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-orange-50 transition hover:opacity-90 dark:border-slate-700 dark:bg-slate-800"
+          @click="triggerSelect"
       >
-        <button
-            type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            title="Заменить фото"
-            @click="triggerSelect"
+        <img
+            v-if="modelValue"
+            :src="modelValue"
+            alt="Аватар"
+            class="h-full w-full object-cover"
+        />
+        <font-awesome-icon
+            v-else
+            :icon="['fas', 'camera']"
+            class="text-xl text-slate-400"
+        />
+
+        <div
+            v-if="isUploading"
+            class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
         >
           <font-awesome-icon
-              :icon="['fas', 'arrow-rotate-right']"
-              class="text-xs"
+              :icon="['fas', 'spinner']"
+              class="animate-spin text-lg"
           />
-        </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
         <button
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md transition-colors hover:bg-rose-700"
-            title="Удалить фото"
+            :disabled="isUploading || disabled"
+            class="rounded-xl bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
+            @click="triggerSelect"
+        >
+          {{ modelValue ? 'Изменить' : 'Загрузить' }}
+        </button>
+        <button
+            v-if="modelValue"
+            type="button"
+            class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:hover:bg-slate-800"
+            @click="removeImage"
+        >
+          Удалить
+        </button>
+      </div>
+    </div>
+
+    <!-- Вариант 2: Компактный (Шаги рецепта и отзывы) -->
+    <div
+        v-else-if="variant === 'compact'"
+        class="flex items-center gap-3"
+    >
+      <div
+          v-if="modelValue"
+          class="group relative h-16 w-24 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+      >
+        <img
+            :src="modelValue"
+            alt="Превью"
+            class="h-full w-full object-cover"
+        />
+        <button
+            type="button"
+            class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80"
+            title="Удалить"
             @click="removeImage"
         >
           <font-awesome-icon
-              :icon="['fas', 'trash']"
-              class="text-xs"
+              :icon="['fas', 'xmark']"
+              class="text-[10px]"
           />
         </button>
       </div>
-    </div>
 
-    <!-- Область загрузки (Drag & Drop + клик) -->
-    <div
-        v-else
-        class="relative flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 transition-all"
-        :class="[
-        isDragging
-          ? 'scale-[0.99] border-orange-500 bg-orange-50/50 dark:bg-orange-950/20'
-          : 'border-slate-300 bg-slate-50/50 hover:border-orange-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800',
-        disabled || isUploading ? 'cursor-not-allowed opacity-60' : '',
-        error || uploadError ? 'border-rose-300 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20' : '',
-      ]"
-        @click="triggerSelect"
-        @dragover.prevent="handleDragOver"
-        @dragleave.prevent="isDragging = false"
-        @drop.prevent="handleDrop"
-    >
-      <!-- Состояние спиннера при активной загрузке на сервер -->
-      <div
-          v-if="isUploading"
-          class="flex flex-col items-center gap-2"
+      <button
+          v-else
+          type="button"
+          :disabled="isUploading || disabled"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+          @click="triggerSelect"
       >
         <font-awesome-icon
-            :icon="['fas', 'spinner']"
-            class="animate-spin text-2xl text-orange-600"
+            :icon="isUploading ? ['fas', 'spinner'] : ['fas', 'camera']"
+            :class="{ 'animate-spin': isUploading }"
         />
-        <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Загрузка на сервер...</span>
-      </div>
-
-      <!-- Иконка и текстовая подсказка -->
-      <template v-else>
-        <div
-            class="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-base text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
-        >
-          <font-awesome-icon :icon="['fas', 'cloud-arrow-up']" />
-        </div>
-        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
-          <span class="text-orange-600 dark:text-orange-400">Выберите файл</span> или перетащите
-        </span>
-        <span class="mt-0.5 text-[11px] text-slate-400">PNG, JPG, WebP до 5 МБ</span>
-      </template>
+        <span>{{ isUploading ? 'Загрузка...' : 'Прикрепить фото' }}</span>
+      </button>
     </div>
 
-    <!-- Текст ошибки -->
+    <!-- Вариант 3: Полноразмерная обложка (По умолчанию) -->
+    <div v-else>
+      <div
+          v-if="modelValue"
+          class="group relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
+      >
+        <img
+            :src="modelValue"
+            alt="Обложка рецепта"
+            class="h-full w-full object-cover"
+        />
+        <div class="absolute right-2 top-2 flex items-center gap-1.5">
+          <button
+              type="button"
+              class="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80"
+              title="Заменить фото"
+              @click="triggerSelect"
+          >
+            <font-awesome-icon
+                :icon="['fas', 'arrow-rotate-right']"
+                class="text-[10px]"
+            />
+          </button>
+          <button
+              type="button"
+              class="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80"
+              title="Удалить фото"
+              @click="removeImage"
+          >
+            <font-awesome-icon
+                :icon="['fas', 'trash']"
+                class="text-[10px]"
+            />
+          </button>
+        </div>
+      </div>
+
+      <div
+          v-else
+          class="flex max-w-md cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-slate-500 transition-colors"
+          :class="[
+          isDragging
+            ? 'scale-[0.99] border-orange-500 bg-orange-50/20 dark:bg-orange-950/20'
+            : 'border-slate-200 hover:border-orange-500 hover:bg-orange-50/20 dark:border-slate-700 dark:text-slate-400',
+          disabled || isUploading ? 'cursor-not-allowed opacity-60' : '',
+        ]"
+          @click="triggerSelect"
+          @dragover.prevent="isDragging = true"
+          @dragleave.prevent="isDragging = false"
+          @drop.prevent="handleDrop"
+      >
+        <font-awesome-icon
+            :icon="isUploading ? ['fas', 'spinner'] : ['fas', 'cloud-arrow-up']"
+            class="text-2xl"
+            :class="{ 'animate-spin': isUploading }"
+        />
+        <span class="text-xs font-medium">
+          {{
+            isUploading ? 'Загрузка...' : 'Загрузить обложку (JPG, PNG, WEBP)'
+          }}
+        </span>
+        <span class="text-[10px] text-slate-400">до {{ maxSizeMb }} МБ</span>
+      </div>
+    </div>
+
+    <!-- Текст ошибки валидации/загрузки -->
     <p
-        v-if="error || uploadError"
+        v-if="uploadError"
         class="text-xs text-rose-500"
     >
-      {{ error || uploadError }}
+      {{ uploadError }}
     </p>
   </div>
 </template>

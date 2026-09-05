@@ -4,7 +4,7 @@
 >
 import {ref, reactive, watch, onMounted, onUnmounted} from 'vue';
 import apiClient from '@/api/client';
-import {useImageUpload} from '@/composables/useImageUpload';
+import ImageUploader from '@/components/common/ImageUploader.vue';
 
 interface Props {
   isOpen: boolean;
@@ -18,12 +18,10 @@ const emit = defineEmits<{
   (e: 'submitted'): void;
 }>();
 
-const {isUploading, uploadError, uploadImageFromEvent} = useImageUpload();
-
 const form = reactive({
   rating: 5,
   comment: '',
-  imageUrl: '' as string,
+  imageUrl: null as string | null,
 });
 
 const hoveredRating = ref<number | null>(null);
@@ -37,7 +35,7 @@ watch(
       if (val) {
         form.rating = 5;
         form.comment = '';
-        form.imageUrl = '';
+        form.imageUrl = null;
         errorMessage.value = null;
         document.body.style.overflow = 'hidden';
       } else {
@@ -57,21 +55,6 @@ onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown);
   document.body.style.overflow = '';
 });
-
-// Загрузка фото к отзыву через composable
-async function handlePhotoUpload(event: Event) {
-  const url = await uploadImageFromEvent(event, {
-    folder: 'reviews',
-    maxSizeMb: 5
-  });
-  if (url) {
-    form.imageUrl = url;
-  }
-}
-
-function removeAttachedPhoto() {
-  form.imageUrl = '';
-}
 
 // Отправка отзыва
 async function handleSubmit() {
@@ -145,23 +128,22 @@ async function handleSubmit() {
             @submit.prevent="handleSubmit"
             class="flex flex-col gap-5 p-6"
         >
-
           <!-- Сообщение об ошибке -->
           <div
-              v-if="errorMessage || uploadError"
+              v-if="errorMessage"
               class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
           >
             <font-awesome-icon
                 :icon="['fas', 'triangle-exclamation']"
                 class="mr-1.5"
             />
-            {{ errorMessage || uploadError }}
+            {{ errorMessage }}
           </div>
 
           <!-- Выбор оценки звёздами -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold uppercase text-slate-500">Оценка
-              блюда
+            <label class="text-xs font-bold uppercase text-slate-500">
+              Оценка блюда
             </label>
             <div class="flex items-center gap-1.5">
               <button
@@ -184,8 +166,8 @@ async function handleSubmit() {
 
           <!-- Поле комментария -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold uppercase text-slate-500">Ваш отзыв
-              *
+            <label class="text-xs font-bold uppercase text-slate-500">
+              Ваш отзыв *
             </label>
             <textarea
                 v-model="form.comment"
@@ -196,53 +178,14 @@ async function handleSubmit() {
             ></textarea>
           </div>
 
-          <!-- Прикрепление фотографии результата -->
-          <div class="flex flex-col gap-2">
-            <label class="text-xs font-bold uppercase text-slate-500">Фото
-              готового блюда
-            </label>
-
-            <div
-                v-if="form.imageUrl"
-                class="relative h-28 w-36 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
-            >
-              <img
-                  :src="form.imageUrl"
-                  alt="Фото результата"
-                  class="h-full w-full object-cover"
-              />
-              <button
-                  type="button"
-                  class="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
-                  @click="removeAttachedPhoto"
-              >
-                <font-awesome-icon
-                    :icon="['fas', 'trash']"
-                    class="text-[10px]"
-                />
-              </button>
-            </div>
-
-            <label
-                v-else
-                class="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-4 text-xs font-medium text-slate-500 transition hover:border-orange-500 hover:bg-orange-50/20 dark:border-slate-700 dark:text-slate-400"
-            >
-              <font-awesome-icon
-                  :icon="isUploading ? ['fas', 'spinner'] : ['fas', 'camera']"
-                  :class="{ 'animate-spin': isUploading }"
-              />
-              <span>{{
-                  isUploading ? 'Загрузка...' : 'Прикрепить фото результата (до 5 МБ)'
-                }}</span>
-              <input
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                  :disabled="isUploading"
-                  @change="handlePhotoUpload"
-              />
-            </label>
-          </div>
+          <!-- Прикрепление фотографии результата через ImageUploader -->
+          <ImageUploader
+              v-model="form.imageUrl"
+              folder="reviews"
+              variant="compact"
+              label="Фото готового блюда"
+              :max-size-mb="5"
+          />
 
           <!-- Кнопки действий -->
           <div class="mt-2 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
@@ -256,7 +199,7 @@ async function handleSubmit() {
 
             <button
                 type="submit"
-                :disabled="isSubmitting || isUploading"
+                :disabled="isSubmitting"
                 class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
             >
               <font-awesome-icon
@@ -268,7 +211,6 @@ async function handleSubmit() {
             </button>
           </div>
         </form>
-
       </div>
     </div>
   </Teleport>
