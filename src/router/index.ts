@@ -15,9 +15,7 @@ declare module 'vue-router' {
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'home',
-    component: () => import('@/pages/RecipesPage.vue'),
-    meta: {layout: 'default'},
+    redirect: '/recipes',
   },
   {
     path: '/recipes',
@@ -164,7 +162,7 @@ router.beforeEach(async (to) => {
 
   // 2. Проверка маршрутов только для неавторизованных
   if (to.meta.guestOnly && isAuthenticated) {
-    return {name: 'home'};
+    return {name: 'recipes'};
   }
 
   // 3. Проверка прав доступа по ролям

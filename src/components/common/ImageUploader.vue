@@ -10,6 +10,7 @@ interface Props {
   folder?: 'temp' | 'recipes' | 'avatars';
   label?: string;
   error?: string;
+  disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<Props>(), {
   folder: 'temp',
   label: 'Загрузить фото',
   error: '',
+  disabled: false,
 });
 
 const emit = defineEmits<{
@@ -26,19 +28,24 @@ const emit = defineEmits<{
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isUploading = ref(false);
 const uploadError = ref<string | null>(null);
+const isDragging = ref(false);
 
 function triggerSelect() {
-  fileInputRef.value?.click();
+  if (!props.disabled && !isUploading.value) {
+    fileInputRef.value?.click();
+  }
 }
 
-async function handleFileChange(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-
+async function uploadFile(file: File) {
   // Проверка размера на клиенте (5 MB)
   if (file.size > 5 * 1024 * 1024) {
     uploadError.value = 'Файл не должен превышать 5 МБ';
+    return;
+  }
+
+  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'];
+  if (!allowedTypes.includes(file.type)) {
+    uploadError.value = 'Разрешены только форматы JPG, PNG, WEBP, AVIF';
     return;
   }
 
@@ -63,191 +70,140 @@ async function handleFileChange(event: Event) {
   }
 }
 
+function handleFileChange(event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (file) {
+    uploadFile(file);
+  }
+}
+
+function handleDrop(event: DragEvent) {
+  isDragging.value = false;
+  if (props.disabled || isUploading.value) return;
+
+  const file = event.dataTransfer?.files?.[0];
+  if (file) {
+    uploadFile(file);
+  }
+}
+
+function handleDragOver(event: DragEvent) {
+  if (props.disabled || isUploading.value) return;
+  event.preventDefault();
+  isDragging.value = true;
+}
+
 function removeImage() {
+  uploadError.value = null;
   emit('update:modelValue', null);
 }
 </script>
 
 <template>
-  <div class="image-uploader">
+  <div class="flex flex-col gap-1.5 text-left">
+    <label
+        v-if="label"
+        class="text-xs font-semibold text-slate-700 dark:text-slate-300"
+    >
+      {{ label }}
+    </label>
+
     <input
         ref="fileInputRef"
         type="file"
         accept="image/png, image/jpeg, image/webp, image/avif"
-        class="hidden-input"
+        class="hidden"
+        :disabled="disabled || isUploading"
         @change="handleFileChange"
     />
 
-    <!-- Контейнер с превью -->
+    <!-- Контейнер с превью уже загруженной картинки -->
     <div
         v-if="modelValue"
-        class="preview-container"
+        class="group relative h-48 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
     >
       <img
           :src="modelValue"
-          alt="Preview"
-          class="preview-img"
+          alt="Превью"
+          class="h-full w-full object-cover"
       />
-      <div class="overlay">
+      <div
+          class="absolute inset-0 flex items-center justify-center gap-3 bg-black/45 opacity-0 transition-opacity group-hover:opacity-100"
+      >
         <button
             type="button"
-            class="btn-action edit"
+            class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            title="Заменить фото"
             @click="triggerSelect"
-        >Изменить
+        >
+          <font-awesome-icon
+              :icon="['fas', 'arrow-rotate-right']"
+              class="text-xs"
+          />
         </button>
         <button
             type="button"
-            class="btn-action remove"
+            class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md transition-colors hover:bg-rose-700"
+            title="Удалить фото"
             @click="removeImage"
-        >Удалить
+        >
+          <font-awesome-icon
+              :icon="['fas', 'trash']"
+              class="text-xs"
+          />
         </button>
       </div>
     </div>
 
-    <!-- Область загрузки -->
+    <!-- Область загрузки (Drag & Drop + клик) -->
     <div
         v-else
-        class="upload-box"
-        :class="{ 'has-error': error || uploadError, loading: isUploading }"
+        class="relative flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 transition-all"
+        :class="[
+        isDragging
+          ? 'scale-[0.99] border-orange-500 bg-orange-50/50 dark:bg-orange-950/20'
+          : 'border-slate-300 bg-slate-50/50 hover:border-orange-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800',
+        disabled || isUploading ? 'cursor-not-allowed opacity-60' : '',
+        error || uploadError ? 'border-rose-300 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20' : '',
+      ]"
         @click="triggerSelect"
+        @dragover.prevent="handleDragOver"
+        @dragleave.prevent="isDragging = false"
+        @drop.prevent="handleDrop"
     >
-      <span v-if="isUploading">Загрузка...</span>
+      <!-- Состояние спиннера при активной загрузке на сервер -->
+      <div
+          v-if="isUploading"
+          class="flex flex-col items-center gap-2"
+      >
+        <font-awesome-icon
+            :icon="['fas', 'spinner']"
+            class="animate-spin text-2xl text-orange-600"
+        />
+        <span class="text-xs font-medium text-slate-600 dark:text-slate-400">Загрузка на сервер...</span>
+      </div>
+
+      <!-- Иконка и текстовая подсказка -->
       <template v-else>
-        <svg
-            class="upload-icon"
-            viewBox="0 0 24 24"
-            width="28"
-            height="28"
-            fill="none"
-            stroke="currentColor"
+        <div
+            class="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-base text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
         >
-          <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-          />
-        </svg>
-        <span class="upload-label">{{ label }}</span>
-        <span class="upload-hint">PNG, JPG, WebP до 5 МБ</span>
+          <font-awesome-icon :icon="['fas', 'cloud-arrow-up']" />
+        </div>
+        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <span class="text-orange-600 dark:text-orange-400">Выберите файл</span> или перетащите
+        </span>
+        <span class="mt-0.5 text-[11px] text-slate-400">PNG, JPG, WebP до 5 МБ</span>
       </template>
     </div>
 
+    <!-- Текст ошибки -->
     <p
         v-if="error || uploadError"
-        class="error-text"
-    >{{ error || uploadError }}
+        class="text-xs text-rose-500"
+    >
+      {{ error || uploadError }}
     </p>
   </div>
 </template>
-
-<style scoped>
-.hidden-input {
-  display: none;
-}
-
-.image-uploader {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.preview-container {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-}
-
-.preview-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.preview-container:hover .overlay {
-  opacity: 1;
-}
-
-.btn-action {
-  padding: 6px 14px;
-  font-size: 13px;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-}
-
-.btn-action.edit {
-  background: #ffffff;
-  color: #1a202c;
-}
-
-.btn-action.remove {
-  background: #e53e3e;
-  color: #ffffff;
-}
-
-.upload-box {
-  width: 100%;
-  height: 140px;
-  border: 2px dashed #cbd5e1;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  background: #f8fafc;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.upload-box:hover {
-  border-color: #3b82f6;
-  background: #eff6ff;
-}
-
-.upload-box.has-error {
-  border-color: #ef4444;
-}
-
-.upload-box.loading {
-  pointer-events: none;
-  opacity: 0.7;
-}
-
-.upload-icon {
-  stroke: #64748b;
-}
-
-.upload-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #334155;
-}
-
-.upload-hint {
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-.error-text {
-  font-size: 12px;
-  color: #ef4444;
-  margin: 0;
-}
-</style>

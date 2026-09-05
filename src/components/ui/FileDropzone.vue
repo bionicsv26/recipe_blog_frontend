@@ -12,6 +12,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  label: '',
   maxSizeBytes: 5 * 1024 * 1024,
   accept: () => ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
   disabled: false,
@@ -110,7 +111,7 @@ onBeforeUnmount(() => {
   <div class="w-full flex flex-col gap-1.5 text-left">
     <label
         v-if="label"
-        class="text-sm font-medium text-gray-700"
+        class="text-xs font-semibold text-slate-700 dark:text-slate-300"
     >
       {{ label }}
     </label>
@@ -125,22 +126,22 @@ onBeforeUnmount(() => {
         @change="handleFileInputChange"
     />
 
-    <!-- Блок превью загруженного изображения -->
+    <!-- Блок превью выбранного локального файла -->
     <div
         v-if="previewUrl"
-        class="relative group rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 h-56 flex items-center justify-center"
+        class="group relative h-56 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
     >
       <img
           :src="previewUrl"
           alt="Превью"
-          class="w-full h-full object-cover"
+          class="h-full w-full object-cover"
       />
       <div
-          class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3"
+          class="absolute inset-0 flex items-center justify-center gap-3 bg-black/45 opacity-0 transition-opacity group-hover:opacity-100"
       >
         <button
             type="button"
-            class="p-2.5 bg-white text-gray-700 rounded-xl hover:bg-gray-100 transition shadow-md"
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             title="Заменить изображение"
             @click="openFileDialog"
         >
@@ -148,7 +149,7 @@ onBeforeUnmount(() => {
         </button>
         <button
             type="button"
-            class="p-2.5 bg-red-600 text-white rounded-xl hover:bg-red-700 transition shadow-md"
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md transition-colors hover:bg-rose-700"
             title="Удалить"
             @click="removeFile"
         >
@@ -160,28 +161,30 @@ onBeforeUnmount(() => {
     <!-- Drag & Drop зона -->
     <div
         v-else
-        class="relative flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-6 transition-all duration-150 cursor-pointer"
+        class="relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 transition-all duration-150"
         :class="[
         isDragging
-          ? 'border-orange-500 bg-orange-50/50 scale-[0.99]'
-          : 'border-gray-300 hover:border-orange-400 bg-gray-50/50 hover:bg-gray-50',
-        disabled ? 'opacity-50 cursor-not-allowed' : '',
-        errorMessage ? 'border-red-300 bg-red-50/30' : ''
+          ? 'scale-[0.99] border-orange-500 bg-orange-50/50 dark:bg-orange-950/20'
+          : 'border-slate-300 bg-slate-50/50 hover:border-orange-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800',
+        disabled ? 'cursor-not-allowed opacity-50' : '',
+        errorMessage ? 'border-rose-300 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20' : '',
       ]"
         @click="openFileDialog"
         @dragover.prevent="handleDragOver"
         @dragleave.prevent="handleDragLeave"
         @drop.prevent="handleDrop"
     >
-      <div class="w-12 h-12 mb-3 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xl">
+      <div
+          class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-xl text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
+      >
         <font-awesome-icon :icon="['fas', 'cloud-arrow-up']" />
       </div>
 
-      <p class="text-sm font-medium text-gray-700 text-center mb-1">
-        <span class="text-orange-600 font-semibold">Нажмите для загрузки</span>
+      <p class="mb-1 text-center text-sm font-medium text-slate-700 dark:text-slate-200">
+        <span class="font-semibold text-orange-600 dark:text-orange-400">Нажмите для загрузки</span>
         или перетащите файл
       </p>
-      <p class="text-xs text-gray-400 text-center">
+      <p class="text-center text-xs text-slate-400 dark:text-slate-500">
         PNG, JPG, WEBP или AVIF (до {{
           (maxSizeBytes / (1024 * 1024)).toFixed(0)
         }} МБ)
@@ -191,7 +194,7 @@ onBeforeUnmount(() => {
     <!-- Сообщение об ошибке валидации -->
     <p
         v-if="errorMessage"
-        class="text-xs text-red-600 mt-1"
+        class="mt-1 text-xs text-rose-600 dark:text-rose-400"
     >
       {{ errorMessage }}
     </p>
