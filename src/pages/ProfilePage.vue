@@ -8,8 +8,12 @@ import {userApi} from '@/api/user.api';
 import {authApi} from '@/api/auth.api';
 import {
   changePasswordSchema,
-  type ChangePasswordFormValues
+  type ChangePasswordFormValues,
 } from '@/validation/auth.schema';
+import {
+  updateProfileSchema,
+  type UpdateProfileFormValues,
+} from '@/validation/profile.schema';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 
 const authStore = useAuthStore();
@@ -24,8 +28,18 @@ const passwordErrorMessage = ref<string | null>(null);
 const avatarUrl = ref<string | null>(null);
 
 // Форма профиля
-const profileForm = reactive({
+const profileForm = reactive<UpdateProfileFormValues>({
   username: '',
+  firstName: '',
+  lastName: '',
+  bio: '',
+});
+
+// Ошибки полей профиля
+const profileFieldErrors = reactive<Partial<Record<keyof UpdateProfileFormValues, string>>>({
+  username: '',
+  firstName: '',
+  lastName: '',
   bio: '',
 });
 
@@ -37,7 +51,7 @@ const passwordForm = reactive<ChangePasswordFormValues>({
 });
 
 // Ошибки валидации под конкретными полями смены пароля
-const passwordFieldErrors = reactive({
+const passwordFieldErrors = reactive<Partial<Record<keyof ChangePasswordFormValues, string>>>({
   currentPassword: '',
   newPassword: '',
   confirmPassword: '',
@@ -46,6 +60,8 @@ const passwordFieldErrors = reactive({
 onMounted(() => {
   if (authStore.user) {
     profileForm.username = authStore.user.profile?.username || '';
+    profileForm.firstName = authStore.user.profile?.firstName || '';
+    profileForm.lastName = authStore.user.profile?.lastName || '';
     profileForm.bio = authStore.user.profile?.bio || '';
     avatarUrl.value = authStore.user.profile?.avatarUrl || null;
   }
@@ -75,12 +91,32 @@ async function handleAvatarChanged(newUrl: string | null) {
 async function handleUpdateProfile() {
   profileErrorMessage.value = null;
   profileSuccessMessage.value = null;
+  profileFieldErrors.username = '';
+  profileFieldErrors.firstName = '';
+  profileFieldErrors.lastName = '';
+  profileFieldErrors.bio = '';
+
+  // Клиентская валидация через updateProfileSchema
+  const validationResult = updateProfileSchema.safeParse(profileForm);
+  if (!validationResult.success) {
+    const issues = validationResult.error.issues || [];
+    issues.forEach((issue) => {
+      const field = issue.path[0] as keyof UpdateProfileFormValues;
+      if (field && !profileFieldErrors[field]) {
+        profileFieldErrors[field] = issue.message;
+      }
+    });
+    return;
+  }
+
   isSavingProfile.value = true;
 
   try {
     const updatedProfile = await userApi.updateProfile({
       username: profileForm.username.trim(),
-      bio: profileForm.bio.trim(),
+      firstName: profileForm.firstName?.trim() || undefined,
+      lastName: profileForm.lastName?.trim() || undefined,
+      bio: profileForm.bio?.trim() || undefined,
     });
 
     if (authStore.user) {
@@ -101,8 +137,6 @@ async function handleUpdateProfile() {
 async function handleChangePassword() {
   passwordErrorMessage.value = null;
   passwordSuccessMessage.value = null;
-
-  // Очищаем ошибки полей перед повторной валидацией
   passwordFieldErrors.currentPassword = '';
   passwordFieldErrors.newPassword = '';
   passwordFieldErrors.confirmPassword = '';
@@ -112,7 +146,6 @@ async function handleChangePassword() {
   if (!validationResult.success) {
     const issues = validationResult.error.issues || [];
     issues.forEach((issue) => {
-      // Строгая типизация ключа поля на основе ChangePasswordFormValues
       const field = issue.path[0] as keyof ChangePasswordFormValues;
       if (field && !passwordFieldErrors[field]) {
         passwordFieldErrors[field] = issue.message;
@@ -189,6 +222,7 @@ async function handleChangePassword() {
           @submit.prevent="handleUpdateProfile"
           class="flex max-w-lg flex-col gap-4"
       >
+        <!-- Email (только для чтения) -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
             Email
@@ -201,18 +235,67 @@ async function handleChangePassword() {
           />
         </div>
 
+        <!-- Имя и Фамилия в 2 колонки -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <!-- Имя -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
+              Имя
+            </label>
+            <input
+                v-model="profileForm.firstName"
+                type="text"
+                placeholder="Ваше имя"
+                class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+            <span
+                v-if="profileFieldErrors.firstName"
+                class="text-[11px] text-rose-500 dark:text-rose-400"
+            >
+              {{ profileFieldErrors.firstName }}
+            </span>
+          </div>
+
+          <!-- Фамилия -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
+              Фамилия
+            </label>
+            <input
+                v-model="profileForm.lastName"
+                type="text"
+                placeholder="Ваша фамилия"
+                class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+            <span
+                v-if="profileFieldErrors.lastName"
+                class="text-[11px] text-rose-500 dark:text-rose-400"
+            >
+              {{ profileFieldErrors.lastName }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Username / Имя кулинара -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
-            Имя кулинара
+            Имя кулинара (никнейм)
           </label>
           <input
               v-model="profileForm.username"
               type="text"
-              placeholder="Ваш никнейм или имя"
+              placeholder="Ваш никнейм"
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
+          <span
+              v-if="profileFieldErrors.username"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
+          >
+            {{ profileFieldErrors.username }}
+          </span>
         </div>
 
+        <!-- О себе -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
             О себе
@@ -223,6 +306,12 @@ async function handleChangePassword() {
               placeholder="Расскажите о своем кулинарном опыте или любимых блюдах..."
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           ></textarea>
+          <span
+              v-if="profileFieldErrors.bio"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
+          >
+            {{ profileFieldErrors.bio }}
+          </span>
         </div>
 
         <div class="pt-2">
