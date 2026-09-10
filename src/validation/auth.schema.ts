@@ -9,7 +9,7 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(1, 'Пароль обязателен')
-    .min(8, 'Пароль должен содержать минимум 6 символов'),
+    .min(8, 'Пароль должен содержать минимум 8 символов'),
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
@@ -67,3 +67,25 @@ export const resetPasswordSchema = z
   });
 
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Текущий пароль обязателен'),
+    newPassword: z
+      .string()
+      .min(1, 'Новый пароль обязателен')
+      .min(8, 'Пароль должен быть не менее 8 символов')
+      .regex(/[A-ZА-ЯЁ]/, 'Пароль должен содержать хотя бы одну заглавную букву')
+      .regex(/[0-9]/, 'Пароль должен содержать хотя бы одну цифру'),
+    confirmPassword: z.string().min(1, 'Подтвердите новый пароль'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Пароли не совпадают',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: 'Новый пароль должен отличаться от текущего',
+    path: ['newPassword'],
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

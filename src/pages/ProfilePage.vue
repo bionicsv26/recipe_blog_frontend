@@ -4,7 +4,8 @@
 >
 import {ref, reactive, onMounted} from 'vue';
 import {useAuthStore} from '@/stores/auth.store';
-import apiClient from '@/api/client';
+import {userApi} from '@/api/user.api';
+import {authApi} from '@/api/auth.api';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 
 const authStore = useAuthStore();
@@ -39,20 +40,19 @@ onMounted(() => {
   }
 });
 
-// Автоматическое сохранение аватара при загрузке/удалении через ImageUploader
+// Автоматическое сохранение аватара через userApi
 async function handleAvatarChanged(newUrl: string | null) {
   profileErrorMessage.value = null;
   profileSuccessMessage.value = null;
   avatarUrl.value = newUrl;
 
   try {
-    const res = await apiClient.patch('/users/profile', {avatarUrl: newUrl});
+    const updatedProfile = await userApi.updateProfile({avatarUrl: newUrl});
     if (authStore.user) {
-      if (!authStore.user.profile) {
-        authStore.user.profile = res.data;
-      } else {
-        authStore.user.profile.avatarUrl = newUrl;
-      }
+      authStore.user.profile = {
+        ...authStore.user.profile,
+        ...updatedProfile,
+      };
     }
     profileSuccessMessage.value = newUrl ? 'Аватар успешно обновлен' : 'Аватар удален';
   } catch (err: any) {
@@ -60,14 +60,14 @@ async function handleAvatarChanged(newUrl: string | null) {
   }
 }
 
-// Сохранение текстовых данных профиля
+// Сохранение данных профиля через userApi
 async function handleUpdateProfile() {
   profileErrorMessage.value = null;
   profileSuccessMessage.value = null;
   isSavingProfile.value = true;
 
   try {
-    const res = await apiClient.patch('/users/profile', {
+    const updatedProfile = await userApi.updateProfile({
       username: profileForm.username.trim(),
       bio: profileForm.bio.trim(),
     });
@@ -75,7 +75,7 @@ async function handleUpdateProfile() {
     if (authStore.user) {
       authStore.user.profile = {
         ...authStore.user.profile,
-        ...res.data,
+        ...updatedProfile,
       };
     }
     profileSuccessMessage.value = 'Данные профиля успешно сохранены';
@@ -86,7 +86,7 @@ async function handleUpdateProfile() {
   }
 }
 
-// Смена пароля учетной записи
+// Смена пароля через authApi (/auth/change-password)
 async function handleChangePassword() {
   passwordErrorMessage.value = null;
   passwordSuccessMessage.value = null;
@@ -96,15 +96,10 @@ async function handleChangePassword() {
     return;
   }
 
-  if (passwordForm.newPassword.length < 6) {
-    passwordErrorMessage.value = 'Новый пароль должен содержать минимум 6 символов';
-    return;
-  }
-
   isChangingPassword.value = true;
 
   try {
-    await apiClient.patch('/auth/change-password', {
+    await authApi.changePassword({
       currentPassword: passwordForm.currentPassword,
       newPassword: passwordForm.newPassword,
     });
@@ -114,7 +109,15 @@ async function handleChangePassword() {
     passwordForm.newPassword = '';
     passwordForm.confirmPassword = '';
   } catch (err: any) {
-    passwordErrorMessage.value = err.response?.data?.message || 'Неверный текущий пароль или ошибка сервера';
+    const errorData = err.response?.data;
+
+    // Если nestjs-zod вернул массив ошибок валидации (message — массив объектов)
+    if (Array.isArray(errorData?.message)) {
+      // Собираем сообщения через запятую или берем первое
+      passwordErrorMessage.value = errorData.message.map((m: any) => m.message).join('. ');
+    } else {
+      passwordErrorMessage.value = errorData?.message || 'Неверный текущий пароль или ошибка сервера';
+    }
   } finally {
     isChangingPassword.value = false;
   }
@@ -133,7 +136,7 @@ async function handleChangePassword() {
       </p>
     </div>
 
-    <!-- 1. Секция Аватара через ImageUploader -->
+    <!-- 1. Секция Аватара -->
     <section class="border-b border-gray-100 pb-8 dark:border-slate-800">
       <ImageUploader
           :model-value="avatarUrl"
@@ -264,7 +267,6 @@ async function handleChangePassword() {
               v-model="passwordForm.newPassword"
               type="password"
               required
-              minlength="6"
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>
@@ -277,7 +279,6 @@ async function handleChangePassword() {
               v-model="passwordForm.confirmPassword"
               type="password"
               required
-              minlength="6"
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
         </div>

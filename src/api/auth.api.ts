@@ -6,6 +6,11 @@ import type {
   AuthResponse,
 } from '@/types/auth.types';
 
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export const authApi = {
   login: async (dto: LoginDto): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/login', dto);
@@ -40,5 +45,9 @@ export const authApi = {
       newPassword,
     });
     return response.data;
+  },
+
+  changePassword: async (dto: ChangePasswordPayload): Promise<void> => {
+    await apiClient.post('/auth/change-password', dto);
   },
 };
