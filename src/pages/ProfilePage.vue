@@ -6,6 +6,7 @@ import {ref, reactive, onMounted} from 'vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {userApi} from '@/api/user.api';
 import {authApi} from '@/api/auth.api';
+import {changePasswordSchema} from '@/validation/auth.schema';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 
 const authStore = useAuthStore();
@@ -27,6 +28,13 @@ const profileForm = reactive({
 
 // Форма смены пароля
 const passwordForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+});
+
+// Ошибки валидации под конкретными полями смены пароля
+const passwordFieldErrors = reactive({
   currentPassword: '',
   newPassword: '',
   confirmPassword: '',
@@ -86,13 +94,24 @@ async function handleUpdateProfile() {
   }
 }
 
-// Смена пароля через authApi (/auth/change-password)
+// Смена пароля с клиентской точечной валидацией
 async function handleChangePassword() {
   passwordErrorMessage.value = null;
   passwordSuccessMessage.value = null;
+  passwordFieldErrors.currentPassword = '';
+  passwordFieldErrors.newPassword = '';
+  passwordFieldErrors.confirmPassword = '';
 
-  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-    passwordErrorMessage.value = 'Новые пароли не совпадают';
+  // Проверяем форму через Zod-схему на клиенте до отправки запроса
+  const validationResult = changePasswordSchema.safeParse(passwordForm);
+  if (!validationResult.success) {
+    const issues = validationResult.error.issues || [];
+    issues.forEach((issue) => {
+      const field = issue.path[0] as keyof typeof passwordFieldErrors;
+      if (field && !passwordFieldErrors[field]) {
+        passwordFieldErrors[field] = issue.message;
+      }
+    });
     return;
   }
 
@@ -110,14 +129,7 @@ async function handleChangePassword() {
     passwordForm.confirmPassword = '';
   } catch (err: any) {
     const errorData = err.response?.data;
-
-    // Если nestjs-zod вернул массив ошибок валидации (message — массив объектов)
-    if (Array.isArray(errorData?.message)) {
-      // Собираем сообщения через запятую или берем первое
-      passwordErrorMessage.value = errorData.message.map((m: any) => m.message).join('. ');
-    } else {
-      passwordErrorMessage.value = errorData?.message || 'Неверный текущий пароль или ошибка сервера';
-    }
+    passwordErrorMessage.value = errorData?.message || 'Неверный текущий пароль или ошибка сервера';
   } finally {
     isChangingPassword.value = false;
   }
@@ -247,6 +259,7 @@ async function handleChangePassword() {
           @submit.prevent="handleChangePassword"
           class="flex max-w-lg flex-col gap-4"
       >
+        <!-- Текущий пароль -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
             Текущий пароль
@@ -254,11 +267,17 @@ async function handleChangePassword() {
           <input
               v-model="passwordForm.currentPassword"
               type="password"
-              required
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
+          <span
+              v-if="passwordFieldErrors.currentPassword"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
+          >
+            {{ passwordFieldErrors.currentPassword }}
+          </span>
         </div>
 
+        <!-- Новый пароль -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
             Новый пароль
@@ -266,11 +285,17 @@ async function handleChangePassword() {
           <input
               v-model="passwordForm.newPassword"
               type="password"
-              required
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
+          <span
+              v-if="passwordFieldErrors.newPassword"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
+          >
+            {{ passwordFieldErrors.newPassword }}
+          </span>
         </div>
 
+        <!-- Подтверждение пароля -->
         <div class="flex flex-col gap-1.5">
           <label class="text-xs font-bold uppercase text-gray-500 dark:text-slate-400">
             Повторите новый пароль
@@ -278,9 +303,14 @@ async function handleChangePassword() {
           <input
               v-model="passwordForm.confirmPassword"
               type="password"
-              required
               class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
+          <span
+              v-if="passwordFieldErrors.confirmPassword"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
+          >
+            {{ passwordFieldErrors.confirmPassword }}
+          </span>
         </div>
 
         <div class="pt-2">

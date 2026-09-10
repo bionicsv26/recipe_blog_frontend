@@ -70,17 +70,17 @@ export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Текущий пароль обязателен'),
+    currentPassword: z.string().min(1, 'Введите текущий пароль'),
     newPassword: z
       .string()
-      .min(1, 'Новый пароль обязателен')
-      .min(8, 'Пароль должен быть не менее 8 символов')
-      .regex(/[A-ZА-ЯЁ]/, 'Пароль должен содержать хотя бы одну заглавную букву')
-      .regex(/[0-9]/, 'Пароль должен содержать хотя бы одну цифру'),
+      .min(1, 'Введите новый пароль')
+      .min(8, 'Новый пароль должен содержать не менее 8 символов')
+      .regex(/[A-ZА-ЯЁ]/, 'Новый пароль должен содержать хотя бы одну заглавную букву')
+      .regex(/[0-9]/, 'Новый пароль должен содержать хотя бы одну цифру'),
     confirmPassword: z.string().min(1, 'Подтвердите новый пароль'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Пароли не совпадают',
+    message: 'Новый пароль и подтверждение не совпадают',
     path: ['confirmPassword'],
   })
   .refine((data) => data.currentPassword !== data.newPassword, {

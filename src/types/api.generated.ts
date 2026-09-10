@@ -139,6 +139,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Смена пароля авторизованного пользователя */
+        post: operations["AuthController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recipes": {
         parameters: {
             query?: never;
@@ -306,7 +323,8 @@ export interface paths {
         /** Поиск и автодополнение тегов */
         get: operations["TagsController_findAll"];
         put?: never;
-        post?: never;
+        /** Создание нового тега (CHEF, MODERATOR, ADMIN) */
+        post: operations["TagsController_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -328,6 +346,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Удаление тега (MODERATOR, ADMIN) */
+        delete: operations["TagsController_remove"];
+        options?: never;
+        head?: never;
+        /** Редактирование тега (MODERATOR, ADMIN) */
+        patch: operations["TagsController_update"];
         trace?: never;
     };
     "/favorites": {
@@ -434,7 +470,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/profile": {
+    "/users/{id}/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Получение публичного профиля автора/пользователя */
+        get: operations["UsersController_getPublicProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -442,14 +495,32 @@ export interface paths {
             cookie?: never;
         };
         /** Получение профиля текущего пользователя и правил CASL */
-        get: operations["UsersController_getProfile"];
+        get: operations["UsersController_getMyProfile"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Обновление данных профиля */
-        patch: operations["UsersController_updateProfile"];
+        /** Обновление данных своего профиля */
+        patch: operations["UsersController_updateMyProfile"];
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Получение приватного профиля по ID (Модератор/Админ) */
+        get: operations["UsersController_getUserProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Обновление чужого профиля по ID (Админ) */
+        patch: operations["UsersController_updateUserProfile"];
         trace?: never;
     };
 }
@@ -475,6 +546,10 @@ export interface components {
         };
         ResetPasswordDto: {
             token: string;
+            newPassword: unknown & unknown;
+        };
+        ChangePasswordDto: {
+            currentPassword: string;
             newPassword: unknown & unknown;
         };
         CreateRecipeDto: {
@@ -563,6 +638,12 @@ export interface components {
             /** @default 0 */
             order: number;
         };
+        CreateTagDto: {
+            name: string;
+        };
+        UpdateTagDto: {
+            name?: string;
+        };
         CreateReviewDto: {
             rating: number;
             comment?: string | null;
@@ -644,6 +725,14 @@ export interface components {
             profile?: components["schemas"]["UserProfileDetailsDto"];
             /** @description Сериализованный массив правил CASL для фронтенда */
             rules: components["schemas"]["CaslRuleDto"][];
+        };
+        UpdateProfileDto: {
+            username?: string;
+            firstName?: string;
+            lastName?: string;
+            bio?: string;
+            /** Format: uri */
+            avatarUrl?: string | null;
         };
     };
     responses: never;
@@ -876,6 +965,42 @@ export interface operations {
             };
             /** @description Токен сброса пароля недействителен или истек */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            /** @description Пароль успешно изменен */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Неверный текущий пароль или ошибка валидации */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется авторизация */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1139,7 +1264,6 @@ export interface operations {
     UploadsController_uploadImage: {
         parameters: {
             query?: {
-                /** @description Целевая папка (по умолчанию temp) */
                 folder?: "temp" | "recipes" | "avatars" | "reviews";
             };
             header?: never;
@@ -1157,6 +1281,20 @@ export interface operations {
         responses: {
             /** @description Изображение оптимизировано и загружено в S3 */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется авторизация */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав для загрузки медиа */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1211,6 +1349,13 @@ export interface operations {
             };
             /** @description Требуется авторизация */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав для создания категории */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1277,6 +1422,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Недостаточно прав для удаления категории */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Категория не найдена */
             404: {
                 headers: {
@@ -1322,6 +1474,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Недостаточно прав для редактирования категории */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Категория не найдена */
             404: {
                 headers: {
@@ -1352,6 +1511,56 @@ export interface operations {
             };
         };
     };
+    TagsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTagDto"];
+            };
+        };
+        responses: {
+            /** @description Тег успешно создан */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ошибка валидации структуры тега */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется авторизация */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав для создания тега */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Тег с таким названием или slug уже существует */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     TagsController_findPopular: {
         parameters: {
             query: {
@@ -1372,9 +1581,105 @@ export interface operations {
             };
         };
     };
-    FavoritesController_getMyFavorites: {
+    TagsController_remove: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Тег успешно удален */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется авторизация */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав для удаления тега */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Тег не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TagsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTagDto"];
+            };
+        };
+        responses: {
+            /** @description Тег успешно обновлен */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Некорректные параметры обновления */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Требуется авторизация */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав для редактирования тега */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Тег не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FavoritesController_getMyFavorites: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1390,6 +1695,13 @@ export interface operations {
             };
             /** @description Требуется авторизация */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1449,8 +1761,22 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Некорректный UUID рецепта */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Требуется авторизация */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1490,8 +1816,22 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Некорректный UUID рецепта */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Требуется авторизация */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1567,6 +1907,13 @@ export interface operations {
             };
             /** @description Требуется авторизация */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав для выполнения действия */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1748,7 +2095,34 @@ export interface operations {
             };
         };
     };
-    UsersController_getProfile: {
+    UsersController_getPublicProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Публичная информация */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Пользователь не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UsersController_getMyProfile: {
         parameters: {
             query?: never;
             header?: never;
@@ -1775,14 +2149,18 @@ export interface operations {
             };
         };
     };
-    UsersController_updateProfile: {
+    UsersController_updateMyProfile: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
         responses: {
             /** @description Профиль успешно обновлен */
             200: {
@@ -1795,6 +2173,66 @@ export interface operations {
             };
             /** @description Требуется авторизация */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UsersController_getUserProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponseDto"];
+                };
+            };
+            /** @description Недостаточно прав */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UsersController_updateUserProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponseDto"];
+                };
+            };
+            /** @description Недостаточно прав */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
