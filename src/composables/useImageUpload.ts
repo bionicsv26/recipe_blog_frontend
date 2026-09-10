@@ -1,8 +1,8 @@
-import {ref} from 'vue';
+import { ref } from 'vue';
 import apiClient from '@/api/client';
 import {
   validateImageFile,
-  type FileValidationOptions
+  type FileValidationOptions,
 } from '@/utils/file-validation';
 
 export type UploadFolder = 'temp' | 'recipes' | 'avatars' | 'reviews';
@@ -30,7 +30,7 @@ export function useImageUpload() {
     uploadError.value = null;
 
     // 1. Клиентская валидация (размер + MIME)
-    const {isValid, error} = validateImageFile(file, options);
+    const { isValid, error } = validateImageFile(file, options);
     if (!isValid) {
       uploadError.value = error;
       input.value = '';
@@ -46,10 +46,11 @@ export function useImageUpload() {
 
     try {
       const response = await apiClient.post<{ url: string }>(
-        `/upload/image?folder=${folder}`,
+        '/uploads/image',
         formData,
         {
-          headers: {'Content-Type': 'multipart/form-data'},
+          params: { folder },
+          headers: { 'Content-Type': 'multipart/form-data' },
         },
       );
 
