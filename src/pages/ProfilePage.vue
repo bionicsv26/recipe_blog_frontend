@@ -6,7 +6,10 @@ import {ref, reactive, onMounted} from 'vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {userApi} from '@/api/user.api';
 import {authApi} from '@/api/auth.api';
-import {changePasswordSchema} from '@/validation/auth.schema';
+import {
+  changePasswordSchema,
+  type ChangePasswordFormValues
+} from '@/validation/auth.schema';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 
 const authStore = useAuthStore();
@@ -27,7 +30,7 @@ const profileForm = reactive({
 });
 
 // Форма смены пароля
-const passwordForm = reactive({
+const passwordForm = reactive<ChangePasswordFormValues>({
   currentPassword: '',
   newPassword: '',
   confirmPassword: '',
@@ -98,6 +101,8 @@ async function handleUpdateProfile() {
 async function handleChangePassword() {
   passwordErrorMessage.value = null;
   passwordSuccessMessage.value = null;
+
+  // Очищаем ошибки полей перед повторной валидацией
   passwordFieldErrors.currentPassword = '';
   passwordFieldErrors.newPassword = '';
   passwordFieldErrors.confirmPassword = '';
@@ -107,7 +112,8 @@ async function handleChangePassword() {
   if (!validationResult.success) {
     const issues = validationResult.error.issues || [];
     issues.forEach((issue) => {
-      const field = issue.path[0] as keyof typeof passwordFieldErrors;
+      // Строгая типизация ключа поля на основе ChangePasswordFormValues
+      const field = issue.path[0] as keyof ChangePasswordFormValues;
       if (field && !passwordFieldErrors[field]) {
         passwordFieldErrors[field] = issue.message;
       }

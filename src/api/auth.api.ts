@@ -5,11 +5,9 @@ import type {
   ForgotPasswordFormValues,
   AuthResponse,
 } from '@/types/auth.types';
+import type {ChangePasswordFormValues} from '@/validation/auth.schema';
 
-export interface ChangePasswordPayload {
-  currentPassword: string;
-  newPassword: string;
-}
+export type ChangePasswordPayload = Omit<ChangePasswordFormValues, 'confirmPassword'>;
 
 export const authApi = {
   login: async (dto: LoginDto): Promise<AuthResponse> => {
