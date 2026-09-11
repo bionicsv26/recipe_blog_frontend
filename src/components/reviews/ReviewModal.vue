@@ -9,6 +9,7 @@ import ImageUploader from '@/components/common/ImageUploader.vue';
 interface Props {
   isOpen: boolean;
   recipeId: string;
+  recipeTitle?: string;
 }
 
 const props = defineProps<Props>();
@@ -16,6 +17,7 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   (e: 'close'): void;
   (e: 'submitted'): void;
+  (e: 'created'): void;
 }>();
 
 const form = reactive({
@@ -74,6 +76,7 @@ async function handleSubmit() {
     });
 
     emit('submitted');
+    emit('created');
     emit('close');
   } catch (err: any) {
     const msg = err.response?.data?.message || 'Не удалось отправить отзыв';
@@ -107,7 +110,11 @@ async function handleSubmit() {
               Оставить отзыв
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Поделитесь впечатлением и фотографией блюда
+              <span
+                  v-if="recipeTitle"
+                  class="font-medium text-slate-700 dark:text-slate-300"
+              >«{{ recipeTitle }}»</span>
+              <span v-else>Поделитесь впечатлением и фотографией блюда</span>
             </p>
           </div>
 

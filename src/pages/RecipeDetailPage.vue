@@ -1,12 +1,14 @@
-<script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
-import { useRoute, useRouter, RouterLink } from 'vue-router';
-import { useAbility } from '@casl/vue';
-import { useAuthStore } from '@/stores/auth.store';
-import { useFavoritesStore } from '@/stores/favorites.store';
-import { recipesApi } from '@/api/recipes.api';
-import { Action, subject } from '@/plugins/casl';
-import type { RecipeDetail } from '@/types/recipe';
+<script
+    setup
+    lang="ts"
+>
+import {ref, onMounted, onUnmounted, computed, watch} from 'vue';
+import {useRoute, useRouter, RouterLink} from 'vue-router';
+import {useAbility} from '@casl/vue';
+import {useAuthStore} from '@/stores/auth.store';
+import {useFavoritesStore} from '@/stores/favorites.store';
+import {recipesApi} from '@/api/recipes.api';
+import {Action, subject} from '@/plugins/casl';
 import RecipeHero from '@/components/recipes/RecipeHero.vue';
 import RecipeGallery from '@/components/recipes/RecipeGallery.vue';
 import RecipeIngredients from '@/components/recipes/RecipeIngredients.vue';
@@ -19,9 +21,9 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const favoritesStore = useFavoritesStore();
-const { can } = useAbility();
+const {can} = useAbility();
 
-const recipe = ref<RecipeDetail | null>(null);
+const recipe = ref<any | null>(null);
 const isLoading = ref(true);
 const isDeleting = ref(false);
 const error = ref<string | null>(null);
@@ -30,7 +32,6 @@ const isFavorite = computed(() => {
   return recipe.value ? favoritesStore.isFavorite(recipe.value.id) : false;
 });
 
-// Проверка прав через CASL на редактирование и удаление рецепта
 const canEditRecipe = computed(() => {
   if (!recipe.value) return false;
   return can(
@@ -53,12 +54,11 @@ const canDeleteRecipe = computed(() => {
   );
 });
 
-// Дополнительные фото блюда (из шагов приготовления с валидным URL)
 const galleryImages = computed(() => {
   if (!recipe.value?.steps) return [];
   return recipe.value.steps
-      .map((s) => s.imageUrl)
-      .filter((url): url is string => Boolean(url));
+      .map((s: any) => s.imageUrl)
+      .filter((url: string): url is string => Boolean(url));
 });
 
 let currentRequestSlug = '';
@@ -70,8 +70,6 @@ async function loadRecipe(slug: string) {
 
   try {
     const data = await recipesApi.getRecipeBySlug(slug);
-
-    // Защита от race condition при быстром переходе по похожим ссылкам
     if (currentRequestSlug !== slug) return;
 
     recipe.value = data;
@@ -98,7 +96,7 @@ async function loadRecipe(slug: string) {
 
 async function handleToggleFavorite() {
   if (!authStore.isAuthenticated) {
-    router.push({ name: 'login', query: { redirect: route.fullPath } });
+    router.push({name: 'login', query: {redirect: route.fullPath}});
     return;
   }
 
@@ -111,7 +109,10 @@ async function handleToggleFavorite() {
   }
 }
 
-async function handleReviewAdded(stats?: { averageRating: number; ratingsCount: number }) {
+async function handleReviewAdded(stats?: {
+  averageRating: number;
+  ratingsCount: number
+}) {
   if (!recipe.value) return;
 
   if (stats) {
@@ -133,7 +134,7 @@ async function handleDeleteRecipe() {
   isDeleting.value = true;
   try {
     await recipesApi.deleteRecipe(recipe.value.id);
-    router.push({ path: '/recipes', query: { deleted: 'true' } });
+    router.push({path: '/recipes', query: {deleted: 'true'}});
   } catch (err: any) {
     alert(err.response?.data?.message || 'Не удалось удалить рецепт');
   } finally {
@@ -156,7 +157,7 @@ watch(
     () => route.params.slug,
     (newSlug) => {
       if (newSlug && typeof newSlug === 'string') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({top: 0, behavior: 'smooth'});
         loadRecipe(newSlug);
       }
     },
@@ -222,7 +223,7 @@ watch(
           v-else
           class="flex flex-col gap-10"
       >
-        <!-- Панель действий автора / модератора через CASL -->
+        <!-- Панель управления через CASL -->
         <div
             v-if="canEditRecipe || canDeleteRecipe"
             class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
@@ -258,40 +259,33 @@ watch(
           </div>
         </div>
 
-        <!-- Шапка: заголовок, навигация, метаданные и плашки характеристик -->
         <RecipeHero
             :recipe="recipe"
             :is-favorite="isFavorite"
             @toggle-favorite="handleToggleFavorite"
         />
 
-        <!-- Интерактивная галерея изображений блюда со слайдером и миниатюрами -->
         <RecipeGallery
             :cover-image="recipe.coverImageUrl"
             :additional-images="galleryImages"
             :title="recipe.title"
         />
 
-        <!-- Ингредиенты с динамическим пересчетом порций и чеклистом -->
         <RecipeIngredients
             :ingredients="recipe.ingredients"
             :base-servings="recipe.servings"
         />
 
-        <!-- Пошаговое руководство с прогрессом и фотографиями этапов -->
         <RecipeSteps :steps="recipe.steps" />
 
-        <!-- Карточка профиля автора рецепта -->
         <RecipeAuthorCard :author="recipe.author" />
 
-        <!-- Блок похожих рецептов из этой же категории -->
         <SimilarRecipes :recipe-id="recipe.id" />
 
-        <!-- Блок отзывов с модальным окном и фото блюд -->
         <RecipeReviews
             :recipe-id="recipe.id"
             :recipe-title="recipe.title"
-            :average-rating="recipe.averageRating"
+            :average-rating="Number(recipe.averageRating || 0)"
             :ratings-count="recipe.ratingsCount"
             @review-added="handleReviewAdded"
         />

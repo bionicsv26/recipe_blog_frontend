@@ -59,13 +59,17 @@ const difficultyLabel = computed(() => {
           <span>Все рецепты</span>
         </RouterLink>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <span
-            v-for="cat in recipe.categories"
-            :key="cat.id"
-            class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+        <template
+            v-for="catItem in recipe.categories"
+            :key="catItem.category?.id || catItem.categoryId"
         >
-          {{ cat.name }}
-        </span>
+          <span
+              v-if="catItem.category"
+              class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+          >
+            {{ catItem.category.name }}
+          </span>
+        </template>
       </div>
 
       <!-- Кнопка «В закладки / Избранное» -->
@@ -99,20 +103,20 @@ const difficultyLabel = computed(() => {
     <div class="flex flex-wrap items-center justify-between gap-4 border-y border-slate-100 py-4 dark:border-slate-800">
       <div class="flex items-center gap-3">
         <img
-            v-if="recipe.author.avatarUrl"
-            :src="recipe.author.avatarUrl"
-            :alt="recipe.author.username"
+            v-if="recipe.author?.profile?.avatarUrl"
+            :src="recipe.author.profile.avatarUrl"
+            :alt="recipe.author?.profile?.username || 'Автор'"
             class="h-10 w-10 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-700"
         />
         <div
             v-else
             class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
         >
-          {{ recipe.author.username.charAt(0).toUpperCase() }}
+          {{ recipe.author?.profile?.username?.charAt(0).toUpperCase() || 'U' }}
         </div>
         <div>
           <div class="text-sm font-bold text-slate-900 dark:text-slate-100">
-            {{ recipe.author.username }}
+            {{ recipe.author?.profile?.username || 'Аноним' }}
           </div>
           <div class="text-xs text-slate-500 dark:text-slate-400">
             Опубликовано {{ formattedDate }}
@@ -130,7 +134,7 @@ const difficultyLabel = computed(() => {
               class="text-amber-400 text-sm"
           />
           <strong class="text-slate-900 dark:text-slate-100">{{
-              recipe.averageRating.toFixed(1)
+              Number(recipe.averageRating || 0).toFixed(1)
             }}</strong>
           ({{ recipe.ratingsCount }})
         </span>
