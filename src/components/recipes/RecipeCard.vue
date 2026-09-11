@@ -97,7 +97,7 @@ const difficultyConfig = computed<{
 });
 
 const formattedRating = computed(() => {
-  return (props.recipe.averageRating || 0).toFixed(1);
+  return (Number(props.recipe.averageRating) || 0).toFixed(1);
 });
 </script>
 
@@ -185,10 +185,10 @@ const formattedRating = computed(() => {
 
       <!-- Бейдж первой категории (если есть) -->
       <span
-          v-if="recipe.categories && recipe.categories.length > 0"
+          v-if="recipe.categories && recipe.categories.length > 0 && recipe.categories[0].category"
           class="absolute bottom-3 left-3 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-md dark:bg-slate-900/90 dark:text-slate-200"
       >
-        {{ recipe.categories[0].name }}
+        {{ recipe.categories[0].category.name }}
       </span>
     </RouterLink>
 
@@ -239,19 +239,21 @@ const formattedRating = computed(() => {
         <!-- Автор -->
         <div class="flex items-center gap-2">
           <img
-              v-if="recipe.author.avatarUrl"
-              :src="recipe.author.avatarUrl"
-              :alt="recipe.author.username"
+              v-if="recipe.author?.profile?.avatarUrl"
+              :src="recipe.author.profile.avatarUrl"
+              :alt="recipe.author?.profile?.username || 'Автор'"
               class="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700"
           />
           <div
               v-else
               class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300"
           >
-            {{ recipe.author.username.charAt(0).toUpperCase() }}
+            {{
+              recipe.author?.profile?.username?.charAt(0).toUpperCase() || 'U'
+            }}
           </div>
           <span class="max-w-[120px] truncate text-xs font-medium text-slate-700 dark:text-slate-300">
-            {{ recipe.author.username }}
+            {{ recipe.author?.profile?.username || 'Аноним' }}
           </span>
         </div>
 

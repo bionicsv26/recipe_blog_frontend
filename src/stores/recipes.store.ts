@@ -90,8 +90,10 @@ export const useRecipesStore = defineStore('recipes', () => {
 
     try {
       const response = await recipesApi.getRecipes(queryParams.value);
-      recipes.value = response.data;
+
+      recipes.value = response.items;
       pagination.value = response.meta;
+
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Ошибка при загрузке списка рецептов';
       recipes.value = [];
