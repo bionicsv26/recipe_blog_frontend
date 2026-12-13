@@ -460,8 +460,23 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Проверка доступности ключевых сервисов (PostgreSQL, Redis, MinIO S3, Memory) */
-        get: operations["HealthController_check"];
+        get: operations["HealthController_checkReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HealthController_checkLiveness"];
         put?: never;
         post?: never;
         delete?: never;
@@ -535,13 +550,18 @@ export interface components {
             lastName?: string;
             bio?: string;
         };
+        AuthTokensResponseDto: {
+            /**
+             * @description JWT access-токен, короткоживущий
+             * @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+             */
+            accessToken: string;
+        };
         LoginDto: {
-            /** Format: email */
             email: string;
             password: string;
         };
         ForgotPasswordDto: {
-            /** Format: email */
             email: string;
         };
         ResetPasswordDto: {
@@ -594,15 +614,10 @@ export interface components {
             coverImageUrl?: string | null;
             prepTime?: number | null;
             cookTime?: number;
-            /** @default 1 */
-            servings: number;
-            /**
-             * @default MEDIUM
-             * @enum {string}
-             */
-            difficulty: "EASY" | "MEDIUM" | "HARD";
-            /** @default false */
-            isPublished: boolean;
+            servings?: number;
+            /** @enum {string} */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
+            isPublished?: boolean;
             ingredients?: {
                 name: string;
                 amount: number;
@@ -617,10 +632,8 @@ export interface components {
                 /** Format: uri */
                 imageUrl?: string | null;
             }[];
-            /** @default [] */
-            categoryIds: string[];
-            /** @default [] */
-            tags: string[];
+            categoryIds?: string[];
+            tags?: string[];
         };
         CreateCategoryDto: {
             name: string;
@@ -635,8 +648,7 @@ export interface components {
             description?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
-            /** @default 0 */
-            order: number;
+            order?: number;
         };
         CreateTagDto: {
             name: string;
@@ -647,8 +659,7 @@ export interface components {
         CreateReviewDto: {
             rating: number;
             comment?: string | null;
-            /** @default [] */
-            images: {
+            images?: {
                 /** Format: uri */
                 url: string;
                 /** @default 0 */
@@ -685,7 +696,7 @@ export interface components {
              * @description URL аватара
              * @example https://s3.example.com/avatars/user1.webp
              */
-            avatarUrl?: Record<string, never> | null;
+            avatarUrl?: string | null;
         };
         CaslRuleDto: {
             /**
@@ -773,12 +784,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Пользователь успешно зарегистрирован и возвращены токены */
+            /** @description Пользователь зарегистрирован. Access-токен в теле, refresh — в httpOnly cookie */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AuthTokensResponseDto"];
+                };
             };
             /** @description Ошибка валидации входных данных */
             400: {
@@ -809,12 +822,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Успешная авторизация, выдана пара токенов */
+            /** @description Успешная авторизация. Access-токен в теле, refresh — в httpOnly cookie */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AuthTokensResponseDto"];
+                };
             };
             /** @description Некорректный формат email или пароля */
             400: {
@@ -841,12 +856,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Токены успешно обновлены */
+            /** @description Пара обновлена. Access-токен в теле, новый refresh — в httpOnly cookie */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AuthTokensResponseDto"];
+                };
             };
             /** @description Недействительный или истекший refresh token */
             401: {
@@ -1019,8 +1036,8 @@ export interface operations {
                 ingredient?: string;
                 categorySlug?: string;
                 tagSlug?: string;
-                sortBy?: "newest" | "oldest" | "rating" | "popular" | "cookTime";
-                order?: "asc" | "desc";
+                sortBy?: "createdAt" | "rating" | "popular" | "cookTime";
+                sortOrder?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -1107,8 +1124,8 @@ export interface operations {
     };
     RecipesController_findSimilar: {
         parameters: {
-            query: {
-                limit: number;
+            query?: {
+                limit?: number;
             };
             header?: never;
             path: {
@@ -1563,8 +1580,8 @@ export interface operations {
     };
     TagsController_findPopular: {
         parameters: {
-            query: {
-                limit: number;
+            query?: {
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1969,7 +1986,7 @@ export interface operations {
             };
         };
     };
-    HealthController_check: {
+    HealthController_checkReadiness: {
         parameters: {
             query?: never;
             header?: never;
@@ -1978,11 +1995,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /**
-             * @description Все службы функционируют нормально
-             *
-             *     The Health Check is successful
-             */
+            /** @description The Health Check is successful */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2030,11 +2043,125 @@ export interface operations {
                     };
                 };
             };
-            /**
-             * @description Один или несколько сервисов недоступны
-             *
-             *     The Health Check is not successful
-             */
+            /** @description The Health Check is not successful */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example error */
+                        status?: string;
+                        /**
+                         * @example {
+                         *       "database": {
+                         *         "status": "up"
+                         *       }
+                         *     }
+                         */
+                        info?: {
+                            [key: string]: {
+                                status: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        /**
+                         * @example {
+                         *       "redis": {
+                         *         "status": "down",
+                         *         "message": "Could not connect"
+                         *       }
+                         *     }
+                         */
+                        error?: {
+                            [key: string]: {
+                                status: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        /**
+                         * @example {
+                         *       "database": {
+                         *         "status": "up"
+                         *       },
+                         *       "redis": {
+                         *         "status": "down",
+                         *         "message": "Could not connect"
+                         *       }
+                         *     }
+                         */
+                        details?: {
+                            [key: string]: {
+                                status: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    HealthController_checkLiveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The Health Check is successful */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example ok */
+                        status?: string;
+                        /**
+                         * @example {
+                         *       "database": {
+                         *         "status": "up"
+                         *       }
+                         *     }
+                         */
+                        info?: {
+                            [key: string]: {
+                                status: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        /** @example {} */
+                        error?: {
+                            [key: string]: {
+                                status: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        } | null;
+                        /**
+                         * @example {
+                         *       "database": {
+                         *         "status": "up"
+                         *       }
+                         *     }
+                         */
+                        details?: {
+                            [key: string]: {
+                                status: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description The Health Check is not successful */
             503: {
                 headers: {
                     [name: string]: unknown;
