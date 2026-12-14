@@ -1,81 +1,34 @@
-export type RecipeDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
+import type { Schema, QueryParams } from "./api";
 
-export interface AuthorProfile {
-  id: string;
-  username: string;
-  avatarUrl: string | null;
-}
+/** Форма списка каталога: { items, meta } */
+type RecipeList = Schema<"RecipeListResponseDto">;
 
-export interface Category {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-export interface Tag {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-export interface Ingredient {
-  id?: string;
-  name: string;
-  amount: number;
-  unit: string;
-}
-
-export interface RecipeStep {
-  id?: string;
-  stepNumber: number;
-  description: string;
-  imageUrl?: string | null;
-}
-
-export interface RecipeSummary {
-  id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  coverImageUrl: string | null;
-  prepTime: number | null; // в минутах
-  cookTime: number;        // в минутах
-  servings: number;
-  difficulty: RecipeDifficulty;
-  viewsCount: number;
-  averageRating: number;
-  ratingsCount: number;
-  createdAt: string;
-  author: AuthorProfile;
-  categories: Category[];
-  tags: Tag[];
-}
-
-export interface RecipeDetail extends RecipeSummary {
-  ingredients: Ingredient[];
-  steps: RecipeStep[];
-}
-
-export interface RecipeQueryParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  categoryId?: string;
-  tags?: string[];
-  difficulty?: RecipeDifficulty;
-  maxTime?: number; // фильтр по общему времени (prep + cook)
-  sortBy?: 'createdAt' | 'viewsCount' | 'rating' | 'cookTime';
-  sortOrder?: 'asc' | 'desc';
-}
+export type PaginationMeta = RecipeList["meta"];
 
 export interface PaginatedResponse<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPrevPage: boolean;
-  };
+  items: T[];
+  meta: PaginationMeta;
 }
+
+export type RecipeSummary = RecipeList["items"][number];
+export type RecipeDetail = Schema<"RecipeDetailResponseDto">;
+export type MyRecipe = Schema<"MyRecipeResponseDto">;
+export type SimilarRecipe = Schema<"SimilarRecipeResponseDto">;
+
+export type RecipeDifficulty = RecipeSummary["difficulty"];
+export type AuthorProfile = RecipeSummary["author"];
+
+export type Ingredient = RecipeDetail["ingredients"][number];
+export type RecipeStep = RecipeDetail["steps"][number];
+export type RecipeImage = RecipeDetail["images"][number];
+
+/** Ссылка внутри рецепта: recipe.categories[].category */
+export type CategoryRef = RecipeSummary["categories"][number]["category"];
+export type TagRef = RecipeSummary["tags"][number]["tag"];
+
+/** Ответы справочников — с _count.recipes */
+export type Category = Schema<"CategoryWithCountResponseDto">;
+export type Tag = Schema<"TagWithCountResponseDto">;
+
+/** Query-контракт каталога: categorySlug, tagSlug, authorId, ingredient, popular */
+export type RecipeQueryParams = QueryParams<"/recipes", "get">;

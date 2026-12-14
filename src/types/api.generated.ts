@@ -572,6 +572,252 @@ export interface components {
             currentPassword: string;
             newPassword: unknown & unknown;
         };
+        RecipeListResponseDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                title: string;
+                slug: string;
+                description: string | null;
+                coverImageUrl: string | null;
+                prepTime: number | null;
+                cookTime: number;
+                servings: number;
+                /** @enum {string} */
+                difficulty: "EASY" | "MEDIUM" | "HARD";
+                isPublished: boolean;
+                /**
+                 * @description Десятичное значение в виде строки (Prisma Decimal)
+                 * @example 4.5
+                 */
+                averageRating: string;
+                ratingsCount: number;
+                viewsCount: number;
+                /** Format: uuid */
+                authorId: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                author: {
+                    /** Format: uuid */
+                    id: string;
+                    profile: {
+                        username: string;
+                        avatarUrl: string | null;
+                    } | null;
+                };
+                categories: {
+                    category: {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        slug: string;
+                    };
+                }[];
+                tags: {
+                    tag: {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        slug: string;
+                    };
+                }[];
+                _count: {
+                    ingredients: number;
+                    steps: number;
+                    favoritedBy: number;
+                    reviews: number;
+                };
+            }[];
+            meta: {
+                total: number;
+                page: number;
+                limit: number;
+                totalPages: number;
+            };
+        };
+        MyRecipeResponseDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            slug: string;
+            description: string | null;
+            coverImageUrl: string | null;
+            prepTime: number | null;
+            cookTime: number;
+            servings: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            isPublished: boolean;
+            /**
+             * @description Десятичное значение в виде строки (Prisma Decimal)
+             * @example 4.5
+             */
+            averageRating: string;
+            ratingsCount: number;
+            viewsCount: number;
+            /** Format: uuid */
+            authorId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            categories: {
+                category: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    slug: string;
+                    description: string | null;
+                    imageUrl: string | null;
+                    order: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: date-time */
+                    updatedAt: string;
+                };
+            }[];
+            tags: {
+                tag: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    slug: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                };
+            }[];
+            _count: {
+                ingredients: number;
+                steps: number;
+            };
+        };
+        SimilarRecipeResponseDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            slug: string;
+            description: string | null;
+            coverImageUrl: string | null;
+            cookTime: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /**
+             * @description Десятичное значение в виде строки (Prisma Decimal)
+             * @example 4.5
+             */
+            averageRating: string;
+            ratingsCount: number;
+            author: {
+                /** Format: uuid */
+                id: string;
+                profile: {
+                    username: string;
+                    avatarUrl: string | null;
+                } | null;
+            };
+            categories: {
+                category: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    slug: string;
+                };
+            }[];
+            tags: {
+                tag: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    slug: string;
+                };
+            }[];
+        };
+        RecipeDetailResponseDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            slug: string;
+            description: string | null;
+            coverImageUrl: string | null;
+            prepTime: number | null;
+            cookTime: number;
+            servings: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            isPublished: boolean;
+            /**
+             * @description Десятичное значение в виде строки (Prisma Decimal)
+             * @example 4.5
+             */
+            averageRating: string;
+            ratingsCount: number;
+            viewsCount: number;
+            /** Format: uuid */
+            authorId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            author: {
+                /** Format: uuid */
+                id: string;
+                profile: {
+                    username: string;
+                    avatarUrl: string | null;
+                } | null;
+            };
+            categories: {
+                category: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    slug: string;
+                };
+            }[];
+            tags: {
+                tag: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    slug: string;
+                };
+            }[];
+            _count: {
+                ingredients: number;
+                steps: number;
+                favoritedBy: number;
+                reviews: number;
+            };
+            ingredients: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /**
+                 * @description Десятичное значение в виде строки (Prisma Decimal)
+                 * @example 4.5
+                 */
+                amount: string;
+                unit: string;
+                note: string | null;
+                order: number;
+            }[];
+            steps: {
+                /** Format: uuid */
+                id: string;
+                stepNumber: number;
+                instruction: string;
+                imageUrl: string | null;
+            }[];
+            images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                caption: string | null;
+                order: number;
+            }[];
+        };
         CreateRecipeDto: {
             title: string;
             description?: string | null;
@@ -635,6 +881,26 @@ export interface components {
             categoryIds?: string[];
             tags?: string[];
         };
+        MessageResponseDto: {
+            /** @example Recipe deleted successfully */
+            message: string;
+        };
+        CategoryWithCountResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            description: string | null;
+            imageUrl: string | null;
+            order: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            _count: {
+                recipes: number;
+            };
+        };
         CreateCategoryDto: {
             name: string;
             description?: string | null;
@@ -643,6 +909,19 @@ export interface components {
             /** @default 0 */
             order: number;
         };
+        CategoryResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            description: string | null;
+            imageUrl: string | null;
+            order: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         UpdateCategoryDto: {
             name?: string;
             description?: string | null;
@@ -650,11 +929,71 @@ export interface components {
             imageUrl?: string | null;
             order?: number;
         };
+        TagWithCountResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            /** Format: date-time */
+            createdAt: string;
+            _count: {
+                recipes: number;
+            };
+        };
         CreateTagDto: {
             name: string;
         };
+        TagResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         UpdateTagDto: {
             name?: string;
+        };
+        ReviewListResponseDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** @description Оценка 1–5 */
+                rating: number;
+                comment: string | null;
+                /** Format: uuid */
+                userId: string;
+                /** Format: uuid */
+                recipeId: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                images: {
+                    /** Format: uuid */
+                    id: string;
+                    url: string;
+                    order: number;
+                    /** Format: uuid */
+                    reviewId: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                }[];
+                user: {
+                    /** Format: uuid */
+                    id: string;
+                    profile: {
+                        username: string;
+                        avatarUrl: string | null;
+                    } | null;
+                };
+            }[];
+            meta: {
+                total: number;
+                page: number;
+                limit: number;
+                totalPages: number;
+            };
         };
         CreateReviewDto: {
             rating: number;
@@ -665,6 +1004,39 @@ export interface components {
                 /** @default 0 */
                 order: number;
             }[];
+        };
+        ReviewResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Оценка 1–5 */
+            rating: number;
+            comment: string | null;
+            /** Format: uuid */
+            userId: string;
+            /** Format: uuid */
+            recipeId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            images: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                order: number;
+                /** Format: uuid */
+                reviewId: string;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            user: {
+                /** Format: uuid */
+                id: string;
+                profile: {
+                    username: string;
+                    avatarUrl: string | null;
+                } | null;
+            };
         };
         /**
          * @description Системная роль
@@ -1050,7 +1422,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipeListResponseDto"];
+                };
             };
         };
     };
@@ -1072,7 +1446,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipeDetailResponseDto"];
+                };
             };
             /** @description Ошибка валидации структуры рецепта */
             400: {
@@ -1111,7 +1487,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MyRecipeResponseDto"][];
+                };
             };
             /** @description Требуется авторизация */
             401: {
@@ -1140,7 +1518,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SimilarRecipeResponseDto"][];
+                };
             };
             /** @description Исходный рецепт не найден */
             404: {
@@ -1167,7 +1547,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipeDetailResponseDto"];
+                };
             };
             /** @description Нет доступа к закрытому черновику */
             403: {
@@ -1201,7 +1583,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"];
+                };
             };
             /** @description Требуется авторизация */
             401: {
@@ -1246,7 +1630,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipeDetailResponseDto"];
+                };
             };
             /** @description Некорректные данные обновления */
             400: {
@@ -1333,7 +1719,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CategoryWithCountResponseDto"][];
+                };
             };
         };
     };
@@ -1355,7 +1743,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CategoryResponseDto"];
+                };
             };
             /** @description Ошибка валидации полей категории */
             400: {
@@ -1403,7 +1793,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CategoryWithCountResponseDto"];
+                };
             };
             /** @description Категория не найдена */
             404: {
@@ -1430,7 +1822,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"];
+                };
             };
             /** @description Требуется авторизация */
             401: {
@@ -1475,7 +1869,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CategoryResponseDto"];
+                };
             };
             /** @description Некорректные параметры обновления */
             400: {
@@ -1524,7 +1920,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TagWithCountResponseDto"][];
+                };
             };
         };
     };
@@ -1546,7 +1944,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TagResponseDto"];
+                };
             };
             /** @description Ошибка валидации структуры тега */
             400: {
@@ -1594,7 +1994,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TagWithCountResponseDto"][];
+                };
             };
         };
     };
@@ -1614,7 +2016,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"];
+                };
             };
             /** @description Требуется авторизация */
             401: {
@@ -1659,7 +2063,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TagResponseDto"];
+                };
             };
             /** @description Некорректные параметры обновления */
             400: {
@@ -1882,7 +2288,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ReviewListResponseDto"];
+                };
             };
             /** @description Некорректный UUID рецепта */
             400: {
@@ -1913,7 +2321,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ReviewResponseDto"];
+                };
             };
             /** @description Автор не может оценивать свой рецепт или ошибка валидации */
             400: {
@@ -1961,7 +2371,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"];
+                };
             };
             /** @description Требуется авторизация */
             401: {
