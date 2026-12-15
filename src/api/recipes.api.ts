@@ -1,4 +1,4 @@
-import apiClient from './client';
+import apiClient from "./client";
 import type {
   Category,
   PaginatedResponse,
@@ -6,16 +6,53 @@ import type {
   RecipeQueryParams,
   RecipeSummary,
   Tag,
-} from '@/types/recipe';
+  MyRecipe,
+} from "@/types/recipe";
+import type { CreateRecipePayload, UpdateRecipePayload } from "./recipe.mapper";
 
 export const recipesApi = {
   /**
+   * Создание рецепта. Ответ — полная деталь (сервис включает связи).
+   */
+  async createRecipe(payload: CreateRecipePayload): Promise<RecipeDetail> {
+    const response = await apiClient.post<RecipeDetail>("/recipes", payload);
+    return response.data;
+  },
+
+  /**
+   * Частичное обновление рецепта.
+   */
+  async updateRecipe(
+    id: string,
+    payload: UpdateRecipePayload,
+  ): Promise<RecipeDetail> {
+    const response = await apiClient.patch<RecipeDetail>(
+      `/recipes/${id}`,
+      payload,
+    );
+    return response.data;
+  },
+
+  /**
+   * Свои рецепты, включая черновики. Плоский массив, без пагинации.
+   */
+  async getMyRecipes(): Promise<MyRecipe[]> {
+    const response = await apiClient.get<MyRecipe[]>("/recipes/my");
+    return response.data;
+  },
+
+  /**
    * Получение списка рецептов с пагинацией и фильтрами
    */
-  async getRecipes(params: RecipeQueryParams = {}): Promise<PaginatedResponse<RecipeSummary>> {
-    const response = await apiClient.get<PaginatedResponse<RecipeSummary>>('/recipes', {
-      params,
-    });
+  async getRecipes(
+    params: RecipeQueryParams = {},
+  ): Promise<PaginatedResponse<RecipeSummary>> {
+    const response = await apiClient.get<PaginatedResponse<RecipeSummary>>(
+      "/recipes",
+      {
+        params,
+      },
+    );
     return response.data;
   },
 
@@ -31,7 +68,7 @@ export const recipesApi = {
    * Получение списка всех доступных категорий
    */
   async getCategories(): Promise<Category[]> {
-    const response = await apiClient.get<Category[]>('/categories');
+    const response = await apiClient.get<Category[]>("/categories");
     return response.data;
   },
 
@@ -39,17 +76,23 @@ export const recipesApi = {
    * Получение списка популярных или всех тегов
    */
   async getTags(): Promise<Tag[]> {
-    const response = await apiClient.get<Tag[]>('/tags');
+    const response = await apiClient.get<Tag[]>("/tags");
     return response.data;
   },
 
   /**
    * Получение похожих рецептов по ID текущего рецепта
    */
-  async getSimilarRecipes(recipeId: string, limit = 3): Promise<RecipeSummary[]> {
-    const response = await apiClient.get<RecipeSummary[]>(`/recipes/${recipeId}/similar`, {
-      params: {limit},
-    });
+  async getSimilarRecipes(
+    recipeId: string,
+    limit = 3,
+  ): Promise<RecipeSummary[]> {
+    const response = await apiClient.get<RecipeSummary[]>(
+      `/recipes/${recipeId}/similar`,
+      {
+        params: { limit },
+      },
+    );
     return response.data;
   },
 

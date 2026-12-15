@@ -2,9 +2,9 @@ import axios, {
   type AxiosError,
   type AxiosInstance,
   type InternalAxiosRequestConfig,
-} from 'axios';
-import {tokenStorage} from '@/utils/token';
-import {router} from '@/router';
+} from "axios";
+import { tokenStorage } from "@/utils/token";
+import { router } from "@/router";
 
 interface FailedRequestPromise {
   resolve: (token: string) => void;
@@ -12,11 +12,13 @@ interface FailedRequestPromise {
 }
 
 const apiClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000",
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   timeout: 15000,
+  // tagSlugs=a&tagSlugs=b вместо tagSlugs[]=a — иначе Express не соберёт массив
+  paramsSerializer: { indexes: null },
 });
 
 let isRefreshing = false;
@@ -58,11 +60,14 @@ apiClient.interceptors.response.use(
     }
 
     // Если 401 пришел от самого запроса на рефреш или повторной попытки
-    if (originalRequest.url?.includes('/auth/refresh') || originalRequest._retry) {
+    if (
+      originalRequest.url?.includes("/auth/refresh") ||
+      originalRequest._retry
+    ) {
       tokenStorage.clearTokens();
       router.push({
-        name: 'login',
-        query: {redirect: router.currentRoute.value.fullPath}
+        name: "login",
+        query: { redirect: router.currentRoute.value.fullPath },
       });
       return Promise.reject(error);
     }
@@ -70,7 +75,7 @@ apiClient.interceptors.response.use(
     // Если процесс обновления уже запущен другим параллельным запросом
     if (isRefreshing) {
       return new Promise<string>((resolve, reject) => {
-        failedQueue.push({resolve, reject});
+        failedQueue.push({ resolve, reject });
       })
         .then((newToken) => {
           if (originalRequest.headers) {
@@ -89,7 +94,7 @@ apiClient.interceptors.response.use(
     if (!refreshToken) {
       tokenStorage.clearTokens();
       isRefreshing = false;
-      router.push({name: 'login'});
+      router.push({ name: "login" });
       return Promise.reject(error);
     }
 
@@ -97,16 +102,14 @@ apiClient.interceptors.response.use(
       // Прямой вызов без перехватчиков для предотвращения зацикливания
       const response = await axios.post<{
         accessToken: string;
-        refreshToken: string
+        refreshToken: string;
       }>(
-        `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/auth/refresh`,
-        {refreshToken},
+        `${import.meta.env.VITE_API_BASE_URL || "http://localhost:3000"}/auth/refresh`,
+        { refreshToken },
       );
 
-      const {
-        accessToken: newAccessToken,
-        refreshToken: newRefreshToken
-      } = response.data;
+      const { accessToken: newAccessToken, refreshToken: newRefreshToken } =
+        response.data;
 
       tokenStorage.setTokens(newAccessToken, newRefreshToken);
       processQueue(null, newAccessToken);
@@ -120,8 +123,8 @@ apiClient.interceptors.response.use(
       processQueue(refreshError, null);
       tokenStorage.clearTokens();
       router.push({
-        name: 'login',
-        query: {redirect: router.currentRoute.value.fullPath}
+        name: "login",
+        query: { redirect: router.currentRoute.value.fullPath },
       });
       return Promise.reject(refreshError);
     } finally {
