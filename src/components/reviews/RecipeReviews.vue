@@ -1,10 +1,7 @@
-<script
-    setup
-    lang="ts"
->
-import {ref, onMounted} from 'vue';
-import {reviewsApi} from '@/api/reviews.api';
-import type {Review} from '@/types/review';
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { reviewsApi } from '@/api/reviews.api';
+import type { Review } from '@/types/review';
 import ReviewModal from './ReviewModal.vue';
 
 interface Props {
@@ -58,7 +55,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+  <section
+    class="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
     <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -74,56 +72,35 @@ onMounted(() => {
         </div>
       </div>
 
-      <button
-          type="button"
-          class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
-          @click="isModalOpen = true"
-      >
+      <button type="button"
+        class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
+        @click="isModalOpen = true">
         <font-awesome-icon icon="comment-medical" />
         <span>Оставить отзыв</span>
       </button>
     </div>
 
     <!-- Список отзывов -->
-    <div
-        v-if="isLoading"
-        class="space-y-4 animate-pulse"
-    >
-      <div
-          v-for="i in 2"
-          :key="i"
-          class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800"
-      ></div>
+    <div v-if="isLoading" class="space-y-4 animate-pulse">
+      <div v-for="i in 2" :key="i" class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800"></div>
     </div>
 
-    <div
-        v-else-if="reviews && reviews.length > 0"
-        class="flex flex-col gap-4"
-    >
-      <div
-          v-for="review in reviews"
-          :key="review.id"
-          class="flex flex-col gap-2 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/30"
-      >
+    <div v-else-if="reviews && reviews.length > 0" class="flex flex-col gap-4">
+      <div v-for="review in reviews" :key="review.id"
+        class="flex flex-col gap-2 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/30">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <img
-                v-if="review.author?.profile?.avatarUrl"
-                :src="review.author.profile.avatarUrl"
-                :alt="review.author?.profile?.username || 'Пользователь'"
-                class="h-8 w-8 rounded-full object-cover"
-            />
-            <div
-                v-else
-                class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200"
-            >
+            <img v-if="review.user.profile?.avatarUrl" :src="review.user.profile.avatarUrl"
+              :alt="review.user.profile?.username || 'Пользователь'" class="h-8 w-8 rounded-full object-cover" />
+            <div v-else
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
               {{
-                review.author?.profile?.username?.charAt(0).toUpperCase() || 'U'
+                review.user.profile?.username?.charAt(0).toUpperCase() || 'U'
               }}
             </div>
             <div>
               <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
-                {{ review.author?.profile?.username || 'Аноним' }}
+                {{ review.user.profile?.username || 'Аноним' }}
               </div>
               <div class="text-[10px] text-slate-400">
                 {{ new Date(review.createdAt).toLocaleDateString('ru-RU') }}
@@ -132,38 +109,23 @@ onMounted(() => {
           </div>
 
           <div class="flex items-center gap-1 text-xs">
-            <font-awesome-icon
-                v-for="star in 5"
-                :key="star"
-                icon="star"
-                :class="star <= review.rating ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'"
-            />
+            <font-awesome-icon v-for="star in 5" :key="star" icon="star"
+              :class="star <= review.rating ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'" />
           </div>
         </div>
 
-        <p
-            v-if="review.comment"
-            class="text-sm text-slate-600 dark:text-slate-300"
-        >
+        <p v-if="review.comment" class="text-sm text-slate-600 dark:text-slate-300">
           {{ review.comment }}
         </p>
       </div>
     </div>
 
-    <div
-        v-else
-        class="py-8 text-center text-sm text-slate-400 dark:text-slate-500"
-    >
+    <div v-else class="py-8 text-center text-sm text-slate-400 dark:text-slate-500">
       Пока нет ни одного отзыва. Станьте первым, кто поделится впечатлением!
     </div>
 
     <!-- Модальное окно добавления отзыва -->
-    <ReviewModal
-        :is-open="isModalOpen"
-        :recipe-id="recipeId"
-        :recipe-title="recipeTitle"
-        @close="isModalOpen = false"
-        @created="handleReviewCreated"
-    />
+    <ReviewModal :is-open="isModalOpen" :recipe-id="recipeId" :recipe-title="recipeTitle" @close="isModalOpen = false"
+      @created="handleReviewCreated" />
   </section>
 </template>
