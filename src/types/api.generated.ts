@@ -587,10 +587,10 @@ export interface components {
                 difficulty: "EASY" | "MEDIUM" | "HARD";
                 isPublished: boolean;
                 /**
-                 * @description Десятичное значение в виде строки (Prisma Decimal)
+                 * @description Десятичное значение
                  * @example 4.5
                  */
-                averageRating: string;
+                averageRating: number;
                 ratingsCount: number;
                 viewsCount: number;
                 /** Format: uuid */
@@ -651,10 +651,10 @@ export interface components {
             difficulty: "EASY" | "MEDIUM" | "HARD";
             isPublished: boolean;
             /**
-             * @description Десятичное значение в виде строки (Prisma Decimal)
+             * @description Десятичное значение
              * @example 4.5
              */
-            averageRating: string;
+            averageRating: number;
             ratingsCount: number;
             viewsCount: number;
             /** Format: uuid */
@@ -704,10 +704,10 @@ export interface components {
             /** @enum {string} */
             difficulty: "EASY" | "MEDIUM" | "HARD";
             /**
-             * @description Десятичное значение в виде строки (Prisma Decimal)
+             * @description Десятичное значение
              * @example 4.5
              */
-            averageRating: string;
+            averageRating: number;
             ratingsCount: number;
             author: {
                 /** Format: uuid */
@@ -748,10 +748,10 @@ export interface components {
             difficulty: "EASY" | "MEDIUM" | "HARD";
             isPublished: boolean;
             /**
-             * @description Десятичное значение в виде строки (Prisma Decimal)
+             * @description Десятичное значение
              * @example 4.5
              */
-            averageRating: string;
+            averageRating: number;
             ratingsCount: number;
             viewsCount: number;
             /** Format: uuid */
@@ -795,10 +795,10 @@ export interface components {
                 id: string;
                 name: string;
                 /**
-                 * @description Десятичное значение в виде строки (Prisma Decimal)
+                 * @description Десятичное значение
                  * @example 4.5
                  */
-                amount: string;
+                amount: number;
                 unit: string;
                 note: string | null;
                 order: number;
@@ -1408,6 +1408,8 @@ export interface operations {
                 ingredient?: string;
                 categorySlug?: string;
                 tagSlug?: string;
+                tagSlugs?: string[];
+                maxTime?: number;
                 sortBy?: "createdAt" | "rating" | "popular" | "cookTime";
                 sortOrder?: "asc" | "desc";
             };
