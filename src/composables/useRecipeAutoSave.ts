@@ -1,5 +1,5 @@
-import {ref, watch, onUnmounted, type Ref} from 'vue';
-import type {RecipeFormValues} from '@/schemas/recipe.schema';
+import { ref, watch, onUnmounted, toValue, type Ref } from "vue";
+import type { RecipeFormValues } from "@/schemas/recipe.schema";
 
 interface AutoSaveOptions {
   storageKey?: string;
@@ -15,7 +15,7 @@ export function useRecipeAutoSave(
   formData: RecipeFormValues | Ref<RecipeFormValues>,
   options: AutoSaveOptions = {},
 ) {
-  const {storageKey = 'recipe_editor_draft_new', delayMs = 800} = options;
+  const { storageKey = "recipe_editor_draft_new", delayMs = 800 } = options;
 
   const hasDraft = ref(false);
   const draftSavedAt = ref<string | null>(null);
@@ -34,7 +34,12 @@ export function useRecipeAutoSave(
       }
 
       const parsed: SavedDraft = JSON.parse(raw);
-      if (parsed?.data && (parsed.data.title || parsed.data.ingredients?.length > 1 || parsed.data.steps?.length > 1)) {
+      if (
+        parsed?.data &&
+        (parsed.data.title ||
+          parsed.data.ingredients?.length > 1 ||
+          parsed.data.steps?.length > 1)
+      ) {
         hasDraft.value = true;
         draftSavedAt.value = parsed.savedAt;
         lastSavedData.value = parsed.data;
@@ -72,7 +77,10 @@ export function useRecipeAutoSave(
       draftSavedAt.value = payload.savedAt;
       lastSavedData.value = payload.data;
     } catch (err) {
-      console.warn('Не удалось сохранить локальный черновик в localStorage:', err);
+      console.warn(
+        "Не удалось сохранить локальный черновик в localStorage:",
+        err,
+      );
     }
   }
 
@@ -88,7 +96,7 @@ export function useRecipeAutoSave(
     try {
       localStorage.removeItem(storageKey);
     } catch (err) {
-      console.warn('Ошибка удаления черновика из localStorage:', err);
+      console.warn("Ошибка удаления черновика из localStorage:", err);
     }
     hasDraft.value = false;
     draftSavedAt.value = null;
@@ -101,10 +109,10 @@ export function useRecipeAutoSave(
     (newData) => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        saveDraft(newData);
+        saveDraft(toValue(newData));
       }, delayMs);
     },
-    {deep: true},
+    { deep: true },
   );
 
   onUnmounted(() => {
