@@ -17,6 +17,9 @@ const apiClient: AxiosInstance = axios.create({
     "Content-Type": "application/json",
   },
   timeout: 15000,
+  // Refresh-токен в httpOnly cookie: без withCredentials браузер не отправит
+  // его cross-origin (фронт :5173 → бэк :3000), и silent refresh невозможен
+  withCredentials: true,
   // tagSlugs=a&tagSlugs=b вместо tagSlugs[]=a — иначе Express не соберёт массив
   paramsSerializer: { indexes: null },
 });
@@ -89,29 +92,16 @@ apiClient.interceptors.response.use(
     originalRequest._retry = true;
     isRefreshing = true;
 
-    const refreshToken = tokenStorage.getRefreshToken();
-
-    if (!refreshToken) {
-      tokenStorage.clearTokens();
-      isRefreshing = false;
-      router.push({ name: "login" });
-      return Promise.reject(error);
-    }
-
     try {
-      // Прямой вызов без перехватчиков для предотвращения зацикливания
-      const response = await axios.post<{
-        accessToken: string;
-        refreshToken: string;
-      }>(
-        `${import.meta.env.VITE_API_BASE_URL || "http://localhost:3000"}/auth/refresh`,
-        { refreshToken },
+      // Через apiClient: наследует withCredentials, cookie уйдёт автоматически.
+      // Зацикливание исключено проверкой url выше — 401 от /auth/refresh
+      // попадает в ветку с clearTokens и не запускает refresh повторно.
+      const { data } = await apiClient.post<{ accessToken: string }>(
+        "/auth/refresh",
       );
+      const newAccessToken = data.accessToken;
 
-      const { accessToken: newAccessToken, refreshToken: newRefreshToken } =
-        response.data;
-
-      tokenStorage.setTokens(newAccessToken, newRefreshToken);
+      tokenStorage.setAccessToken(newAccessToken);
       processQueue(null, newAccessToken);
 
       if (originalRequest.headers) {

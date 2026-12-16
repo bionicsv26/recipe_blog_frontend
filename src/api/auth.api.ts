@@ -25,6 +25,15 @@ export const authApi = {
     await apiClient.post("/auth/logout");
   },
 
+  /**
+   * Обновление access-токена. Refresh берётся из httpOnly cookie,
+   * тело не нужно — withCredentials выставлен в клиенте.
+   */
+  refresh: async (): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>("/auth/refresh");
+    return response.data;
+  },
+
   forgotPassword: async (
     dto: ForgotPasswordFormValues,
   ): Promise<{

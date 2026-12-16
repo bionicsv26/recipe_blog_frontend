@@ -1,20 +1,28 @@
-const ACCESS_TOKEN_KEY = 'access_token';
-const REFRESH_TOKEN_KEY = 'refresh_token';
+import { ref } from "vue";
+
+/**
+ * Access-токен живёт только в памяти.
+ *
+ * Refresh — в httpOnly cookie (path=/auth), поэтому персистентность не нужна:
+ * при старте приложения initAuth делает silent refresh и получает новый access.
+ * localStorage не используем — токен был бы доступен любому скрипту (XSS).
+ *
+ * Единый реактивный источник: стор и axios-интерсептор читают одно значение,
+ * поэтому обновление токена в интерсепторе сразу видно в UI.
+ */
+export const accessToken = ref<string | null>(null);
 
 export const tokenStorage = {
-  getAccessToken: (): string | null => localStorage.getItem(ACCESS_TOKEN_KEY),
-  setAccessToken: (token: string): void => localStorage.setItem(ACCESS_TOKEN_KEY, token),
-
-  getRefreshToken: (): string | null => localStorage.getItem(REFRESH_TOKEN_KEY),
-  setRefreshToken: (token: string): void => localStorage.setItem(REFRESH_TOKEN_KEY, token),
-
-  setTokens: (accessToken: string, refreshToken: string): void => {
-    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  getAccessToken: (): string | null => accessToken.value,
+  setAccessToken: (token: string): void => {
+    accessToken.value = token;
   },
-
   clearTokens: (): void => {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    accessToken.value = null;
   },
 };
+
+// Миграция: до перехода на cookie-модель токены лежали в localStorage.
+// Убираем следы, иначе старый refresh остался бы доступен скриптам.
+localStorage.removeItem("access_token");
+localStorage.removeItem("refresh_token");

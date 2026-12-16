@@ -3,7 +3,7 @@ import { ref, computed } from "vue";
 import { jwtDecode } from "jwt-decode";
 import { authApi } from "@/api/auth.api";
 import { userApi } from "@/api/user.api";
-import { tokenStorage } from "@/utils/token";
+import { accessToken, tokenStorage } from "@/utils/token";
 import { router } from "@/router";
 import { ability, defineRulesFor } from "@/plugins/casl";
 import {
@@ -17,7 +17,6 @@ import {
 export const useAuthStore = defineStore("auth", () => {
   // State
   const user = ref<UserProfile | null>(null);
-  const accessToken = ref<string | null>(tokenStorage.getAccessToken());
   const isLoading = ref<boolean>(false);
   const isInitialized = ref<boolean>(false);
 
@@ -81,32 +80,16 @@ export const useAuthStore = defineStore("auth", () => {
     syncCaslRules(userData);
   };
 
-  const setAuthData = (
-    token: string,
-    refreshToken?: string,
-    userData?: UserProfile,
-  ) => {
-    accessToken.value = token;
-    if (refreshToken) {
-      tokenStorage.setTokens(token, refreshToken);
-    } else {
-      tokenStorage.setAccessToken(token);
-    }
-
-    if (userData) {
-      user.value = userData;
-      syncCaslRules(userData);
-    }
+  const setAuthData = (token: string) => {
+    tokenStorage.setAccessToken(token);
   };
 
   const login = async (dto: LoginDto): Promise<void> => {
     isLoading.value = true;
     try {
       const data = await authApi.login(dto);
-      setAuthData(data.accessToken, data.refreshToken, data.user);
-      if (!data.user) {
-        await fetchProfile();
-      }
+      setAuthData(data.accessToken);
+      await fetchProfile();
     } finally {
       isLoading.value = false;
     }
@@ -116,10 +99,8 @@ export const useAuthStore = defineStore("auth", () => {
     isLoading.value = true;
     try {
       const data = await authApi.register(dto);
-      setAuthData(data.accessToken, data.refreshToken, data.user);
-      if (!data.user) {
-        await fetchProfile();
-      }
+      setAuthData(data.accessToken);
+      await fetchProfile();
     } finally {
       isLoading.value = false;
     }
@@ -127,13 +108,8 @@ export const useAuthStore = defineStore("auth", () => {
 
   const fetchProfile = async (): Promise<void> => {
     if (!accessToken.value) return;
-    try {
-      const profile = await userApi.getProfile();
-      user.value = profile;
-      syncCaslRules(profile);
-    } catch {
-      await logout();
-    }
+    const profile = await userApi.getProfile();
+    setUser(profile);
   };
 
   const logout = async (): Promise<void> => {
@@ -155,14 +131,17 @@ export const useAuthStore = defineStore("auth", () => {
   const initAuth = async (): Promise<void> => {
     if (isInitialized.value) return;
 
-    const token = tokenStorage.getAccessToken();
-    if (token) {
-      accessToken.value = token;
+    try {
+      // Cookie есть → получим access; гость → 401, это нормальный путь
+      const data = await authApi.refresh();
+      setAuthData(data.accessToken);
       await fetchProfile();
-    } else {
-      syncCaslRules(null);
+    } catch {
+      tokenStorage.clearTokens();
+      setUser(null);
+    } finally {
+      isInitialized.value = true;
     }
-    isInitialized.value = true;
   };
 
   return {
