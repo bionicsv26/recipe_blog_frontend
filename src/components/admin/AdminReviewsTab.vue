@@ -156,15 +156,9 @@
 import { ref, computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import apiClient from '@/api/client';
-import type { Review } from '@/types/review';
+import type { Schema } from '@/types/api';
 
-interface AdminReviewItem extends Review {
-  recipe?: {
-    id: string;
-    title: string;
-    slug: string;
-  };
-}
+type AdminReviewItem = Schema<'AdminReviewListResponseDto'>['items'][number];
 
 const reviews = ref<AdminReviewItem[]>([]);
 const isLoading = ref(false);
@@ -190,17 +184,14 @@ const filteredReviews = computed(() => {
 async function loadReviews(targetPage = 1) {
   isLoading.value = true;
   try {
-    const res = await apiClient.get<{
-      data: AdminReviewItem[];
-      meta: { page: number; totalPages: number; total: number };
-    }>('/reviews', {
+    const res = await apiClient.get<Schema<'AdminReviewListResponseDto'>>('/admin/reviews', {
       params: {
         page: targetPage,
         limit: 15,
       },
     });
 
-    reviews.value = res.data.data;
+    reviews.value = res.data.items;
     page.value = res.data.meta.page;
     totalPages.value = res.data.meta.totalPages;
     totalReviews.value = res.data.meta.total;
