@@ -190,12 +190,12 @@ async function handleChangePassword() {
     <!-- 1. Секция Аватара -->
     <section class="border-b border-gray-100 pb-8 dark:border-slate-800">
       <ImageUploader
-          :model-value="avatarUrl"
-          folder="avatars"
-          variant="avatar"
-          label="Аватар профиля"
-          :max-size-mb="2"
-          @update:model-value="handleAvatarChanged"
+        :model-value="avatarUrl"
+        folder="avatars"
+        variant="avatar"
+        label="Аватар профиля"
+        :max-size-mb="2"
+        @update:model-value="handleAvatarChanged"
       />
     </section>
 
@@ -206,21 +206,21 @@ async function handleChangePassword() {
       </h2>
 
       <div
-          v-if="profileSuccessMessage"
-          class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+        v-if="profileSuccessMessage"
+        class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
       >
         {{ profileSuccessMessage }}
       </div>
       <div
-          v-if="profileErrorMessage"
-          class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+        v-if="profileErrorMessage"
+        class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
       >
         {{ profileErrorMessage }}
       </div>
 
       <form
-          @submit.prevent="handleUpdateProfile"
-          class="flex max-w-lg flex-col gap-4"
+        class="flex max-w-lg flex-col gap-4"
+        @submit.prevent="handleUpdateProfile"
       >
         <!-- Email (только для чтения) -->
         <div class="flex flex-col gap-1.5">
@@ -228,11 +228,11 @@ async function handleChangePassword() {
             Email
           </label>
           <input
-              type="email"
-              :value="authStore.user?.email"
-              disabled
-              class="cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-xs text-gray-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
-          />
+            type="email"
+            :value="authStore.user?.email"
+            disabled
+            class="cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 p-2.5 text-xs text-gray-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
+          >
         </div>
 
         <!-- Имя и Фамилия в 2 колонки -->
@@ -243,14 +243,14 @@ async function handleChangePassword() {
               Имя
             </label>
             <input
-                v-model="profileForm.firstName"
-                type="text"
-                placeholder="Ваше имя"
-                class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
+              v-model="profileForm.firstName"
+              type="text"
+              placeholder="Ваше имя"
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
             <span
-                v-if="profileFieldErrors.firstName"
-                class="text-[11px] text-rose-500 dark:text-rose-400"
+              v-if="profileFieldErrors.firstName"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
             >
               {{ profileFieldErrors.firstName }}
             </span>
@@ -262,14 +262,14 @@ async function handleChangePassword() {
               Фамилия
             </label>
             <input
-                v-model="profileForm.lastName"
-                type="text"
-                placeholder="Ваша фамилия"
-                class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
+              v-model="profileForm.lastName"
+              type="text"
+              placeholder="Ваша фамилия"
+              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
             <span
-                v-if="profileFieldErrors.lastName"
-                class="text-[11px] text-rose-500 dark:text-rose-400"
+              v-if="profileFieldErrors.lastName"
+              class="text-[11px] text-rose-500 dark:text-rose-400"
             >
               {{ profileFieldErrors.lastName }}
             </span>
@@ -282,14 +282,14 @@ async function handleChangePassword() {
             Имя кулинара (никнейм)
           </label>
           <input
-              v-model="profileForm.username"
-              type="text"
-              placeholder="Ваш никнейм"
-              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+            v-model="profileForm.username"
+            type="text"
+            placeholder="Ваш никнейм"
+            class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
           <span
-              v-if="profileFieldErrors.username"
-              class="text-[11px] text-rose-500 dark:text-rose-400"
+            v-if="profileFieldErrors.username"
+            class="text-[11px] text-rose-500 dark:text-rose-400"
           >
             {{ profileFieldErrors.username }}
           </span>
@@ -301,14 +301,14 @@ async function handleChangePassword() {
             О себе
           </label>
           <textarea
-              v-model="profileForm.bio"
-              rows="3"
-              placeholder="Расскажите о своем кулинарном опыте или любимых блюдах..."
-              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          ></textarea>
+            v-model="profileForm.bio"
+            rows="3"
+            placeholder="Расскажите о своем кулинарном опыте или любимых блюдах..."
+            class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          />
           <span
-              v-if="profileFieldErrors.bio"
-              class="text-[11px] text-rose-500 dark:text-rose-400"
+            v-if="profileFieldErrors.bio"
+            class="text-[11px] text-rose-500 dark:text-rose-400"
           >
             {{ profileFieldErrors.bio }}
           </span>
@@ -316,14 +316,14 @@ async function handleChangePassword() {
 
         <div class="pt-2">
           <button
-              type="submit"
-              :disabled="isSavingProfile"
-              class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
+            type="submit"
+            :disabled="isSavingProfile"
+            class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
           >
             <font-awesome-icon
-                v-if="isSavingProfile"
-                :icon="['fas', 'spinner']"
-                class="animate-spin"
+              v-if="isSavingProfile"
+              :icon="['fas', 'spinner']"
+              class="animate-spin"
             />
             <span>Сохранить профиль</span>
           </button>
@@ -338,21 +338,21 @@ async function handleChangePassword() {
       </h2>
 
       <div
-          v-if="passwordSuccessMessage"
-          class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+        v-if="passwordSuccessMessage"
+        class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
       >
         {{ passwordSuccessMessage }}
       </div>
       <div
-          v-if="passwordErrorMessage"
-          class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+        v-if="passwordErrorMessage"
+        class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
       >
         {{ passwordErrorMessage }}
       </div>
 
       <form
-          @submit.prevent="handleChangePassword"
-          class="flex max-w-lg flex-col gap-4"
+        class="flex max-w-lg flex-col gap-4"
+        @submit.prevent="handleChangePassword"
       >
         <!-- Текущий пароль -->
         <div class="flex flex-col gap-1.5">
@@ -360,13 +360,13 @@ async function handleChangePassword() {
             Текущий пароль
           </label>
           <input
-              v-model="passwordForm.currentPassword"
-              type="password"
-              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+            v-model="passwordForm.currentPassword"
+            type="password"
+            class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
           <span
-              v-if="passwordFieldErrors.currentPassword"
-              class="text-[11px] text-rose-500 dark:text-rose-400"
+            v-if="passwordFieldErrors.currentPassword"
+            class="text-[11px] text-rose-500 dark:text-rose-400"
           >
             {{ passwordFieldErrors.currentPassword }}
           </span>
@@ -378,13 +378,13 @@ async function handleChangePassword() {
             Новый пароль
           </label>
           <input
-              v-model="passwordForm.newPassword"
-              type="password"
-              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+            v-model="passwordForm.newPassword"
+            type="password"
+            class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
           <span
-              v-if="passwordFieldErrors.newPassword"
-              class="text-[11px] text-rose-500 dark:text-rose-400"
+            v-if="passwordFieldErrors.newPassword"
+            class="text-[11px] text-rose-500 dark:text-rose-400"
           >
             {{ passwordFieldErrors.newPassword }}
           </span>
@@ -396,13 +396,13 @@ async function handleChangePassword() {
             Повторите новый пароль
           </label>
           <input
-              v-model="passwordForm.confirmPassword"
-              type="password"
-              class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+            v-model="passwordForm.confirmPassword"
+            type="password"
+            class="rounded-xl border border-gray-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
           <span
-              v-if="passwordFieldErrors.confirmPassword"
-              class="text-[11px] text-rose-500 dark:text-rose-400"
+            v-if="passwordFieldErrors.confirmPassword"
+            class="text-[11px] text-rose-500 dark:text-rose-400"
           >
             {{ passwordFieldErrors.confirmPassword }}
           </span>
@@ -410,14 +410,14 @@ async function handleChangePassword() {
 
         <div class="pt-2">
           <button
-              type="submit"
-              :disabled="isChangingPassword"
-              class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            type="submit"
+            :disabled="isChangingPassword"
+            class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <font-awesome-icon
-                v-if="isChangingPassword"
-                :icon="['fas', 'spinner']"
-                class="animate-spin"
+              v-if="isChangingPassword"
+              :icon="['fas', 'spinner']"
+              class="animate-spin"
             />
             <span>Обновить пароль</span>
           </button>

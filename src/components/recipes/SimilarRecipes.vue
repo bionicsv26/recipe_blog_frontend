@@ -33,8 +33,8 @@ watch(() => props.recipeId, loadSimilar);
 
 <template>
   <section
-      v-if="isLoading || similarRecipes.length > 0"
-      class="flex flex-col gap-6"
+    v-if="isLoading || similarRecipes.length > 0"
+    class="flex flex-col gap-6"
   >
     <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
       <div>
@@ -49,29 +49,29 @@ watch(() => props.recipeId, loadSimilar);
 
     <!-- Скелетон загрузки -->
     <div
-        v-if="isLoading"
-        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      v-if="isLoading"
+      class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
     >
       <div
-          v-for="i in 3"
-          :key="i"
-          class="h-72 rounded-2xl border border-slate-200 bg-white p-4 animate-pulse dark:border-slate-800 dark:bg-slate-900"
+        v-for="i in 3"
+        :key="i"
+        class="h-72 rounded-2xl border border-slate-200 bg-white p-4 animate-pulse dark:border-slate-800 dark:bg-slate-900"
       >
-        <div class="aspect-[16/10] w-full rounded-xl bg-slate-200 dark:bg-slate-800"></div>
-        <div class="mt-4 h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800"></div>
-        <div class="mt-2 h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-800"></div>
+        <div class="aspect-[16/10] w-full rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div class="mt-4 h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800" />
+        <div class="mt-2 h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-800" />
       </div>
     </div>
 
     <!-- Сетка похожих рецептов -->
     <div
-        v-else
-        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      v-else
+      class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
     >
       <RecipeCard
-          v-for="item in similarRecipes"
-          :key="item.id"
-          :recipe="item"
+        v-for="item in similarRecipes"
+        :key="item.id"
+        :recipe="item"
       />
     </div>
   </section>

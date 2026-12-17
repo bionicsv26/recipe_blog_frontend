@@ -51,24 +51,24 @@ const sizeClasses = {
 
 <template>
   <div
-      class="inline-flex items-center"
-      :class="[sizeClasses[size], { 'cursor-pointer': !readonly }]"
-      @mouseleave="handleMouseLeave"
+    class="inline-flex items-center"
+    :class="[sizeClasses[size], { 'cursor-pointer': !readonly }]"
+    @mouseleave="handleMouseLeave"
   >
     <button
-        v-for="star in maxStars"
-        :key="star"
-        type="button"
-        :disabled="readonly"
-        :aria-label="`Оценка ${star} из ${maxStars}`"
-        class="p-0.5 transition-transform duration-150 focus:outline-none focus-visible:scale-125 disabled:cursor-default"
-        :class="{ 'hover:scale-125': !readonly }"
-        @mouseenter="handleMouseEnter(star)"
-        @click="handleClick(star)"
+      v-for="star in maxStars"
+      :key="star"
+      type="button"
+      :disabled="readonly"
+      :aria-label="`Оценка ${star} из ${maxStars}`"
+      class="p-0.5 transition-transform duration-150 focus:outline-none focus-visible:scale-125 disabled:cursor-default"
+      :class="{ 'hover:scale-125': !readonly }"
+      @mouseenter="handleMouseEnter(star)"
+      @click="handleClick(star)"
     >
       <font-awesome-icon
-          icon="star"
-          :class="[
+        icon="star"
+        :class="[
           (hoverRating || modelValue) >= star
             ? 'text-amber-400'
             : 'text-slate-200 dark:text-slate-700',

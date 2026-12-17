@@ -58,8 +58,8 @@ const handleLogout = async () => {
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <RouterLink
-            to="/"
-            class="text-xl font-bold text-orange-600 flex items-center gap-2"
+          to="/"
+          class="text-xl font-bold text-orange-600 flex items-center gap-2"
         >
           <font-awesome-icon :icon="['fas', 'utensils']" />
           <span>RecipeBlog</span>
@@ -67,15 +67,15 @@ const handleLogout = async () => {
 
         <div class="flex items-center gap-4">
           <RouterLink
-              to="/recipes"
-              class="text-sm font-medium text-gray-600 hover:text-orange-600 transition hidden sm:inline"
+            to="/recipes"
+            class="text-sm font-medium text-gray-600 hover:text-orange-600 transition hidden sm:inline"
           >
             К рецептам
           </RouterLink>
           <button
-              type="button"
-              @click="handleLogout"
-              class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+            @click="handleLogout"
           >
             Выйти
           </button>
@@ -91,14 +91,14 @@ const handleLogout = async () => {
           <!-- Карточка пользователя в сайдбаре -->
           <div class="flex items-center gap-3 p-2 border-b border-gray-100 pb-4">
             <img
-                v-if="user?.profile?.avatarUrl"
-                :src="user.profile.avatarUrl"
-                :alt="user.profile.username || 'Аватар'"
-                class="w-11 h-11 rounded-full object-cover ring-1 ring-gray-200 shrink-0"
-            />
+              v-if="user?.profile?.avatarUrl"
+              :src="user.profile.avatarUrl"
+              :alt="user.profile.username || 'Аватар'"
+              class="w-11 h-11 rounded-full object-cover ring-1 ring-gray-200 shrink-0"
+            >
             <div
-                v-else
-                class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0"
+              v-else
+              class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0"
             >
               {{
                 (user?.profile?.username || user?.email || 'U')[0].toUpperCase()
@@ -118,15 +118,15 @@ const handleLogout = async () => {
           <!-- Список ссылок сайдбара -->
           <nav class="space-y-1">
             <RouterLink
-                v-for="item in navItems"
-                :key="item.to"
-                :to="item.to"
-                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-orange-600 transition"
-                active-class="bg-orange-50 text-orange-600 font-semibold"
+              v-for="item in navItems"
+              :key="item.to"
+              :to="item.to"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-orange-600 transition"
+              active-class="bg-orange-50 text-orange-600 font-semibold"
             >
               <font-awesome-icon
-                  :icon="item.icon"
-                  class="w-4 h-4"
+                :icon="item.icon"
+                class="w-4 h-4"
               />
               <span>{{ item.name }}</span>
             </RouterLink>

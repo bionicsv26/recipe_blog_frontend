@@ -15,8 +15,8 @@
 
       <!-- Форма создания/редактирования категории -->
       <form
-          @submit.prevent="saveCategory"
-          class="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/40"
+        class="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/40"
+        @submit.prevent="saveCategory"
       >
         <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">
           {{
@@ -26,47 +26,47 @@
 
         <div class="flex flex-col gap-2 sm:flex-row">
           <input
-              v-model="categoryForm.name"
-              type="text"
-              placeholder="Название (например: Супы)"
-              class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-orange-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              @input="handleCategoryNameInput"
-          />
+            v-model="categoryForm.name"
+            type="text"
+            placeholder="Название (например: Супы)"
+            class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-orange-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            @input="handleCategoryNameInput"
+          >
 
           <input
-              v-model="categoryForm.slug"
-              type="text"
-              placeholder="slug (например: soups)"
-              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-orange-500 sm:w-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+            v-model="categoryForm.slug"
+            type="text"
+            placeholder="slug (например: soups)"
+            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-orange-500 sm:w-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
         </div>
 
         <div
-            v-if="categoryError"
-            class="text-xs text-rose-500"
+          v-if="categoryError"
+          class="text-xs text-rose-500"
         >
           {{ categoryError }}
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-1">
           <button
-              v-if="editingCategoryId"
-              type="button"
-              class="rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700"
-              @click="cancelCategoryEdit"
+            v-if="editingCategoryId"
+            type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700"
+            @click="cancelCategoryEdit"
           >
             Отмена
           </button>
 
           <button
-              type="submit"
-              :disabled="isCategorySubmitting || !categoryForm.name.trim()"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-orange-700 disabled:opacity-50"
+            type="submit"
+            :disabled="isCategorySubmitting || !categoryForm.name.trim()"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-orange-700 disabled:opacity-50"
           >
             <font-awesome-icon
-                v-if="isCategorySubmitting"
-                :icon="['fas', 'spinner']"
-                class="animate-spin"
+              v-if="isCategorySubmitting"
+              :icon="['fas', 'spinner']"
+              class="animate-spin"
             />
             <span>{{ editingCategoryId ? 'Обновить' : 'Добавить' }}</span>
           </button>
@@ -75,30 +75,30 @@
 
       <!-- Список категорий -->
       <div
-          v-if="isLoadingCategories"
-          class="flex justify-center py-8"
+        v-if="isLoadingCategories"
+        class="flex justify-center py-8"
       >
         <font-awesome-icon
-            :icon="['fas', 'spinner']"
-            class="animate-spin text-xl text-orange-600"
+          :icon="['fas', 'spinner']"
+          class="animate-spin text-xl text-orange-600"
         />
       </div>
 
       <div
-          v-else-if="categories.length === 0"
-          class="py-8 text-center text-xs text-slate-500"
+        v-else-if="categories.length === 0"
+        class="py-8 text-center text-xs text-slate-500"
       >
         Категории еще не добавлены.
       </div>
 
       <ul
-          v-else
-          class="divide-y divide-slate-100 dark:divide-slate-800"
+        v-else
+        class="divide-y divide-slate-100 dark:divide-slate-800"
       >
         <li
-            v-for="cat in categories"
-            :key="cat.id"
-            class="flex items-center justify-between py-3"
+          v-for="cat in categories"
+          :key="cat.id"
+          class="flex items-center justify-between py-3"
         >
           <div class="flex flex-col">
             <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">
@@ -111,26 +111,26 @@
 
           <div class="flex items-center gap-1">
             <button
-                type="button"
-                class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                title="Редактировать"
-                @click="startEditCategory(cat)"
+              type="button"
+              class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              title="Редактировать"
+              @click="startEditCategory(cat)"
             >
               <font-awesome-icon
-                  :icon="['fas', 'pen']"
-                  class="text-xs"
+                :icon="['fas', 'pen']"
+                class="text-xs"
               />
             </button>
 
             <button
-                type="button"
-                class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-slate-800"
-                title="Удалить"
-                @click="removeCategory(cat.id, cat.name)"
+              type="button"
+              class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-rose-500 dark:hover:bg-slate-800"
+              title="Удалить"
+              @click="removeCategory(cat.id, cat.name)"
             >
               <font-awesome-icon
-                  :icon="['fas', 'trash']"
-                  class="text-xs"
+                :icon="['fas', 'trash']"
+                class="text-xs"
               />
             </button>
           </div>
@@ -153,8 +153,8 @@
 
       <!-- Форма создания тега -->
       <form
-          @submit.prevent="createTag"
-          class="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/40"
+        class="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/40"
+        @submit.prevent="createTag"
       >
         <div class="text-xs font-semibold text-slate-700 dark:text-slate-300">
           Создать новый тег
@@ -162,29 +162,29 @@
 
         <div class="flex gap-2">
           <input
-              v-model="newTagName"
-              type="text"
-              placeholder="Название (например: безглютеновое)"
-              class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-orange-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
+            v-model="newTagName"
+            type="text"
+            placeholder="Название (например: безглютеновое)"
+            class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-orange-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          >
 
           <button
-              type="submit"
-              :disabled="isTagSubmitting || !newTagName.trim()"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-orange-700 disabled:opacity-50"
+            type="submit"
+            :disabled="isTagSubmitting || !newTagName.trim()"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-orange-700 disabled:opacity-50"
           >
             <font-awesome-icon
-                v-if="isTagSubmitting"
-                :icon="['fas', 'spinner']"
-                class="animate-spin"
+              v-if="isTagSubmitting"
+              :icon="['fas', 'spinner']"
+              class="animate-spin"
             />
             <span>Добавить</span>
           </button>
         </div>
 
         <div
-            v-if="tagError"
-            class="text-xs text-rose-500"
+          v-if="tagError"
+          class="text-xs text-rose-500"
         >
           {{ tagError }}
         </div>
@@ -192,41 +192,41 @@
 
       <!-- Список тегов -->
       <div
-          v-if="isLoadingTags"
-          class="flex justify-center py-8"
+        v-if="isLoadingTags"
+        class="flex justify-center py-8"
       >
         <font-awesome-icon
-            :icon="['fas', 'spinner']"
-            class="animate-spin text-xl text-orange-600"
+          :icon="['fas', 'spinner']"
+          class="animate-spin text-xl text-orange-600"
         />
       </div>
 
       <div
-          v-else-if="tags.length === 0"
-          class="py-8 text-center text-xs text-slate-500"
+        v-else-if="tags.length === 0"
+        class="py-8 text-center text-xs text-slate-500"
       >
         Теги еще не добавлены.
       </div>
 
       <div
-          v-else
-          class="flex flex-wrap gap-2"
+        v-else
+        class="flex flex-wrap gap-2"
       >
         <span
-            v-for="tag in tags"
-            :key="tag.id"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          v-for="tag in tags"
+          :key="tag.id"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
           #{{ tag.name }}
           <button
-              type="button"
-              class="text-slate-400 transition-colors hover:text-rose-500"
-              title="Удалить тег"
-              @click="removeTag(tag.id, tag.name)"
+            type="button"
+            class="text-slate-400 transition-colors hover:text-rose-500"
+            title="Удалить тег"
+            @click="removeTag(tag.id, tag.name)"
           >
             <font-awesome-icon
-                :icon="['fas', 'xmark']"
-                class="text-[11px]"
+              :icon="['fas', 'xmark']"
+              class="text-[11px]"
             />
           </button>
         </span>

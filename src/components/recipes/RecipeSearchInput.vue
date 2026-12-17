@@ -55,33 +55,33 @@ function handleClear() {
   <div class="relative w-full">
     <!-- Иконка лупы слева -->
     <div
-        class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 dark:text-slate-500"
+      class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 dark:text-slate-500"
     >
       <font-awesome-icon
-          icon="magnifying-glass"
-          class="text-sm"
+        icon="magnifying-glass"
+        class="text-sm"
       />
     </div>
 
     <!-- Поле ввода -->
     <input
-        v-model="localQuery"
-        type="text"
-        :placeholder="placeholder"
-        class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-emerald-500"
-    />
+      v-model="localQuery"
+      type="text"
+      :placeholder="placeholder"
+      class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-emerald-500"
+    >
 
     <!-- Кнопка быстрой очистки -->
     <button
-        v-if="localQuery"
-        type="button"
-        class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
-        aria-label="Очистить поиск"
-        @click="handleClear"
+      v-if="localQuery"
+      type="button"
+      class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+      aria-label="Очистить поиск"
+      @click="handleClear"
     >
       <font-awesome-icon
-          icon="xmark"
-          class="text-sm"
+        icon="xmark"
+        class="text-sm"
       />
     </button>
   </div>

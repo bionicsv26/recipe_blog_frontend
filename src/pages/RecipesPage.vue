@@ -31,7 +31,6 @@ function handlePageChange(page: number) {
 <template>
   <div class="min-h-screen bg-slate-50 py-8 dark:bg-slate-950">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
       <!-- Заголовок страницы и счетчик рецептов -->
       <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -48,25 +47,32 @@ function handlePageChange(page: number) {
 
         <!-- Кнопка мобильных фильтров -->
         <div class="flex items-center gap-2 lg:hidden">
-          <button type="button"
+          <button
+            type="button"
             class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-            @click="isMobileFiltersOpen = !isMobileFiltersOpen">
+            @click="isMobileFiltersOpen = !isMobileFiltersOpen"
+          >
             <font-awesome-icon icon="sliders" />
             <span>Фильтры</span>
-            <span v-if="store.hasActiveFilters" class="flex h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span
+              v-if="store.hasActiveFilters"
+              class="flex h-2 w-2 rounded-full bg-emerald-500"
+            />
           </button>
         </div>
       </div>
 
       <!-- Поисковая строка -->
       <div class="mb-8">
-        <RecipeSearchInput v-model="store.filters.search" placeholder="Поиск по названию блюда или ингредиентам..."
-          @search="handleSearch" />
+        <RecipeSearchInput
+          v-model="store.filters.search"
+          placeholder="Поиск по названию блюда или ингредиентам..."
+          @search="handleSearch"
+        />
       </div>
 
       <!-- Основная сетка: Боковые фильтры + Список рецептов -->
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
-
         <!-- Сайдбар фильтров для десктопа -->
         <div class="hidden lg:block lg:col-span-1">
           <div class="sticky top-6">
@@ -75,16 +81,20 @@ function handlePageChange(page: number) {
         </div>
 
         <!-- Мобильные фильтры (шторка/аккордеон) -->
-        <div v-if="isMobileFiltersOpen" class="block lg:hidden">
+        <div
+          v-if="isMobileFiltersOpen"
+          class="block lg:hidden"
+        >
           <RecipeFilters />
         </div>
 
         <!-- Контент: Сетка карточек и пагинация -->
         <div class="flex flex-col lg:col-span-3">
-
           <!-- Сообщение об ошибке -->
-          <div v-if="store.error"
-            class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+          <div
+            v-if="store.error"
+            class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             <div class="flex items-center gap-2">
               <font-awesome-icon icon="circle-exclamation" />
               <span>{{ store.error }}</span>
@@ -92,15 +102,24 @@ function handlePageChange(page: number) {
           </div>
 
           <!-- Сетка карточек со скелетонами -->
-          <RecipeGrid :recipes="store.recipes" :is-loading="store.isLoading"
-            :has-active-filters="store.hasActiveFilters" @reset-filters="store.resetFilters" />
+          <RecipeGrid
+            :recipes="store.recipes"
+            :is-loading="store.isLoading"
+            :has-active-filters="store.hasActiveFilters"
+            @reset-filters="store.resetFilters"
+          />
 
           <!-- Пагинация -->
-          <div v-if="store.pagination.totalPages > 1"
-            class="mt-10 flex items-center justify-between border-t border-slate-200 pt-6 dark:border-slate-800">
-            <button type="button" :disabled="store.pagination.page <= 1 || store.isLoading"
+          <div
+            v-if="store.pagination.totalPages > 1"
+            class="mt-10 flex items-center justify-between border-t border-slate-200 pt-6 dark:border-slate-800"
+          >
+            <button
+              type="button"
+              :disabled="store.pagination.page <= 1 || store.isLoading"
               class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-              @click="handlePageChange(store.pagination.page - 1)">
+              @click="handlePageChange(store.pagination.page - 1)"
+            >
               <font-awesome-icon icon="arrow-left" />
               <span>Назад</span>
             </button>
@@ -115,17 +134,18 @@ function handlePageChange(page: number) {
               }}</span>
             </div>
 
-            <button type="button" :disabled="store.pagination.page >= store.pagination.totalPages || store.isLoading"
+            <button
+              type="button"
+              :disabled="store.pagination.page >= store.pagination.totalPages || store.isLoading"
               class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-              @click="handlePageChange(store.pagination.page + 1)">
+              @click="handlePageChange(store.pagination.page + 1)"
+            >
               <span>Вперед</span>
               <font-awesome-icon icon="arrow-right" />
             </button>
           </div>
-
         </div>
       </div>
-
     </div>
   </div>
 </template>

@@ -110,48 +110,48 @@ onBeforeUnmount(() => {
 <template>
   <div class="w-full flex flex-col gap-1.5 text-left">
     <label
-        v-if="label"
-        class="text-xs font-semibold text-slate-700 dark:text-slate-300"
+      v-if="label"
+      class="text-xs font-semibold text-slate-700 dark:text-slate-300"
     >
       {{ label }}
     </label>
 
     <!-- Скрытый нативный input -->
     <input
-        ref="fileInput"
-        type="file"
-        class="hidden"
-        :accept="accept.join(',')"
-        :disabled="disabled"
-        @change="handleFileInputChange"
-    />
+      ref="fileInput"
+      type="file"
+      class="hidden"
+      :accept="accept.join(',')"
+      :disabled="disabled"
+      @change="handleFileInputChange"
+    >
 
     <!-- Блок превью выбранного локального файла -->
     <div
-        v-if="previewUrl"
-        class="group relative h-56 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
+      v-if="previewUrl"
+      class="group relative h-56 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
     >
       <img
-          :src="previewUrl"
-          alt="Превью"
-          class="h-full w-full object-cover"
-      />
+        :src="previewUrl"
+        alt="Превью"
+        class="h-full w-full object-cover"
+      >
       <div
-          class="absolute inset-0 flex items-center justify-center gap-3 bg-black/45 opacity-0 transition-opacity group-hover:opacity-100"
+        class="absolute inset-0 flex items-center justify-center gap-3 bg-black/45 opacity-0 transition-opacity group-hover:opacity-100"
       >
         <button
-            type="button"
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            title="Заменить изображение"
-            @click="openFileDialog"
+          type="button"
+          class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          title="Заменить изображение"
+          @click="openFileDialog"
         >
           <font-awesome-icon :icon="['fas', 'arrow-rotate-right']" />
         </button>
         <button
-            type="button"
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md transition-colors hover:bg-rose-700"
-            title="Удалить"
-            @click="removeFile"
+          type="button"
+          class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600 text-white shadow-md transition-colors hover:bg-rose-700"
+          title="Удалить"
+          @click="removeFile"
         >
           <font-awesome-icon :icon="['fas', 'trash']" />
         </button>
@@ -160,22 +160,22 @@ onBeforeUnmount(() => {
 
     <!-- Drag & Drop зона -->
     <div
-        v-else
-        class="relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 transition-all duration-150"
-        :class="[
+      v-else
+      class="relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 transition-all duration-150"
+      :class="[
         isDragging
           ? 'scale-[0.99] border-orange-500 bg-orange-50/50 dark:bg-orange-950/20'
           : 'border-slate-300 bg-slate-50/50 hover:border-orange-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800',
         disabled ? 'cursor-not-allowed opacity-50' : '',
         errorMessage ? 'border-rose-300 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20' : '',
       ]"
-        @click="openFileDialog"
-        @dragover.prevent="handleDragOver"
-        @dragleave.prevent="handleDragLeave"
-        @drop.prevent="handleDrop"
+      @click="openFileDialog"
+      @dragover.prevent="handleDragOver"
+      @dragleave.prevent="handleDragLeave"
+      @drop.prevent="handleDrop"
     >
       <div
-          class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-xl text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
+        class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-xl text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
       >
         <font-awesome-icon :icon="['fas', 'cloud-arrow-up']" />
       </div>
@@ -193,8 +193,8 @@ onBeforeUnmount(() => {
 
     <!-- Сообщение об ошибке валидации -->
     <p
-        v-if="errorMessage"
-        class="mt-1 text-xs text-rose-600 dark:text-rose-400"
+      v-if="errorMessage"
+      class="mt-1 text-xs text-rose-600 dark:text-rose-400"
     >
       {{ errorMessage }}
     </p>

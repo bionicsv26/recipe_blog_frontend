@@ -69,7 +69,8 @@ const handleLogin = async () => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900">Вход в
+      <h1 class="text-2xl font-bold tracking-tight text-gray-900">
+        Вход в
         аккаунт
       </h1>
       <p class="text-sm text-gray-500 mt-1">
@@ -79,53 +80,53 @@ const handleLogin = async () => {
 
     <!-- Баннер серверной ошибки -->
     <div
-        v-if="serverError"
-        class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2"
+      v-if="serverError"
+      class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2"
     >
       <font-awesome-icon
-          :icon="['fas', 'circle-exclamation']"
-          class="text-red-500 mt-0.5 shrink-0"
+        :icon="['fas', 'circle-exclamation']"
+        class="text-red-500 mt-0.5 shrink-0"
       />
       <span>{{ serverError }}</span>
     </div>
 
     <form
-        @submit.prevent="handleLogin"
-        class="space-y-4"
-        novalidate
+      class="space-y-4"
+      novalidate
+      @submit.prevent="handleLogin"
     >
       <AppInput
-          v-model="form.email"
-          label="Электронная почта"
-          type="email"
-          placeholder="example@mail.com"
-          autocomplete="email"
-          required
-          :error="errors.email"
-          @input="clearFieldError('email')"
+        v-model="form.email"
+        label="Электронная почта"
+        type="email"
+        placeholder="example@mail.com"
+        autocomplete="email"
+        required
+        :error="errors.email"
+        @input="clearFieldError('email')"
       />
 
       <div>
         <AppInput
-            v-model="form.password"
-            label="Пароль"
-            :type="showPassword ? 'text' : 'password'"
-            placeholder="••••••••"
-            autocomplete="current-password"
-            required
-            :error="errors.password"
-            @input="clearFieldError('password')"
+          v-model="form.password"
+          label="Пароль"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          required
+          :error="errors.password"
+          @input="clearFieldError('password')"
         >
           <template #icon-right>
             <button
-                type="button"
-                class="hover:text-gray-600 focus:outline-none transition"
-                @click="showPassword = !showPassword"
-                tabindex="-1"
+              type="button"
+              class="hover:text-gray-600 focus:outline-none transition"
+              tabindex="-1"
+              @click="showPassword = !showPassword"
             >
               <font-awesome-icon
-                  :icon="showPassword ? ['fas', 'eye-slash'] : ['fas', 'eye']"
-                  class="w-4 h-4 text-gray-400"
+                :icon="showPassword ? ['fas', 'eye-slash'] : ['fas', 'eye']"
+                class="w-4 h-4 text-gray-400"
               />
             </button>
           </template>
@@ -134,8 +135,8 @@ const handleLogin = async () => {
         <!-- Ссылка восстановления пароля -->
         <div class="flex justify-end mt-1.5">
           <RouterLink
-              to="/auth/forgot-password"
-              class="text-xs font-medium text-orange-600 hover:text-orange-700 transition"
+            to="/auth/forgot-password"
+            class="text-xs font-medium text-orange-600 hover:text-orange-700 transition"
           >
             Забыли пароль?
           </RouterLink>
@@ -144,10 +145,10 @@ const handleLogin = async () => {
 
       <div class="pt-2">
         <AppButton
-            type="submit"
-            full-width
-            :loading="authStore.isLoading"
-            :disabled="authStore.isLoading"
+          type="submit"
+          full-width
+          :loading="authStore.isLoading"
+          :disabled="authStore.isLoading"
         >
           Войти
         </AppButton>
@@ -157,8 +158,8 @@ const handleLogin = async () => {
     <div class="mt-6 text-center text-sm text-gray-500">
       Нет аккаунта?
       <RouterLink
-          to="/auth/register"
-          class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
+        to="/auth/register"
+        class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
       >
         Зарегистрироваться
       </RouterLink>

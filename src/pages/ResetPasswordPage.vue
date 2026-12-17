@@ -78,14 +78,15 @@ const handleResetPassword = async () => {
   <div>
     <!-- Экран успешной смены пароля -->
     <div
-        v-if="isSuccess"
-        class="text-center py-4 space-y-4"
+      v-if="isSuccess"
+      class="text-center py-4 space-y-4"
     >
       <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-2xl">
         <font-awesome-icon :icon="['fas', 'circle-check']" />
       </div>
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Пароль
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">
+          Пароль
           обновлен
         </h1>
         <p class="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
@@ -103,14 +104,15 @@ const handleResetPassword = async () => {
 
     <!-- Предупреждение об отсутствии токена в URL -->
     <div
-        v-else-if="!token"
-        class="text-center py-4 space-y-4"
+      v-else-if="!token"
+      class="text-center py-4 space-y-4"
     >
       <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl">
         <font-awesome-icon :icon="['fas', 'link-slash']" />
       </div>
       <div>
-        <h1 class="text-xl font-bold tracking-tight text-gray-900">Неверная
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">
+          Неверная
           ссылка
         </h1>
         <p class="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
@@ -125,8 +127,8 @@ const handleResetPassword = async () => {
           </AppButton>
         </RouterLink>
         <RouterLink
-            to="/auth/login"
-            class="text-sm font-medium text-gray-600 hover:text-gray-900 transition"
+          to="/auth/login"
+          class="text-sm font-medium text-gray-600 hover:text-gray-900 transition"
         >
           Вернуться ко входу
         </RouterLink>
@@ -136,7 +138,8 @@ const handleResetPassword = async () => {
     <!-- Форма создания нового пароля -->
     <template v-else>
       <div class="mb-6 text-center">
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Новый
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">
+          Новый
           пароль
         </h1>
         <p class="text-sm text-gray-500 mt-1">
@@ -145,63 +148,63 @@ const handleResetPassword = async () => {
       </div>
 
       <div
-          v-if="serverError"
-          class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2"
+        v-if="serverError"
+        class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2"
       >
         <font-awesome-icon
-            :icon="['fas', 'circle-exclamation']"
-            class="text-red-500 mt-0.5"
+          :icon="['fas', 'circle-exclamation']"
+          class="text-red-500 mt-0.5"
         />
         <span>{{ serverError }}</span>
       </div>
 
       <form
-          @submit.prevent="handleResetPassword"
-          class="space-y-4"
-          novalidate
+        class="space-y-4"
+        novalidate
+        @submit.prevent="handleResetPassword"
       >
         <AppInput
-            v-model="form.password"
-            label="Новый пароль"
-            :type="showPassword ? 'text' : 'password'"
-            placeholder="••••••••"
-            autocomplete="new-password"
-            required
-            :error="errors.password"
-            @input="clearFieldError('password')"
+          v-model="form.password"
+          label="Новый пароль"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="••••••••"
+          autocomplete="new-password"
+          required
+          :error="errors.password"
+          @input="clearFieldError('password')"
         >
           <template #icon-right>
             <button
-                type="button"
-                class="hover:text-gray-600 focus:outline-none transition"
-                @click="showPassword = !showPassword"
-                tabindex="-1"
+              type="button"
+              class="hover:text-gray-600 focus:outline-none transition"
+              tabindex="-1"
+              @click="showPassword = !showPassword"
             >
               <font-awesome-icon
-                  :icon="showPassword ? ['fas', 'eye-slash'] : ['fas', 'eye']"
-                  class="w-4 h-4 text-gray-400"
+                :icon="showPassword ? ['fas', 'eye-slash'] : ['fas', 'eye']"
+                class="w-4 h-4 text-gray-400"
               />
             </button>
           </template>
         </AppInput>
 
         <AppInput
-            v-model="form.confirmPassword"
-            label="Подтверждение пароля"
-            :type="showPassword ? 'text' : 'password'"
-            placeholder="••••••••"
-            autocomplete="new-password"
-            required
-            :error="errors.confirmPassword"
-            @input="clearFieldError('confirmPassword')"
+          v-model="form.confirmPassword"
+          label="Подтверждение пароля"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="••••••••"
+          autocomplete="new-password"
+          required
+          :error="errors.confirmPassword"
+          @input="clearFieldError('confirmPassword')"
         />
 
         <div class="pt-2">
           <AppButton
-              type="submit"
-              full-width
-              :loading="isLoading"
-              :disabled="isLoading"
+            type="submit"
+            full-width
+            :loading="isLoading"
+            :disabled="isLoading"
           >
             Сохранить пароль
           </AppButton>
@@ -211,8 +214,8 @@ const handleResetPassword = async () => {
       <div class="mt-6 text-center text-sm text-gray-500">
         Вспомнили пароль?
         <RouterLink
-            to="/auth/login"
-            class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
+          to="/auth/login"
+          class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
         >
           Вернуться ко входу
         </RouterLink>

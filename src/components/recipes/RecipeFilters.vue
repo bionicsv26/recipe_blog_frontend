@@ -72,19 +72,26 @@ async function handleReset() {
 
 <template>
   <aside
-    class="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    class="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+  >
     <!-- Шапка фильтров с кнопкой сброса -->
     <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
       <div class="flex items-center gap-2">
-        <font-awesome-icon icon="sliders" class="text-slate-400 dark:text-slate-500" />
+        <font-awesome-icon
+          icon="sliders"
+          class="text-slate-400 dark:text-slate-500"
+        />
         <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">
           Фильтры
         </h2>
       </div>
 
-      <button v-if="store.hasActiveFilters" type="button"
+      <button
+        v-if="store.hasActiveFilters"
+        type="button"
         class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 transition-colors hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
-        @click="handleReset">
+        @click="handleReset"
+      >
         <font-awesome-icon icon="rotate-left" />
         <span>Сбросить</span>
       </button>
@@ -95,32 +102,51 @@ async function handleReset() {
       <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Сортировка
       </label>
-      <select v-model="currentSortValue"
-        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-        <option v-for="opt in sortOptions" :key="`${opt.sortBy}:${opt.sortOrder}`"
-          :value="`${opt.sortBy}:${opt.sortOrder}`">
+      <select
+        v-model="currentSortValue"
+        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+      >
+        <option
+          v-for="opt in sortOptions"
+          :key="`${opt.sortBy}:${opt.sortOrder}`"
+          :value="`${opt.sortBy}:${opt.sortOrder}`"
+        >
           {{ opt.label }}
         </option>
       </select>
     </div>
 
     <!-- 2. Категории -->
-    <div v-if="store.categories.length > 0" class="flex flex-col gap-2.5">
+    <div
+      v-if="store.categories.length > 0"
+      class="flex flex-col gap-2.5"
+    >
       <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Категория
       </label>
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all" :class="store.filters.categorySlug === ''
-          ? 'bg-emerald-600 text-white shadow-sm'
-          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-          " @click="handleCategorySelect('')">
-          Все
-        </button>
-        <button v-for="cat in store.categories" :key="cat.id" type="button"
-          class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all" :class="store.filters.categorySlug === cat.slug
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all"
+          :class="store.filters.categorySlug === ''
             ? 'bg-emerald-600 text-white shadow-sm'
             : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-            " @click="handleCategorySelect(cat.slug)">
+          "
+          @click="handleCategorySelect('')"
+        >
+          Все
+        </button>
+        <button
+          v-for="cat in store.categories"
+          :key="cat.id"
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all"
+          :class="store.filters.categorySlug === cat.slug
+            ? 'bg-emerald-600 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          "
+          @click="handleCategorySelect(cat.slug)"
+        >
           {{ cat.name }}
         </button>
       </div>
@@ -132,11 +158,17 @@ async function handleReset() {
         Сложность
       </label>
       <div class="grid grid-cols-4 gap-1.5">
-        <button v-for="diff in difficultyOptions" :key="diff.value" type="button"
-          class="rounded-lg py-1.5 text-center text-xs font-medium transition-all" :class="store.filters.difficulty === diff.value
+        <button
+          v-for="diff in difficultyOptions"
+          :key="diff.value"
+          type="button"
+          class="rounded-lg py-1.5 text-center text-xs font-medium transition-all"
+          :class="store.filters.difficulty === diff.value
             ? 'bg-emerald-600 text-white shadow-sm'
             : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-            " @click="handleDifficultySelect(diff.value)">
+          "
+          @click="handleDifficultySelect(diff.value)"
+        >
           {{ diff.label }}
         </button>
       </div>
@@ -148,31 +180,48 @@ async function handleReset() {
         Время приготовления
       </label>
       <div class="flex flex-wrap gap-1.5">
-        <button v-for="time in timeOptions" :key="String(time.value)" type="button"
-          class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all" :class="store.filters.maxTime === time.value
+        <button
+          v-for="time in timeOptions"
+          :key="String(time.value)"
+          type="button"
+          class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all"
+          :class="store.filters.maxTime === time.value
             ? 'bg-emerald-600 text-white shadow-sm'
             : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-            " @click="handleTimeSelect(time.value)">
+          "
+          @click="handleTimeSelect(time.value)"
+        >
           {{ time.label }}
         </button>
       </div>
     </div>
 
     <!-- 5. Теги -->
-    <div v-if="store.tags.length > 0" class="flex flex-col gap-2.5">
+    <div
+      v-if="store.tags.length > 0"
+      class="flex flex-col gap-2.5"
+    >
       <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Теги
       </label>
-      <p v-if="store.filters.tagSlugs.length > 1" class="text-[11px] text-slate-500 dark:text-slate-400">
+      <p
+        v-if="store.filters.tagSlugs.length > 1"
+        class="text-[11px] text-slate-500 dark:text-slate-400"
+      >
         Показаны рецепты со всеми выбранными тегами
       </p>
       <div class="flex flex-wrap gap-1.5">
-        <button v-for="tag in store.tags" :key="tag.id" type="button"
+        <button
+          v-for="tag in store.tags"
+          :key="tag.id"
+          type="button"
           class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all"
           :class="store.filters.tagSlugs.includes(tag.slug)
             ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-            " @click="handleTagToggle(tag.slug)">
+          "
+          @click="handleTagToggle(tag.slug)"
+        >
           <span>#{{ tag.name }}</span>
         </button>
       </div>

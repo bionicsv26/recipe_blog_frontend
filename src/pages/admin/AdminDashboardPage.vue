@@ -5,8 +5,8 @@
       <div class="mb-8 flex flex-col gap-1.5">
         <div class="flex items-center gap-2.5">
           <font-awesome-icon
-              :icon="['fas', 'shield-halved']"
-              class="text-xl text-orange-600"
+            :icon="['fas', 'shield-halved']"
+            class="text-xl text-orange-600"
           />
           <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">
             Панель администрирования
@@ -21,36 +21,36 @@
       <!-- Вкладки навигации -->
       <div class="mb-6 flex border-b border-slate-200 dark:border-slate-800">
         <button
-            type="button"
-            class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
-            :class="activeTab === 'recipes'
+          type="button"
+          class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
+          :class="activeTab === 'recipes'
             ? 'border-orange-600 text-orange-600'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'"
-            @click="setTab('recipes')"
+          @click="setTab('recipes')"
         >
           <font-awesome-icon :icon="['fas', 'utensils']" />
           <span>Рецепты и публикации</span>
         </button>
 
         <button
-            type="button"
-            class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
-            :class="activeTab === 'taxonomies'
+          type="button"
+          class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
+          :class="activeTab === 'taxonomies'
             ? 'border-orange-600 text-orange-600'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'"
-            @click="setTab('taxonomies')"
+          @click="setTab('taxonomies')"
         >
           <font-awesome-icon :icon="['fas', 'tags']" />
           <span>Категории и теги</span>
         </button>
 
         <button
-            type="button"
-            class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
-            :class="activeTab === 'reviews'
+          type="button"
+          class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
+          :class="activeTab === 'reviews'
             ? 'border-orange-600 text-orange-600'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'"
-            @click="setTab('reviews')"
+          @click="setTab('reviews')"
         >
           <font-awesome-icon :icon="['fas', 'star']" />
           <span>Отзывы</span>

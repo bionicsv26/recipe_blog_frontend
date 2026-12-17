@@ -10,8 +10,8 @@ import {RouterLink} from 'vue-router';
     <!-- Логотип над карточкой -->
     <div class="mb-8 text-center">
       <RouterLink
-          to="/"
-          class="inline-flex items-center gap-2 text-2xl font-bold text-orange-600"
+        to="/"
+        class="inline-flex items-center gap-2 text-2xl font-bold text-orange-600"
       >
         <font-awesome-icon icon="utensils" />
         <span>RecipeBlog</span>
@@ -26,8 +26,8 @@ import {RouterLink} from 'vue-router';
     <!-- Ссылка возврата на главную -->
     <div class="mt-6 text-center text-sm text-gray-500">
       <RouterLink
-          to="/"
-          class="hover:text-gray-900 transition"
+        to="/"
+        class="hover:text-gray-900 transition"
       >
         &larr; На главную страницу
       </RouterLink>

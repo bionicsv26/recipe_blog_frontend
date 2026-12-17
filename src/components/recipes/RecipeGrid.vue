@@ -27,42 +27,42 @@ const emit = defineEmits<{
   <div class="w-full">
     <!-- 1. Состояние загрузки: Скелетоны -->
     <div
-        v-if="isLoading"
-        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      v-if="isLoading"
+      class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       <div
-          v-for="index in skeletonCount"
-          :key="`skeleton-${index}`"
-          class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-sm animate-pulse dark:border-slate-800 dark:bg-slate-900"
+        v-for="index in skeletonCount"
+        :key="`skeleton-${index}`"
+        class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-sm animate-pulse dark:border-slate-800 dark:bg-slate-900"
       >
         <!-- Скелетон обложки -->
-        <div class="aspect-[16/10] w-full bg-slate-200 dark:bg-slate-800"></div>
+        <div class="aspect-[16/10] w-full bg-slate-200 dark:bg-slate-800" />
 
         <!-- Скелетон контента -->
         <div class="flex flex-1 flex-col p-4 sm:p-5">
           <!-- Бейджи сложности и времени -->
           <div class="mb-3 flex items-center justify-between">
-            <div class="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-800"></div>
-            <div class="h-4 w-14 rounded bg-slate-200 dark:bg-slate-800"></div>
+            <div class="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-800" />
+            <div class="h-4 w-14 rounded bg-slate-200 dark:bg-slate-800" />
           </div>
 
           <!-- Заголовок -->
-          <div class="mb-2 h-5 w-4/5 rounded bg-slate-200 dark:bg-slate-800"></div>
-          <div class="mb-4 h-4 w-3/5 rounded bg-slate-200 dark:bg-slate-800"></div>
+          <div class="mb-2 h-5 w-4/5 rounded bg-slate-200 dark:bg-slate-800" />
+          <div class="mb-4 h-4 w-3/5 rounded bg-slate-200 dark:bg-slate-800" />
 
           <!-- Описание -->
-          <div class="mb-2 h-3.5 w-full rounded bg-slate-200 dark:bg-slate-800"></div>
-          <div class="mb-4 h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-800"></div>
+          <div class="mb-2 h-3.5 w-full rounded bg-slate-200 dark:bg-slate-800" />
+          <div class="mb-4 h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
 
           <!-- Футер с автором -->
           <div
-              class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800"
+            class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800"
           >
             <div class="flex items-center gap-2">
-              <div class="h-6 w-6 rounded-full bg-slate-200 dark:bg-slate-800"></div>
-              <div class="h-3 w-20 rounded bg-slate-200 dark:bg-slate-800"></div>
+              <div class="h-6 w-6 rounded-full bg-slate-200 dark:bg-slate-800" />
+              <div class="h-3 w-20 rounded bg-slate-200 dark:bg-slate-800" />
             </div>
-            <div class="h-3 w-8 rounded bg-slate-200 dark:bg-slate-800"></div>
+            <div class="h-3 w-8 rounded bg-slate-200 dark:bg-slate-800" />
           </div>
         </div>
       </div>
@@ -70,27 +70,27 @@ const emit = defineEmits<{
 
     <!-- 2. Сетка с рецептами -->
     <div
-        v-else-if="recipes.length > 0"
-        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      v-else-if="recipes.length > 0"
+      class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       <RecipeCard
-          v-for="recipe in recipes"
-          :key="recipe.id"
-          :recipe="recipe"
+        v-for="recipe in recipes"
+        :key="recipe.id"
+        :recipe="recipe"
       />
     </div>
 
     <!-- 3. Состояние пустого списка (Empty State) -->
     <div
-        v-else
-        class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-16 text-center dark:border-slate-800 dark:bg-slate-900/40"
+      v-else
+      class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-16 text-center dark:border-slate-800 dark:bg-slate-900/40"
     >
       <div
-          class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
+        class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
       >
         <font-awesome-icon
-            icon="magnifying-glass"
-            class="text-2xl"
+          icon="magnifying-glass"
+          class="text-2xl"
         />
       </div>
 
@@ -101,19 +101,19 @@ const emit = defineEmits<{
       <p class="max-w-md text-sm text-slate-500 dark:text-slate-400">
         {{
           hasActiveFilters
-              ? 'По выбранным фильтрам или поисковому запросу ничего не нашлось. Попробуйте изменить параметры поиска.'
-              : 'В каталоге пока нет ни одного опубликованного рецепта.'
+            ? 'По выбранным фильтрам или поисковому запросу ничего не нашлось. Попробуйте изменить параметры поиска.'
+            : 'В каталоге пока нет ни одного опубликованного рецепта.'
         }}
       </p>
 
       <div
-          v-if="hasActiveFilters"
-          class="mt-6"
+        v-if="hasActiveFilters"
+        class="mt-6"
       >
         <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-            @click="emit('reset-filters')"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+          @click="emit('reset-filters')"
         >
           <font-awesome-icon icon="rotate-left" />
           <span>Сбросить все фильтры</span>

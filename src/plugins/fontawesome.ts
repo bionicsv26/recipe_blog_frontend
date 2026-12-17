@@ -109,5 +109,5 @@ export const setupFontAwesome = (app: App): void => {
     faXmark,
   );
 
-  app.component("font-awesome-icon", FontAwesomeIcon);
+  app.component("FontAwesomeIcon", FontAwesomeIcon);
 };

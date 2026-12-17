@@ -238,10 +238,15 @@ async function handleSubmit(isDraft = false) {
       </div>
 
       <!-- Баннер восстановления черновика из localStorage -->
-      <div v-if="isBannerVisible"
-        class="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/40">
+      <div
+        v-if="isBannerVisible"
+        class="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:bg-amber-950/40"
+      >
         <div class="flex items-center gap-3">
-          <font-awesome-icon :icon="['fas', 'clock-rotate-left']" class="text-lg text-amber-600 dark:text-amber-400" />
+          <font-awesome-icon
+            :icon="['fas', 'clock-rotate-left']"
+            class="text-lg text-amber-600 dark:text-amber-400"
+          />
           <div>
             <div class="text-xs font-bold text-amber-900 dark:text-amber-100">
               Найден несохраненный локальный черновик
@@ -253,37 +258,54 @@ async function handleSubmit(isDraft = false) {
         </div>
 
         <div class="flex items-center gap-2">
-          <button type="button"
+          <button
+            type="button"
             class="rounded-xl px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-900/50"
-            @click="discardDraft">
+            @click="discardDraft"
+          >
             Удалить черновик
           </button>
-          <button type="button"
+          <button
+            type="button"
             class="rounded-xl bg-amber-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
-            @click="applyRestoredDraft">
+            @click="applyRestoredDraft"
+          >
             Восстановить
           </button>
         </div>
       </div>
 
       <!-- Сообщение об ошибке сервера -->
-      <div v-if="serverError"
-        class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
-        <font-awesome-icon :icon="['fas', 'triangle-exclamation']" class="mr-2" />
+      <div
+        v-if="serverError"
+        class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+      >
+        <font-awesome-icon
+          :icon="['fas', 'triangle-exclamation']"
+          class="mr-2"
+        />
         {{ serverError }}
       </div>
 
       <!-- Скелетон загрузки данных -->
-      <div v-if="isPageLoading" class="flex flex-col gap-6 animate-pulse">
-        <div class="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
-        <div class="h-96 rounded-3xl bg-slate-200 dark:bg-slate-800"></div>
+      <div
+        v-if="isPageLoading"
+        class="flex flex-col gap-6 animate-pulse"
+      >
+        <div class="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800" />
+        <div class="h-96 rounded-3xl bg-slate-200 dark:bg-slate-800" />
       </div>
 
       <!-- Основная форма -->
-      <form v-else @submit.prevent="handleSubmit(false)" class="flex flex-col gap-8">
+      <form
+        v-else
+        class="flex flex-col gap-8"
+        @submit.prevent="handleSubmit(false)"
+      >
         <!-- 1. Основная информация и обложка -->
         <section
-          class="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+          class="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+        >
           <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
             Основная информация
           </h2>
@@ -292,28 +314,49 @@ async function handleSubmit(isDraft = false) {
             <label class="text-xs font-bold uppercase text-slate-500">
               Название блюда *
             </label>
-            <input v-model="form.title" type="text" placeholder="Например: Домашняя лазанья с соусом бешамель"
+            <input
+              v-model="form.title"
+              type="text"
+              placeholder="Например: Домашняя лазанья с соусом бешамель"
               class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              :class="{ 'border-rose-500': errors.title }" />
-            <span v-if="errors.title" class="text-xs text-rose-500">{{ errors.title }}</span>
+              :class="{ 'border-rose-500': errors.title }"
+            >
+            <span
+              v-if="errors.title"
+              class="text-xs text-rose-500"
+            >{{ errors.title }}</span>
           </div>
 
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold uppercase text-slate-500">
               Описание
             </label>
-            <textarea v-model="form.description" rows="3"
+            <textarea
+              v-model="form.description"
+              rows="3"
               placeholder="Кратко расскажите об истории блюда или его вкусе..."
               class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              :class="{ 'border-rose-500': errors.description }"></textarea>
-            <span v-if="errors.description" class="text-xs text-rose-500">{{ errors.description }}</span>
+              :class="{ 'border-rose-500': errors.description }"
+            />
+            <span
+              v-if="errors.description"
+              class="text-xs text-rose-500"
+            >{{ errors.description }}</span>
           </div>
 
           <!-- Обложка рецепта через ImageUploader -->
           <div class="flex flex-col gap-2">
-            <ImageUploader v-model="form.coverImageUrl" folder="recipes" variant="cover" label="Главное фото блюда"
-              :max-size-mb="5" />
-            <span v-if="errors.coverImageUrl" class="text-xs text-rose-500">{{ errors.coverImageUrl }}</span>
+            <ImageUploader
+              v-model="form.coverImageUrl"
+              folder="recipes"
+              variant="cover"
+              label="Главное фото блюда"
+              :max-size-mb="5"
+            />
+            <span
+              v-if="errors.coverImageUrl"
+              class="text-xs text-rose-500"
+            >{{ errors.coverImageUrl }}</span>
           </div>
 
           <!-- Время, порции, сложность -->
@@ -322,38 +365,67 @@ async function handleSubmit(isDraft = false) {
               <label class="text-xs font-bold uppercase text-slate-500">
                 Подготовка (мин)
               </label>
-              <input v-model.number="form.prepTime" type="number" min="0"
-                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
-              <span v-if="errors.prepTime" class="text-xs text-rose-500">{{ errors.prepTime }}</span>
+              <input
+                v-model.number="form.prepTime"
+                type="number"
+                min="0"
+                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+              <span
+                v-if="errors.prepTime"
+                class="text-xs text-rose-500"
+              >{{ errors.prepTime }}</span>
             </div>
 
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-bold uppercase text-slate-500">
                 Готовка (мин) *
               </label>
-              <input v-model.number="form.cookTime" type="number" min="1"
-                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
-              <span v-if="errors.cookTime" class="text-xs text-rose-500">{{ errors.cookTime }}</span>
+              <input
+                v-model.number="form.cookTime"
+                type="number"
+                min="1"
+                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+              <span
+                v-if="errors.cookTime"
+                class="text-xs text-rose-500"
+              >{{ errors.cookTime }}</span>
             </div>
 
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-bold uppercase text-slate-500">
                 Порции *
               </label>
-              <input v-model.number="form.servings" type="number" min="1"
-                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
-              <span v-if="errors.servings" class="text-xs text-rose-500">{{ errors.servings }}</span>
+              <input
+                v-model.number="form.servings"
+                type="number"
+                min="1"
+                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+              <span
+                v-if="errors.servings"
+                class="text-xs text-rose-500"
+              >{{ errors.servings }}</span>
             </div>
 
             <div class="flex flex-col gap-1.5">
               <label class="text-xs font-bold uppercase text-slate-500">
                 Сложность *
               </label>
-              <select v-model="form.difficulty"
-                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                <option value="EASY">Легко</option>
-                <option value="MEDIUM">Средне</option>
-                <option value="HARD">Сложно</option>
+              <select
+                v-model="form.difficulty"
+                class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <option value="EASY">
+                  Легко
+                </option>
+                <option value="MEDIUM">
+                  Средне
+                </option>
+                <option value="HARD">
+                  Сложно
+                </option>
               </select>
             </div>
           </div>
@@ -364,17 +436,28 @@ async function handleSubmit(isDraft = false) {
               Категории *
             </label>
             <div class="flex flex-wrap gap-2">
-              <label v-for="cat in categories" :key="cat.id"
+              <label
+                v-for="cat in categories"
+                :key="cat.id"
                 class="flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors"
                 :class="form.categoryIds.includes(cat.id)
                   ? 'border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-300'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                  ">
-                <input v-model="form.categoryIds" type="checkbox" :value="cat.id" class="hidden" />
+                "
+              >
+                <input
+                  v-model="form.categoryIds"
+                  type="checkbox"
+                  :value="cat.id"
+                  class="hidden"
+                >
                 <span>{{ cat.name }}</span>
               </label>
             </div>
-            <span v-if="errors.categoryIds" class="text-xs text-rose-500">{{ errors.categoryIds }}</span>
+            <span
+              v-if="errors.categoryIds"
+              class="text-xs text-rose-500"
+            >{{ errors.categoryIds }}</span>
           </div>
 
           <!-- Теги -->
@@ -383,21 +466,39 @@ async function handleSubmit(isDraft = false) {
               Теги
             </label>
             <div class="flex items-center gap-2">
-              <input v-model="tagInput" type="text" placeholder="Добавить тег (нажмите Enter)"
+              <input
+                v-model="tagInput"
+                type="text"
+                placeholder="Добавить тег (нажмите Enter)"
                 class="max-w-xs rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                @keydown.enter.prevent="addTag" />
-              <button type="button"
+                @keydown.enter.prevent="addTag"
+              >
+              <button
+                type="button"
                 class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                @click="addTag">
+                @click="addTag"
+              >
                 Добавить
               </button>
             </div>
-            <div v-if="form.tags.length > 0" class="flex flex-wrap gap-1.5 pt-1">
-              <span v-for="t in form.tags" :key="t"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <div
+              v-if="form.tags.length > 0"
+              class="flex flex-wrap gap-1.5 pt-1"
+            >
+              <span
+                v-for="t in form.tags"
+                :key="t"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
                 #{{ t }}
-                <button type="button" @click="removeTag(t)">
-                  <font-awesome-icon :icon="['fas', 'xmark']" class="text-[10px] hover:text-rose-500" />
+                <button
+                  type="button"
+                  @click="removeTag(t)"
+                >
+                  <font-awesome-icon
+                    :icon="['fas', 'xmark']"
+                    class="text-[10px] hover:text-rose-500"
+                  />
                 </button>
               </span>
             </div>
@@ -406,68 +507,119 @@ async function handleSubmit(isDraft = false) {
 
         <!-- 2. Динамический список ингредиентов с сортировкой -->
         <section
-          class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+          class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+        >
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
               Ингредиенты *
             </h2>
-            <button type="button"
+            <button
+              type="button"
               class="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-600 hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-300"
-              @click="addIngredient">
+              @click="addIngredient"
+            >
               <font-awesome-icon :icon="['fas', 'plus']" />
               <span>Добавить ингредиент</span>
             </button>
           </div>
 
-          <span v-if="errors.ingredients" class="text-xs text-rose-500">{{ errors.ingredients }}</span>
+          <span
+            v-if="errors.ingredients"
+            class="text-xs text-rose-500"
+          >{{ errors.ingredients }}</span>
 
           <div class="flex flex-col gap-3">
-            <div v-for="(ing, idx) in form.ingredients" :key="idx" class="flex items-start gap-2">
+            <div
+              v-for="(ing, idx) in form.ingredients"
+              :key="idx"
+              class="flex items-start gap-2"
+            >
               <!-- Кнопки сортировки ингредиентов -->
               <div class="flex flex-col gap-0.5 pt-0.5">
-                <button type="button" :disabled="idx === 0"
+                <button
+                  type="button"
+                  :disabled="idx === 0"
                   class="flex h-4 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
-                  title="Переместить выше" @click="moveIngredient(idx, 'up')">
-                  <font-awesome-icon :icon="['fas', 'chevron-up']" class="text-[9px]" />
+                  title="Переместить выше"
+                  @click="moveIngredient(idx, 'up')"
+                >
+                  <font-awesome-icon
+                    :icon="['fas', 'chevron-up']"
+                    class="text-[9px]"
+                  />
                 </button>
-                <button type="button" :disabled="idx === form.ingredients.length - 1"
+                <button
+                  type="button"
+                  :disabled="idx === form.ingredients.length - 1"
                   class="flex h-4 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
-                  title="Переместить ниже" @click="moveIngredient(idx, 'down')">
-                  <font-awesome-icon :icon="['fas', 'chevron-down']" class="text-[9px]" />
+                  title="Переместить ниже"
+                  @click="moveIngredient(idx, 'down')"
+                >
+                  <font-awesome-icon
+                    :icon="['fas', 'chevron-down']"
+                    class="text-[9px]"
+                  />
                 </button>
               </div>
 
               <div class="flex flex-1 flex-col gap-1">
-                <input v-model="ing.name" type="text" placeholder="Название (например: Мука пшеничная)"
+                <input
+                  v-model="ing.name"
+                  type="text"
+                  placeholder="Название (например: Мука пшеничная)"
                   class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  :class="{ 'border-rose-500': errors[`ingredients.${idx}.name`] }" />
-                <span v-if="errors[`ingredients.${idx}.name`]" class="text-[10px] text-rose-500">
+                  :class="{ 'border-rose-500': errors[`ingredients.${idx}.name`] }"
+                >
+                <span
+                  v-if="errors[`ingredients.${idx}.name`]"
+                  class="text-[10px] text-rose-500"
+                >
                   {{ errors[`ingredients.${idx}.name`] }}
                 </span>
               </div>
 
               <div class="flex w-24 flex-col gap-1">
-                <input v-model.number="ing.amount" type="number" placeholder="Кол-во"
+                <input
+                  v-model.number="ing.amount"
+                  type="number"
+                  placeholder="Кол-во"
                   class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  :class="{ 'border-rose-500': errors[`ingredients.${idx}.amount`] }" />
-                <span v-if="errors[`ingredients.${idx}.amount`]" class="text-[10px] text-rose-500">
+                  :class="{ 'border-rose-500': errors[`ingredients.${idx}.amount`] }"
+                >
+                <span
+                  v-if="errors[`ingredients.${idx}.amount`]"
+                  class="text-[10px] text-rose-500"
+                >
                   {{ errors[`ingredients.${idx}.amount`] }}
                 </span>
               </div>
 
               <div class="flex w-24 flex-col gap-1">
-                <input v-model="ing.unit" type="text" placeholder="Ед. (г, мл, шт)"
+                <input
+                  v-model="ing.unit"
+                  type="text"
+                  placeholder="Ед. (г, мл, шт)"
                   class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  :class="{ 'border-rose-500': errors[`ingredients.${idx}.unit`] }" />
-                <span v-if="errors[`ingredients.${idx}.unit`]" class="text-[10px] text-rose-500">
+                  :class="{ 'border-rose-500': errors[`ingredients.${idx}.unit`] }"
+                >
+                <span
+                  v-if="errors[`ingredients.${idx}.unit`]"
+                  class="text-[10px] text-rose-500"
+                >
                   {{ errors[`ingredients.${idx}.unit`] }}
                 </span>
               </div>
 
-              <button type="button" :disabled="form.ingredients.length <= 1"
+              <button
+                type="button"
+                :disabled="form.ingredients.length <= 1"
                 class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-rose-500 disabled:opacity-30 dark:hover:bg-slate-800"
-                @click="removeIngredient(idx)">
-                <font-awesome-icon :icon="['fas', 'trash']" class="text-xs" />
+                @click="removeIngredient(idx)"
+              >
+                <font-awesome-icon
+                  :icon="['fas', 'trash']"
+                  class="text-xs"
+                />
               </button>
             </div>
           </div>
@@ -475,63 +627,105 @@ async function handleSubmit(isDraft = false) {
 
         <!-- 3. Пошаговые инструкции с сортировкой и фото -->
         <section
-          class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+          class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+        >
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">
               Шаги приготовления *
             </h2>
-            <button type="button"
+            <button
+              type="button"
               class="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-600 hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-300"
-              @click="addStep">
+              @click="addStep"
+            >
               <font-awesome-icon :icon="['fas', 'plus']" />
               <span>Добавить шаг</span>
             </button>
           </div>
 
-          <span v-if="errors.steps" class="text-xs text-rose-500">{{ errors.steps }}</span>
+          <span
+            v-if="errors.steps"
+            class="text-xs text-rose-500"
+          >{{ errors.steps }}</span>
 
           <div class="flex flex-col gap-6">
-            <div v-for="(step, sIdx) in form.steps" :key="sIdx"
-              class="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:flex-row dark:border-slate-800 dark:bg-slate-800/30">
+            <div
+              v-for="(step, sIdx) in form.steps"
+              :key="sIdx"
+              class="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:flex-row dark:border-slate-800 dark:bg-slate-800/30"
+            >
               <!-- Номер шага и кнопки сортировки -->
               <div class="flex items-center gap-2 sm:flex-col sm:justify-start">
                 <div
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-600 font-bold text-xs text-white">
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-600 font-bold text-xs text-white"
+                >
                   {{ step.stepNumber }}
                 </div>
 
                 <div class="flex gap-1 sm:flex-col sm:gap-0.5">
-                  <button type="button" :disabled="sIdx === 0"
+                  <button
+                    type="button"
+                    :disabled="sIdx === 0"
                     class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
-                    title="Шаг выше" @click="moveStep(sIdx, 'up')">
-                    <font-awesome-icon :icon="['fas', 'chevron-up']" class="text-[9px]" />
+                    title="Шаг выше"
+                    @click="moveStep(sIdx, 'up')"
+                  >
+                    <font-awesome-icon
+                      :icon="['fas', 'chevron-up']"
+                      class="text-[9px]"
+                    />
                   </button>
-                  <button type="button" :disabled="sIdx === form.steps.length - 1"
+                  <button
+                    type="button"
+                    :disabled="sIdx === form.steps.length - 1"
                     class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-20 dark:hover:bg-slate-700"
-                    title="Шаг ниже" @click="moveStep(sIdx, 'down')">
-                    <font-awesome-icon :icon="['fas', 'chevron-down']" class="text-[9px]" />
+                    title="Шаг ниже"
+                    @click="moveStep(sIdx, 'down')"
+                  >
+                    <font-awesome-icon
+                      :icon="['fas', 'chevron-down']"
+                      class="text-[9px]"
+                    />
                   </button>
                 </div>
               </div>
 
               <!-- Описание и фото шага через ImageUploader -->
               <div class="flex flex-1 flex-col gap-3">
-                <textarea v-model="step.description" rows="3" placeholder="Опишите процесс на этом этапе..."
+                <textarea
+                  v-model="step.description"
+                  rows="3"
+                  placeholder="Опишите процесс на этом этапе..."
                   class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  :class="{ 'border-rose-500': errors[`steps.${sIdx}.description`] }"></textarea>
-                <span v-if="errors[`steps.${sIdx}.description`]" class="text-[10px] text-rose-500">
+                  :class="{ 'border-rose-500': errors[`steps.${sIdx}.description`] }"
+                />
+                <span
+                  v-if="errors[`steps.${sIdx}.description`]"
+                  class="text-[10px] text-rose-500"
+                >
                   {{ errors[`steps.${sIdx}.description`] }}
                 </span>
 
                 <div class="flex items-center">
-                  <ImageUploader v-model="step.imageUrl" folder="recipes" variant="compact" :max-size-mb="5" />
+                  <ImageUploader
+                    v-model="step.imageUrl"
+                    folder="recipes"
+                    variant="compact"
+                    :max-size-mb="5"
+                  />
                 </div>
               </div>
 
-              <button type="button" :disabled="form.steps.length <= 1"
+              <button
+                type="button"
+                :disabled="form.steps.length <= 1"
                 class="self-start rounded-lg p-2 text-slate-400 hover:text-rose-500 disabled:opacity-30"
-                @click="removeStep(sIdx)">
-                <font-awesome-icon :icon="['fas', 'trash']" class="text-xs" />
+                @click="removeStep(sIdx)"
+              >
+                <font-awesome-icon
+                  :icon="['fas', 'trash']"
+                  class="text-xs"
+                />
               </button>
             </div>
           </div>
@@ -539,23 +733,35 @@ async function handleSubmit(isDraft = false) {
 
         <!-- Кнопки действий -->
         <div class="flex items-center justify-between border-t border-slate-200 pt-6 dark:border-slate-800">
-          <button type="button"
+          <button
+            type="button"
             class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-            @click="isPreviewOpen = true">
+            @click="isPreviewOpen = true"
+          >
             <font-awesome-icon :icon="['fas', 'eye']" />
             <span>Предпросмотр</span>
           </button>
 
           <div class="flex items-center gap-3">
-            <button type="button" :disabled="isSubmitting"
+            <button
+              type="button"
+              :disabled="isSubmitting"
               class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-              @click="handleSubmit(true)">
+              @click="handleSubmit(true)"
+            >
               Сохранить в черновик
             </button>
 
-            <button type="submit" :disabled="isSubmitting"
-              class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-orange-700 disabled:opacity-50">
-              <font-awesome-icon v-if="isSubmitting" :icon="['fas', 'spinner']" class="animate-spin" />
+            <button
+              type="submit"
+              :disabled="isSubmitting"
+              class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-orange-700 disabled:opacity-50"
+            >
+              <font-awesome-icon
+                v-if="isSubmitting"
+                :icon="['fas', 'spinner']"
+                class="animate-spin"
+              />
               <span>{{
                 isEditMode ? 'Сохранить изменения' : 'Опубликовать рецепт'
               }}</span>
@@ -565,8 +771,13 @@ async function handleSubmit(isDraft = false) {
       </form>
 
       <!-- Модальное окно предпросмотра -->
-      <RecipePreviewModal :is-open="isPreviewOpen" :form="form" :categories-list="categories"
-        @close="isPreviewOpen = false" @publish="() => { isPreviewOpen = false; handleSubmit(false); }" />
+      <RecipePreviewModal
+        :is-open="isPreviewOpen"
+        :form="form"
+        :categories-list="categories"
+        @close="isPreviewOpen = false"
+        @publish="() => { isPreviewOpen = false; handleSubmit(false); }"
+      />
     </div>
   </div>
 </template>

@@ -90,18 +90,18 @@ async function handleSubmit() {
 <template>
   <Teleport to="body">
     <div
-        v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      v-if="isOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
       <!-- Затемнение фона -->
       <div
-          class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-          @click="emit('close')"
-      ></div>
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        @click="emit('close')"
+      />
 
       <!-- Модальное окно -->
       <div
-          class="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        class="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
       >
         <!-- Шапка модального окна -->
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
@@ -111,38 +111,38 @@ async function handleSubmit() {
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">
               <span
-                  v-if="recipeTitle"
-                  class="font-medium text-slate-700 dark:text-slate-300"
+                v-if="recipeTitle"
+                class="font-medium text-slate-700 dark:text-slate-300"
               >«{{ recipeTitle }}»</span>
               <span v-else>Поделитесь впечатлением и фотографией блюда</span>
             </p>
           </div>
 
           <button
-              type="button"
-              class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-              @click="emit('close')"
+            type="button"
+            class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            @click="emit('close')"
           >
             <font-awesome-icon
-                :icon="['fas', 'xmark']"
-                class="text-base"
+              :icon="['fas', 'xmark']"
+              class="text-base"
             />
           </button>
         </div>
 
         <!-- Тело формы -->
         <form
-            @submit.prevent="handleSubmit"
-            class="flex flex-col gap-5 p-6"
+          class="flex flex-col gap-5 p-6"
+          @submit.prevent="handleSubmit"
         >
           <!-- Сообщение об ошибке -->
           <div
-              v-if="errorMessage"
-              class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
+            v-if="errorMessage"
+            class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
           >
             <font-awesome-icon
-                :icon="['fas', 'triangle-exclamation']"
-                class="mr-1.5"
+              :icon="['fas', 'triangle-exclamation']"
+              class="mr-1.5"
             />
             {{ errorMessage }}
           </div>
@@ -154,14 +154,14 @@ async function handleSubmit() {
             </label>
             <div class="flex items-center gap-1.5">
               <button
-                  v-for="star in 5"
-                  :key="star"
-                  type="button"
-                  class="p-1 text-xl transition-transform hover:scale-110 focus:outline-none"
-                  :class="(hoveredRating || form.rating) >= star ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'"
-                  @mouseenter="hoveredRating = star"
-                  @mouseleave="hoveredRating = null"
-                  @click="form.rating = star"
+                v-for="star in 5"
+                :key="star"
+                type="button"
+                class="p-1 text-xl transition-transform hover:scale-110 focus:outline-none"
+                :class="(hoveredRating || form.rating) >= star ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'"
+                @mouseenter="hoveredRating = star"
+                @mouseleave="hoveredRating = null"
+                @click="form.rating = star"
               >
                 <font-awesome-icon :icon="['fas', 'star']" />
               </button>
@@ -177,42 +177,42 @@ async function handleSubmit() {
               Ваш отзыв *
             </label>
             <textarea
-                v-model="form.comment"
-                rows="4"
-                required
-                placeholder="Получилось ли приготовить? Что изменили в рецепте?..."
-                class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            ></textarea>
+              v-model="form.comment"
+              rows="4"
+              required
+              placeholder="Получилось ли приготовить? Что изменили в рецепте?..."
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
           </div>
 
           <!-- Прикрепление фотографии результата через ImageUploader -->
           <ImageUploader
-              v-model="form.imageUrl"
-              folder="reviews"
-              variant="compact"
-              label="Фото готового блюда"
-              :max-size-mb="5"
+            v-model="form.imageUrl"
+            folder="reviews"
+            variant="compact"
+            label="Фото готового блюда"
+            :max-size-mb="5"
           />
 
           <!-- Кнопки действий -->
           <div class="mt-2 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <button
-                type="button"
-                class="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                @click="emit('close')"
+              type="button"
+              class="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              @click="emit('close')"
             >
               Отмена
             </button>
 
             <button
-                type="submit"
-                :disabled="isSubmitting"
-                class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
+              type="submit"
+              :disabled="isSubmitting"
+              class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50"
             >
               <font-awesome-icon
-                  v-if="isSubmitting"
-                  :icon="['fas', 'spinner']"
-                  class="animate-spin"
+                v-if="isSubmitting"
+                :icon="['fas', 'spinner']"
+                class="animate-spin"
               />
               <span>Отправить отзыв</span>
             </button>
