@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Локальные переменные окружения; шаблон — .env.example
+.env
+.env.*
+!.env.example
