@@ -1,11 +1,113 @@
-import type {App} from 'vue';
-import {library} from '@fortawesome/fontawesome-svg-core';
-import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
-import {fas} from '@fortawesome/free-solid-svg-icons';
+import type { App } from "vue";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import {
+  faArrowLeft,
+  faArrowRight,
+  faArrowRotateRight,
+  faAward,
+  faBookmark,
+  faBookOpen,
+  faCamera,
+  faCheck,
+  faChevronDown,
+  faChevronLeft,
+  faChevronRight,
+  faChevronUp,
+  faCircleCheck,
+  faCircleExclamation,
+  faClock,
+  faClockRotateLeft,
+  faCloudArrowUp,
+  faCommentMedical,
+  faEnvelopeOpenText,
+  faExpand,
+  faEye,
+  faEyeSlash,
+  faFire,
+  faFireBurner,
+  faGaugeHigh,
+  faHourglassHalf,
+  faImage,
+  faLinkSlash,
+  faMagnifyingGlass,
+  faMinus,
+  faPaperPlane,
+  faPen,
+  faPenToSquare,
+  faPlus,
+  faRotateLeft,
+  faShieldHalved,
+  faSliders,
+  faSpinner,
+  faStar,
+  faTags,
+  faTrash,
+  faTriangleExclamation,
+  faUser,
+  faUsers,
+  faUtensils,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 
+/**
+ * Только реально используемые иконки.
+ *
+ * library.add(fas) затягивал весь набор Solid (~1000 иконок): бандлер не может
+ * вытрясти то, что целиком положено в рантайм-реестр.
+ *
+ * ВАЖНО: добавляя иконку в шаблон, допишите её сюда. Иначе FontAwesome
+ * отрендерит пустоту — без ошибки в консоли и без падения сборки.
+ */
 export const setupFontAwesome = (app: App): void => {
-  // Регистрирует абсолютно все Solid-иконки
-  library.add(fas);
+  library.add(
+    faArrowLeft,
+    faArrowRight,
+    faArrowRotateRight,
+    faAward,
+    faBookmark,
+    faBookOpen,
+    faCamera,
+    faCheck,
+    faChevronDown,
+    faChevronLeft,
+    faChevronRight,
+    faChevronUp,
+    faCircleCheck,
+    faCircleExclamation,
+    faClock,
+    faClockRotateLeft,
+    faCloudArrowUp,
+    faCommentMedical,
+    faEnvelopeOpenText,
+    faExpand,
+    faEye,
+    faEyeSlash,
+    faFire,
+    faFireBurner,
+    faGaugeHigh,
+    faHourglassHalf,
+    faImage,
+    faLinkSlash,
+    faMagnifyingGlass,
+    faMinus,
+    faPaperPlane,
+    faPen,
+    faPenToSquare,
+    faPlus,
+    faRotateLeft,
+    faShieldHalved,
+    faSliders,
+    faSpinner,
+    faStar,
+    faTags,
+    faTrash,
+    faTriangleExclamation,
+    faUser,
+    faUsers,
+    faUtensils,
+    faXmark,
+  );
 
-  app.component('font-awesome-icon', FontAwesomeIcon);
+  app.component("font-awesome-icon", FontAwesomeIcon);
 };
