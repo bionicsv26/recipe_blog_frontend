@@ -79,14 +79,12 @@ apiClient.interceptors.response.use(
     if (isRefreshing) {
       return new Promise<string>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
-      })
-        .then((newToken) => {
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          }
-          return apiClient(originalRequest);
-        })
-        .catch((err) => Promise.reject(err));
+      }).then((newToken) => {
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        }
+        return apiClient(originalRequest);
+      });
     }
 
     originalRequest._retry = true;
@@ -116,7 +114,7 @@ apiClient.interceptors.response.use(
         name: "login",
         query: { redirect: router.currentRoute.value.fullPath },
       });
-      return Promise.reject(refreshError);
+      return refreshError;
     } finally {
       isRefreshing = false;
     }

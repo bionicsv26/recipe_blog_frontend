@@ -1,16 +1,14 @@
-<script
-    setup
-    lang="ts"
->
-import {computed, ref} from 'vue';
-import {RouterLink, useRouter} from 'vue-router';
-import {useAbility} from '@casl/vue';
-import {useAuthStore} from '@/stores/auth.store';
-import {Action} from '@/plugins/casl';
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import { useAbility } from '@casl/vue';
+import { useAuthStore } from '@/stores/auth.store';
+import { Action } from '@/plugins/casl';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const {can} = useAbility();
+const caslAbility = useAbility();
+const can = caslAbility.can.bind(caslAbility);
 
 const searchQuery = ref('');
 const isAuthenticated = computed(() => authStore.isAuthenticated);
@@ -19,7 +17,7 @@ const canCreateRecipe = computed(() => can(Action.Create, 'Recipe'));
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
-    router.push({path: '/', query: {search: searchQuery.value.trim()}});
+    router.push({ path: '/', query: { search: searchQuery.value.trim() } });
   }
 };
 
@@ -33,58 +31,34 @@ const handleLogout = async () => {
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <!-- Логотип -->
-        <RouterLink
-            to="/"
-            class="text-xl font-bold text-orange-600 flex items-center gap-2 shrink-0"
-        >
+        <RouterLink to="/" class="text-xl font-bold text-orange-600 flex items-center gap-2 shrink-0">
           <font-awesome-icon :icon="['fas', 'utensils']" />
           <span>RecipeBlog</span>
         </RouterLink>
 
         <!-- Поисковая строка -->
         <div class="flex-1 max-w-md hidden sm:block">
-          <form
-              @submit.prevent="handleSearch"
-              class="relative"
-          >
-            <input
-                v-model="searchQuery"
-                type="search"
-                placeholder="Поиск рецептов или ингредиентов..."
-                class="w-full bg-gray-100 border border-transparent rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none transition"
-            />
-            <font-awesome-icon
-                :icon="['fas', 'magnifying-glass']"
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"
-            />
+          <form @submit.prevent="handleSearch" class="relative">
+            <input v-model="searchQuery" type="search" placeholder="Поиск рецептов или ингредиентов..."
+              class="w-full bg-gray-100 border border-transparent rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none transition" />
+            <font-awesome-icon :icon="['fas', 'magnifying-glass']"
+              class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
           </form>
         </div>
 
         <!-- Навигация -->
         <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-gray-600">
-          <RouterLink
-              to="/"
-              class="hover:text-orange-600 transition"
-              active-class="text-orange-600"
-          >
+          <RouterLink to="/" class="hover:text-orange-600 transition" active-class="text-orange-600">
             Рецепты
           </RouterLink>
 
-          <RouterLink
-              v-if="canCreateRecipe"
-              to="/recipes/create"
-              class="hover:text-orange-600 transition"
-              active-class="text-orange-600"
-          >
+          <RouterLink v-if="canCreateRecipe" to="/recipes/create" class="hover:text-orange-600 transition"
+            active-class="text-orange-600">
             Добавить рецепт
           </RouterLink>
 
-          <RouterLink
-              v-if="isAdmin"
-              to="/admin"
-              class="hover:text-orange-600 transition"
-              active-class="text-orange-600"
-          >
+          <RouterLink v-if="isAdmin" to="/admin" class="hover:text-orange-600 transition"
+            active-class="text-orange-600">
             Админ-панель
           </RouterLink>
         </nav>
@@ -92,11 +66,10 @@ const handleLogout = async () => {
         <!-- Блок профиля / Входа -->
         <div class="flex items-center gap-3">
           <template v-if="isAuthenticated">
-            <RouterLink
-                to="/cabinet/profile"
-                class="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-orange-600 transition"
-            >
-              <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">
+            <RouterLink to="/cabinet/profile"
+              class="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-orange-600 transition">
+              <div
+                class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs">
                 {{
                   authStore.displayName ? authStore.displayName[0].toUpperCase() : 'U'
                 }}
@@ -104,24 +77,18 @@ const handleLogout = async () => {
               <span class="hidden sm:inline">{{ authStore.displayName }}</span>
             </RouterLink>
 
-            <button
-                @click="handleLogout"
-                class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
-            >
+            <button @click="handleLogout"
+              class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
               Выйти
             </button>
           </template>
           <template v-else>
-            <RouterLink
-                to="/auth/login"
-                class="px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:text-orange-600 transition"
-            >
+            <RouterLink to="/auth/login"
+              class="px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:text-orange-600 transition">
               Вход
             </RouterLink>
-            <RouterLink
-                to="/auth/register"
-                class="px-3.5 py-1.5 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition shadow-sm"
-            >
+            <RouterLink to="/auth/register"
+              class="px-3.5 py-1.5 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition shadow-sm">
               Регистрация
             </RouterLink>
           </template>

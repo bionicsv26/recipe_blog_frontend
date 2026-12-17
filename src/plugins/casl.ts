@@ -36,7 +36,7 @@ export type AppAbility = MongoAbility<[Action, AppSubjects]>;
 export const ability = createMongoAbility<AppAbility>([], {
   detectSubjectType: (item) => {
     if (!item || typeof item === "string") {
-      return item as ExtractSubjectType<AppSubjects>;
+      return item;
     }
     const obj = item as Record<string, any>;
     if (obj.__typename) return obj.__typename;
