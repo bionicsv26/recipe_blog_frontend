@@ -3,6 +3,7 @@ import {ref, computed} from 'vue';
 import {favoritesApi} from '@/api/favorites.api';
 import {useAuthStore} from './auth.store';
 import type {FavoriteItem} from '@/types/favorite';
+import {getErrorMessage} from '@/api/error';
 
 export const useFavoritesStore = defineStore('favorites', () => {
   const authStore = useAuthStore();
@@ -30,8 +31,8 @@ export const useFavoritesStore = defineStore('favorites', () => {
       const response = await favoritesApi.getFavorites(page);
       favorites.value = response.data;
       favoriteRecipeIds.value = new Set(response.data.map((item) => item.recipeId));
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Ошибка загрузки избранного';
+    } catch (err: unknown) {
+      error.value = getErrorMessage(err, 'Ошибка загрузки избранного');
     } finally {
       isLoading.value = false;
     }
@@ -76,14 +77,14 @@ export const useFavoritesStore = defineStore('favorites', () => {
         await favoritesApi.addToFavorites(recipeId);
         return true;
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Откат оптимистичного обновления в случае ошибки
       if (currentlyFavorite) {
         favoriteRecipeIds.value.add(recipeId);
       } else {
         favoriteRecipeIds.value.delete(recipeId);
       }
-      error.value = err.response?.data?.message || 'Не удалось обновить закладки';
+      error.value = getErrorMessage(err, 'Не удалось обновить закладки');
       throw err;
     }
   }

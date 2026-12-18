@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import {useId} from 'vue';
 
 interface Props {
   label?: string;
@@ -18,7 +18,7 @@ withDefaults(defineProps<Props>(), {
   required: false,
 });
 
-const model = defineModel<string | number>({ default: '' });
+const model = defineModel<string | number>({default: ''});
 const inputId = useId();
 </script>
 
@@ -32,10 +32,7 @@ const inputId = useId();
     >
       <span>
         {{ label }}
-        <span
-          v-if="required"
-          class="text-orange-600 ml-0.5"
-        >*</span>
+        <span v-if="required" class="text-orange-600 ml-0.5">*</span>
       </span>
       <slot name="label-extra" />
     </label>
@@ -65,7 +62,7 @@ const inputId = useId();
           $slots['icon-left'] ? 'pl-10' : '',
           $slots['icon-right'] ? 'pr-10' : '',
         ]"
-      >
+      />
 
       <div
         v-if="$slots['icon-right']"
@@ -76,16 +73,10 @@ const inputId = useId();
     </div>
 
     <!-- Текст ошибки или подсказка -->
-    <p
-      v-if="error"
-      class="text-xs text-red-600 transition-all"
-    >
+    <p v-if="error" class="text-xs text-red-600 transition-all">
       {{ error }}
     </p>
-    <p
-      v-else-if="hint"
-      class="text-xs text-gray-500"
-    >
+    <p v-else-if="hint" class="text-xs text-gray-500">
       {{ hint }}
     </p>
   </div>

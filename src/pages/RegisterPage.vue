@@ -1,15 +1,10 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {reactive, ref} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
-import {
-  registerSchema,
-  type RegisterFormValues
-} from '@/validation/auth.schema';
+import {registerSchema, type RegisterFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
+import {getErrorMessage, getErrorStatus} from '@/api/error';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -55,15 +50,14 @@ const handleRegister = async () => {
       password: result.data.password,
     });
     router.push({name: 'home'});
-  } catch (err: any) {
-    if (err.response?.status === 409) {
+  } catch (err: unknown) {
+    if (getErrorStatus(err) === 409) {
       serverError.value = 'Пользователь с таким email или именем уже зарегистрирован';
-    } else if (err.response?.data?.message) {
-      serverError.value = Array.isArray(err.response.data.message)
-          ? err.response.data.message[0]
-          : err.response.data.message;
     } else {
-      serverError.value = 'Произошла ошибка при регистрации. Попробуйте позже.';
+      serverError.value = getErrorMessage(
+        err,
+        'Произошла ошибка при регистрации. Попробуйте позже.',
+      );
     }
   }
 };
@@ -72,9 +66,7 @@ const handleRegister = async () => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900">
-        Регистрация
-      </h1>
+      <h1 class="text-2xl font-bold tracking-tight text-gray-900">Регистрация</h1>
       <p class="text-sm text-gray-500 mt-1">
         Создайте учетную запись, чтобы сохранять и публиковать рецепты
       </p>
@@ -85,11 +77,7 @@ const handleRegister = async () => {
       v-if="serverError"
       class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2"
     >
-      <svg
-        class="w-5 h-5 text-red-500 shrink-0 mt-0.5"
-        fill="currentColor"
-        viewBox="0 0 20 20"
-      >
+      <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
         <path
           fill-rule="evenodd"
           d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -99,11 +87,7 @@ const handleRegister = async () => {
       <span>{{ serverError }}</span>
     </div>
 
-    <form
-      class="space-y-4"
-      novalidate
-      @submit.prevent="handleRegister"
-    >
+    <form class="space-y-4" novalidate @submit.prevent="handleRegister">
       <AppInput
         v-model="form.username"
         label="Имя пользователя"
@@ -162,13 +146,7 @@ const handleRegister = async () => {
                 d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
               />
             </svg>
-            <svg
-              v-else
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"

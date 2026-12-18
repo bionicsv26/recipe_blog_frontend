@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { RouterLink } from 'vue-router';
-import type { RecipeDetail, RecipeDifficulty } from '@/types/recipe';
+import {computed, ref} from 'vue';
+import {RouterLink} from 'vue-router';
+import type {RecipeDetail, RecipeDifficulty} from '@/types/recipe';
 
 const props = defineProps<{
   recipe: RecipeDetail;
@@ -56,10 +56,7 @@ const difficultyLabel = computed(() => {
           <span>Все рецепты</span>
         </RouterLink>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <template
-          v-for="catItem in recipe.categories"
-          :key="catItem.category.id"
-        >
+        <template v-for="catItem in recipe.categories" :key="catItem.category.id">
           <span
             v-if="catItem.category"
             class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
@@ -85,7 +82,9 @@ const difficultyLabel = computed(() => {
 
     <!-- Заголовок и краткое описание -->
     <div>
-      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-slate-100">
+      <h1
+        class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-slate-100"
+      >
         {{ recipe.title }}
       </h1>
       <p
@@ -97,14 +96,16 @@ const difficultyLabel = computed(() => {
     </div>
 
     <!-- Мета-плашка автора и публикации -->
-    <div class="flex flex-wrap items-center justify-between gap-4 border-y border-slate-100 py-4 dark:border-slate-800">
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 border-y border-slate-100 py-4 dark:border-slate-800"
+    >
       <div class="flex items-center gap-3">
         <img
           v-if="recipe.author?.profile?.avatarUrl"
           :src="recipe.author.profile.avatarUrl"
           :alt="recipe.author?.profile?.username || 'Автор'"
           class="h-10 w-10 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-700"
-        >
+        />
         <div
           v-else
           class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -122,23 +123,14 @@ const difficultyLabel = computed(() => {
       </div>
 
       <div class="flex items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
-        <span
-          class="inline-flex items-center gap-1.5"
-          title="Рейтинг"
-        >
-          <font-awesome-icon
-            icon="star"
-            class="text-amber-400 text-sm"
-          />
+        <span class="inline-flex items-center gap-1.5" title="Рейтинг">
+          <font-awesome-icon icon="star" class="text-amber-400 text-sm" />
           <strong class="text-slate-900 dark:text-slate-100">{{
             Number(recipe.averageRating || 0).toFixed(1)
           }}</strong>
           ({{ recipe.ratingsCount }})
         </span>
-        <span
-          class="inline-flex items-center gap-1.5"
-          title="Просмотры"
-        >
+        <span class="inline-flex items-center gap-1.5" title="Просмотры">
           <font-awesome-icon icon="eye" />
           {{ recipe.viewsCount }}
         </span>
@@ -146,22 +138,21 @@ const difficultyLabel = computed(() => {
     </div>
 
     <!-- Главная обложка -->
-    <div class="relative aspect-[16/9] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-sm dark:bg-slate-800">
+    <div
+      class="relative aspect-[16/9] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-sm dark:bg-slate-800"
+    >
       <img
         v-if="recipe.coverImageUrl && !imageError"
         :src="recipe.coverImageUrl"
         :alt="recipe.title"
         class="h-full w-full object-cover"
         @error="imageError = true"
-      >
+      />
       <div
         v-else
         class="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-slate-800 dark:to-slate-900 dark:text-slate-600"
       >
-        <font-awesome-icon
-          icon="utensils"
-          class="text-5xl"
-        />
+        <font-awesome-icon icon="utensils" class="text-5xl" />
         <span class="text-sm font-medium">Фото рецепта отсутствует</span>
       </div>
     </div>
@@ -202,9 +193,9 @@ const difficultyLabel = computed(() => {
           class="mb-1.5 text-lg text-emerald-600 dark:text-emerald-400"
         />
         <span class="text-xs text-slate-500 dark:text-slate-400">Базовые порции</span>
-        <span class="mt-0.5 text-sm font-bold text-slate-900 dark:text-slate-100">{{
-          recipe.servings
-        }} порц.</span>
+        <span class="mt-0.5 text-sm font-bold text-slate-900 dark:text-slate-100"
+          >{{ recipe.servings }} порц.</span
+        >
       </div>
 
       <div
@@ -215,9 +206,9 @@ const difficultyLabel = computed(() => {
           class="mb-1.5 text-lg text-emerald-600 dark:text-emerald-400"
         />
         <span class="text-xs text-slate-500 dark:text-slate-400">Готовка</span>
-        <span class="mt-0.5 text-sm font-bold text-slate-900 dark:text-slate-100">{{
-          recipe.cookTime
-        }} мин</span>
+        <span class="mt-0.5 text-sm font-bold text-slate-900 dark:text-slate-100"
+          >{{ recipe.cookTime }} мин</span
+        >
       </div>
     </div>
   </header>

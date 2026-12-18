@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {ref, computed, watch} from 'vue';
 import type {Ingredient} from '@/types/recipe';
 
@@ -14,21 +11,21 @@ const props = defineProps<{
 const currentServings = ref(props.baseServings || 1);
 
 watch(
-    () => props.baseServings,
-    (newBase) => {
-      if (newBase) {
-        currentServings.value = newBase;
-      }
-    },
+  () => props.baseServings,
+  (newBase) => {
+    if (newBase) {
+      currentServings.value = newBase;
+    }
+  },
 );
 
 // Сброс отмеченных ингредиентов при переходе на другой рецепт
 watch(
-    () => props.ingredients,
-    () => {
-      checkedIngredients.value.clear();
-    },
-    {deep: true},
+  () => props.ingredients,
+  () => {
+    checkedIngredients.value.clear();
+  },
+  {deep: true},
 );
 
 // Множество выбранных ингредиентов для режима готовки
@@ -61,8 +58,8 @@ function calculateAmount(baseAmount: number | string): string {
   const calculated = numericAmount * ratio;
 
   return Number.isInteger(calculated)
-      ? calculated.toString()
-      : calculated.toFixed(1).replace(/\.0$/, '');
+    ? calculated.toString()
+    : calculated.toFixed(1).replace(/\.0$/, '');
 }
 
 const progressPercentage = computed(() => {
@@ -72,23 +69,25 @@ const progressPercentage = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+  <section
+    class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+  >
     <!-- Заголовок и селектор порций -->
-    <div class="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+    <div
+      class="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
+    >
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Ингредиенты
-        </h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">Ингредиенты</h2>
         <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
           Отмечайте добавленные продукты в процессе приготовления
         </p>
       </div>
 
       <!-- Калькулятор порций -->
-      <div class="flex items-center gap-3 self-start rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800">
-        <span class="pl-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          Порции:
-        </span>
+      <div
+        class="flex items-center gap-3 self-start rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800"
+      >
+        <span class="pl-2 text-xs font-semibold text-slate-600 dark:text-slate-300"> Порции: </span>
         <div class="flex items-center gap-2">
           <button
             type="button"
@@ -97,10 +96,7 @@ const progressPercentage = computed(() => {
             aria-label="Уменьшить порции"
             @click="decrementServings"
           >
-            <font-awesome-icon
-              :icon="['fas', 'minus']"
-              class="text-xs"
-            />
+            <font-awesome-icon :icon="['fas', 'minus']" class="text-xs" />
           </button>
 
           <span class="w-6 text-center text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -114,30 +110,24 @@ const progressPercentage = computed(() => {
             aria-label="Увеличить порции"
             @click="incrementServings"
           >
-            <font-awesome-icon
-              :icon="['fas', 'plus']"
-              class="text-xs"
-            />
+            <font-awesome-icon :icon="['fas', 'plus']" class="text-xs" />
           </button>
         </div>
       </div>
     </div>
 
     <!-- Индикатор прогресса готовности -->
-    <div
-      v-if="ingredients.length > 0"
-      class="my-4"
-    >
-      <div class="mb-1.5 flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-        <span>Собрано продуктов: {{
-          checkedIngredients.size
-        }} из {{ ingredients.length }}</span>
+    <div v-if="ingredients.length > 0" class="my-4">
+      <div
+        class="mb-1.5 flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400"
+      >
+        <span>Собрано продуктов: {{ checkedIngredients.size }} из {{ ingredients.length }}</span>
         <span>{{ progressPercentage }}%</span>
       </div>
       <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
         <div
           class="h-full bg-emerald-500 transition-all duration-300"
-          :style="{ width: `${progressPercentage}%` }"
+          :style="{width: `${progressPercentage}%`}"
         />
       </div>
     </div>
@@ -193,9 +183,7 @@ const progressPercentage = computed(() => {
           "
         >
           <span>{{ calculateAmount(item.amount) }}</span>
-          <span class="ml-1 text-slate-500 dark:text-slate-400">{{
-            item.unit
-          }}</span>
+          <span class="ml-1 text-slate-500 dark:text-slate-400">{{ item.unit }}</span>
         </div>
       </li>
     </ul>

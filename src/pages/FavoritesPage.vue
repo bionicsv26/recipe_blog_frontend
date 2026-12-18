@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {onMounted, ref} from 'vue';
 import {RouterLink} from 'vue-router';
 import {useFavoritesStore} from '@/stores/favorites.store';
@@ -32,9 +29,13 @@ onMounted(() => {
   <div class="min-h-screen bg-slate-50 py-8 dark:bg-slate-950">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Шапка страницы -->
-      <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-5 dark:border-slate-800">
+      <div
+        class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-5 dark:border-slate-800"
+      >
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+          <h1
+            class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100"
+          >
             Избранные рецепты
           </h1>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -89,11 +90,7 @@ onMounted(() => {
         v-else-if="favoritesStore.favorites.length > 0"
         class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
-        <div
-          v-for="item in favoritesStore.favorites"
-          :key="item.id"
-          class="group relative"
-        >
+        <div v-for="item in favoritesStore.favorites" :key="item.id" class="group relative">
           <RecipeCard :recipe="item.recipe" />
 
           <!-- Кнопка быстрого удаления из закладок поверх карточки -->
@@ -104,10 +101,7 @@ onMounted(() => {
             aria-label="Удалить из избранного"
             @click.prevent="handleRemoveFavorite(item.recipeId)"
           >
-            <font-awesome-icon
-              icon="trash"
-              class="text-xs"
-            />
+            <font-awesome-icon icon="trash" class="text-xs" />
           </button>
         </div>
       </div>
@@ -117,18 +111,14 @@ onMounted(() => {
         v-else
         class="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white p-12 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
-        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
-          <font-awesome-icon
-            icon="bookmark"
-            class="text-2xl"
-          />
+        <div
+          class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
+        >
+          <font-awesome-icon icon="bookmark" class="text-2xl" />
         </div>
-        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
-          В закладках пока пусто
-        </h2>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">В закладках пока пусто</h2>
         <p class="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-          Сохраняйте понравившиеся рецепты с помощью кнопки «Сохранить», чтобы
-          не потерять их.
+          Сохраняйте понравившиеся рецепты с помощью кнопки «Сохранить», чтобы не потерять их.
         </p>
         <RouterLink
           to="/recipes"

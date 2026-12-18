@@ -1,9 +1,7 @@
-import { ref } from 'vue';
+import {ref} from 'vue';
 import apiClient from '@/api/client';
-import {
-  validateImageFile,
-  type FileValidationOptions,
-} from '@/utils/file-validation';
+import {validateImageFile, type FileValidationOptions} from '@/utils/file-validation';
+import {getErrorMessage} from '@/api/error';
 
 export type UploadFolder = 'temp' | 'recipes' | 'avatars' | 'reviews';
 
@@ -30,7 +28,7 @@ export function useImageUpload() {
     uploadError.value = null;
 
     // 1. Клиентская валидация (размер + MIME)
-    const { isValid, error } = validateImageFile(file, options);
+    const {isValid, error} = validateImageFile(file, options);
     if (!isValid) {
       uploadError.value = error;
       input.value = '';
@@ -45,19 +43,14 @@ export function useImageUpload() {
     isUploading.value = true;
 
     try {
-      const response = await apiClient.post<{ url: string }>(
-        '/uploads/image',
-        formData,
-        {
-          params: { folder },
-          headers: { 'Content-Type': 'multipart/form-data' },
-        },
-      );
+      const response = await apiClient.post<{url: string}>('/uploads/image', formData, {
+        params: {folder},
+        headers: {'Content-Type': 'multipart/form-data'},
+      });
 
       return response.data.url;
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Ошибка загрузки изображения';
-      uploadError.value = Array.isArray(message) ? message[0] : message;
+    } catch (err: unknown) {
+      uploadError.value = getErrorMessage(err, 'Ошибка загрузки изображения');
       return null;
     } finally {
       isUploading.value = false;

@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {ref} from 'vue';
 import {useImageUpload, type UploadFolder} from '@/composables/useImageUpload';
 
@@ -67,10 +64,7 @@ function removeImage() {
 
 <template>
   <div class="flex flex-col gap-1.5 text-left">
-    <label
-      v-if="label"
-      class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400"
-    >
+    <label v-if="label" class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
       {{ label }}
     </label>
 
@@ -81,37 +75,22 @@ function removeImage() {
       class="hidden"
       :disabled="disabled || isUploading"
       @change="handleFileChange"
-    >
+    />
 
     <!-- Вариант 1: Аватар (Круглый блок) -->
-    <div
-      v-if="variant === 'avatar'"
-      class="flex items-center gap-4"
-    >
+    <div v-if="variant === 'avatar'" class="flex items-center gap-4">
       <div
         class="relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-orange-50 transition hover:opacity-90 dark:border-slate-700 dark:bg-slate-800"
         @click="triggerSelect"
       >
-        <img
-          v-if="modelValue"
-          :src="modelValue"
-          alt="Аватар"
-          class="h-full w-full object-cover"
-        >
-        <font-awesome-icon
-          v-else
-          :icon="['fas', 'camera']"
-          class="text-xl text-slate-400"
-        />
+        <img v-if="modelValue" :src="modelValue" alt="Аватар" class="h-full w-full object-cover" />
+        <font-awesome-icon v-else :icon="['fas', 'camera']" class="text-xl text-slate-400" />
 
         <div
           v-if="isUploading"
           class="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
         >
-          <font-awesome-icon
-            :icon="['fas', 'spinner']"
-            class="animate-spin text-lg"
-          />
+          <font-awesome-icon :icon="['fas', 'spinner']" class="animate-spin text-lg" />
         </div>
       </div>
 
@@ -136,29 +115,19 @@ function removeImage() {
     </div>
 
     <!-- Вариант 2: Компактный (Шаги рецепта и отзывы) -->
-    <div
-      v-else-if="variant === 'compact'"
-      class="flex items-center gap-3"
-    >
+    <div v-else-if="variant === 'compact'" class="flex items-center gap-3">
       <div
         v-if="modelValue"
         class="group relative h-16 w-24 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
       >
-        <img
-          :src="modelValue"
-          alt="Превью"
-          class="h-full w-full object-cover"
-        >
+        <img :src="modelValue" alt="Превью" class="h-full w-full object-cover" />
         <button
           type="button"
           class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80"
           title="Удалить"
           @click="removeImage"
         >
-          <font-awesome-icon
-            :icon="['fas', 'xmark']"
-            class="text-[10px]"
-          />
+          <font-awesome-icon :icon="['fas', 'xmark']" class="text-[10px]" />
         </button>
       </div>
 
@@ -171,7 +140,7 @@ function removeImage() {
       >
         <font-awesome-icon
           :icon="isUploading ? ['fas', 'spinner'] : ['fas', 'camera']"
-          :class="{ 'animate-spin': isUploading }"
+          :class="{'animate-spin': isUploading}"
         />
         <span>{{ isUploading ? 'Загрузка...' : 'Прикрепить фото' }}</span>
       </button>
@@ -183,11 +152,7 @@ function removeImage() {
         v-if="modelValue"
         class="group relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
       >
-        <img
-          :src="modelValue"
-          alt="Обложка рецепта"
-          class="h-full w-full object-cover"
-        >
+        <img :src="modelValue" alt="Обложка рецепта" class="h-full w-full object-cover" />
         <div class="absolute right-2 top-2 flex items-center gap-1.5">
           <button
             type="button"
@@ -195,10 +160,7 @@ function removeImage() {
             title="Заменить фото"
             @click="triggerSelect"
           >
-            <font-awesome-icon
-              :icon="['fas', 'arrow-rotate-right']"
-              class="text-[10px]"
-            />
+            <font-awesome-icon :icon="['fas', 'arrow-rotate-right']" class="text-[10px]" />
           </button>
           <button
             type="button"
@@ -206,10 +168,7 @@ function removeImage() {
             title="Удалить фото"
             @click="removeImage"
           >
-            <font-awesome-icon
-              :icon="['fas', 'trash']"
-              class="text-[10px]"
-            />
+            <font-awesome-icon :icon="['fas', 'trash']" class="text-[10px]" />
           </button>
         </div>
       </div>
@@ -231,22 +190,17 @@ function removeImage() {
         <font-awesome-icon
           :icon="isUploading ? ['fas', 'spinner'] : ['fas', 'cloud-arrow-up']"
           class="text-2xl"
-          :class="{ 'animate-spin': isUploading }"
+          :class="{'animate-spin': isUploading}"
         />
         <span class="text-xs font-medium">
-          {{
-            isUploading ? 'Загрузка...' : 'Загрузить обложку (JPG, PNG, WEBP)'
-          }}
+          {{ isUploading ? 'Загрузка...' : 'Загрузить обложку (JPG, PNG, WEBP)' }}
         </span>
         <span class="text-[10px] text-slate-400">до {{ maxSizeMb }} МБ</span>
       </div>
     </div>
 
     <!-- Текст ошибки валидации/загрузки -->
-    <p
-      v-if="uploadError"
-      class="text-xs text-rose-500"
-    >
+    <p v-if="uploadError" class="text-xs text-rose-500">
       {{ uploadError }}
     </p>
   </div>

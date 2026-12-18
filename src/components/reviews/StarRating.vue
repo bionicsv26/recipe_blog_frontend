@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {ref} from 'vue';
 
 interface Props {
@@ -52,7 +49,7 @@ const sizeClasses = {
 <template>
   <div
     class="inline-flex items-center"
-    :class="[sizeClasses[size], { 'cursor-pointer': !readonly }]"
+    :class="[sizeClasses[size], {'cursor-pointer': !readonly}]"
     @mouseleave="handleMouseLeave"
   >
     <button
@@ -62,7 +59,7 @@ const sizeClasses = {
       :disabled="readonly"
       :aria-label="`Оценка ${star} из ${maxStars}`"
       class="p-0.5 transition-transform duration-150 focus:outline-none focus-visible:scale-125 disabled:cursor-default"
-      :class="{ 'hover:scale-125': !readonly }"
+      :class="{'hover:scale-125': !readonly}"
       @mouseenter="handleMouseEnter(star)"
       @click="handleClick(star)"
     >

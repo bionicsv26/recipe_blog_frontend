@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import { RouterLink } from 'vue-router';
-import { useAuthStore } from '@/stores/auth.store';
-import { recipesApi } from '@/api/recipes.api';
-import type { MyRecipe } from '@/types/recipe';
+import {ref, onMounted, computed} from 'vue';
+import {RouterLink} from 'vue-router';
+import {useAuthStore} from '@/stores/auth.store';
+import {recipesApi} from '@/api/recipes.api';
+import type {MyRecipe} from '@/types/recipe';
+import {getErrorMessage} from '@/api/error';
 
 const authStore = useAuthStore();
 
@@ -21,8 +22,8 @@ async function loadMyRecipes() {
 
   try {
     recipes.value = await recipesApi.getMyRecipes();
-  } catch (err: any) {
-    error.value = err.response?.data?.message || 'Не удалось загрузить ваши рецепты';
+  } catch (err: unknown) {
+    error.value = getErrorMessage(err, 'Не удалось загрузить ваши рецепты');
   } finally {
     isLoading.value = false;
   }
@@ -42,8 +43,8 @@ async function handleDelete(recipe: MyRecipe) {
   try {
     await recipesApi.deleteRecipe(recipe.id);
     recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
-  } catch (err: any) {
-    alert(err.response?.data?.message || 'Ошибка при удалении рецепта');
+  } catch (err: unknown) {
+    alert(getErrorMessage(err, 'Ошибка при удалении рецепта'));
   } finally {
     isDeletingId.value = null;
   }
@@ -65,11 +66,11 @@ onMounted(() => {
 <template>
   <div class="flex flex-col gap-6">
     <!-- Шапка страницы -->
-    <div class="flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      class="flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div>
-        <h1 class="text-xl font-bold text-gray-900">
-          Мои рецепты
-        </h1>
+        <h1 class="text-xl font-bold text-gray-900">Мои рецепты</h1>
         <p class="mt-0.5 text-xs text-gray-500">
           Управление вашими кулинарными публикациями и черновиками
         </p>
@@ -89,9 +90,10 @@ onMounted(() => {
       <button
         type="button"
         class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
-        :class="activeFilter === 'ALL'
-          ? 'bg-orange-50 text-orange-600 font-semibold'
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+        :class="
+          activeFilter === 'ALL'
+            ? 'bg-orange-50 text-orange-600 font-semibold'
+            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
         "
         @click="activeFilter = 'ALL'"
       >
@@ -100,9 +102,10 @@ onMounted(() => {
       <button
         type="button"
         class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
-        :class="activeFilter === 'PUBLISHED'
-          ? 'bg-orange-50 text-orange-600 font-semibold'
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+        :class="
+          activeFilter === 'PUBLISHED'
+            ? 'bg-orange-50 text-orange-600 font-semibold'
+            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
         "
         @click="activeFilter = 'PUBLISHED'"
       >
@@ -111,9 +114,10 @@ onMounted(() => {
       <button
         type="button"
         class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors"
-        :class="activeFilter === 'DRAFT'
-          ? 'bg-orange-50 text-orange-600 font-semibold'
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+        :class="
+          activeFilter === 'DRAFT'
+            ? 'bg-orange-50 text-orange-600 font-semibold'
+            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
         "
         @click="activeFilter = 'DRAFT'"
       >
@@ -130,22 +134,12 @@ onMounted(() => {
     </div>
 
     <!-- 1. Скелетон загрузки -->
-    <div
-      v-if="isLoading"
-      class="flex flex-col gap-4"
-    >
-      <div
-        v-for="i in 4"
-        :key="i"
-        class="flex h-24 w-full animate-pulse rounded-2xl bg-gray-100"
-      />
+    <div v-if="isLoading" class="flex flex-col gap-4">
+      <div v-for="i in 4" :key="i" class="flex h-24 w-full animate-pulse rounded-2xl bg-gray-100" />
     </div>
 
     <!-- 2. Таблица / Список рецептов -->
-    <div
-      v-else-if="filteredRecipes.length > 0"
-      class="flex flex-col divide-y divide-gray-100"
-    >
+    <div v-else-if="filteredRecipes.length > 0" class="flex flex-col divide-y divide-gray-100">
       <div
         v-for="recipe in filteredRecipes"
         :key="recipe.id"
@@ -159,15 +153,9 @@ onMounted(() => {
               :src="recipe.coverImageUrl"
               :alt="recipe.title"
               class="h-full w-full object-cover"
-            >
-            <div
-              v-else
-              class="flex h-full w-full items-center justify-center text-gray-400"
-            >
-              <font-awesome-icon
-                :icon="['fas', 'utensils']"
-                class="text-lg"
-              />
+            />
+            <div v-else class="flex h-full w-full items-center justify-center text-gray-400">
+              <font-awesome-icon :icon="['fas', 'utensils']" class="text-lg" />
             </div>
           </div>
 
@@ -183,18 +171,12 @@ onMounted(() => {
               <span>{{ formatDate(recipe.createdAt) }}</span>
               <span>•</span>
               <span class="flex items-center gap-1">
-                <font-awesome-icon
-                  :icon="['fas', 'clock']"
-                  class="text-[10px]"
-                />
+                <font-awesome-icon :icon="['fas', 'clock']" class="text-[10px]" />
                 {{ (recipe.prepTime || 0) + (recipe.cookTime || 0) }} мин
               </span>
               <span>•</span>
               <span class="flex items-center gap-1 text-amber-500 font-semibold">
-                <font-awesome-icon
-                  :icon="['fas', 'star']"
-                  class="text-[10px]"
-                />
+                <font-awesome-icon :icon="['fas', 'star']" class="text-[10px]" />
                 {{ (recipe.averageRating || 0).toFixed(1) }}
               </span>
             </div>
@@ -208,10 +190,7 @@ onMounted(() => {
             class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900"
             title="Редактировать рецепт"
           >
-            <font-awesome-icon
-              :icon="['fas', 'pen-to-square']"
-              class="text-xs"
-            />
+            <font-awesome-icon :icon="['fas', 'pen-to-square']" class="text-xs" />
           </RouterLink>
 
           <button
@@ -226,11 +205,7 @@ onMounted(() => {
               :icon="['fas', 'spinner']"
               class="animate-spin text-xs"
             />
-            <font-awesome-icon
-              v-else
-              :icon="['fas', 'trash']"
-              class="text-xs"
-            />
+            <font-awesome-icon v-else :icon="['fas', 'trash']" class="text-xs" />
           </button>
         </div>
       </div>
@@ -241,15 +216,12 @@ onMounted(() => {
       v-else
       class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 py-12 text-center"
     >
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
-        <font-awesome-icon
-          :icon="['fas', 'book-open']"
-          class="text-xl"
-        />
+      <div
+        class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600"
+      >
+        <font-awesome-icon :icon="['fas', 'book-open']" class="text-xl" />
       </div>
-      <h3 class="mt-3 text-sm font-bold text-gray-900">
-        У вас пока нет рецептов
-      </h3>
+      <h3 class="mt-3 text-sm font-bold text-gray-900">У вас пока нет рецептов</h3>
       <p class="mt-1 max-w-xs text-xs text-gray-500">
         Поделитесь своим авторским блюдом с сообществом прямо сейчас!
       </p>

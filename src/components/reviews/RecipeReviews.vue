@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { reviewsApi } from '@/api/reviews.api';
-import type { Review } from '@/types/review';
+import {ref, onMounted} from 'vue';
+import {reviewsApi} from '@/api/reviews.api';
+import type {Review} from '@/types/review';
 import ReviewModal from './ReviewModal.vue';
 
 interface Props {
@@ -18,10 +18,13 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  (e: 'review-added', stats?: {
-    averageRating: number;
-    ratingsCount: number
-  }): void;
+  (
+    e: 'review-added',
+    stats?: {
+      averageRating: number;
+      ratingsCount: number;
+    },
+  ): void;
   (e: 'reviewCreated'): void;
 }>();
 
@@ -58,7 +61,9 @@ onMounted(() => {
   <section
     class="flex flex-col gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
   >
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+    <div
+      class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800"
+    >
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
           Отзывы ({{ ratingsCount || reviews?.length || 0 }})
@@ -84,21 +89,11 @@ onMounted(() => {
     </div>
 
     <!-- Список отзывов -->
-    <div
-      v-if="isLoading"
-      class="space-y-4 animate-pulse"
-    >
-      <div
-        v-for="i in 2"
-        :key="i"
-        class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800"
-      />
+    <div v-if="isLoading" class="space-y-4 animate-pulse">
+      <div v-for="i in 2" :key="i" class="h-24 rounded-2xl bg-slate-100 dark:bg-slate-800" />
     </div>
 
-    <div
-      v-else-if="reviews && reviews.length > 0"
-      class="flex flex-col gap-4"
-    >
+    <div v-else-if="reviews && reviews.length > 0" class="flex flex-col gap-4">
       <div
         v-for="review in reviews"
         :key="review.id"
@@ -111,14 +106,12 @@ onMounted(() => {
               :src="review.user.profile.avatarUrl"
               :alt="review.user.profile?.username || 'Пользователь'"
               class="h-8 w-8 rounded-full object-cover"
-            >
+            />
             <div
               v-else
               class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200"
             >
-              {{
-                review.user.profile?.username?.charAt(0).toUpperCase() || 'U'
-              }}
+              {{ review.user.profile?.username?.charAt(0).toUpperCase() || 'U' }}
             </div>
             <div>
               <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -135,24 +128,20 @@ onMounted(() => {
               v-for="star in 5"
               :key="star"
               icon="star"
-              :class="star <= review.rating ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'"
+              :class="
+                star <= review.rating ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'
+              "
             />
           </div>
         </div>
 
-        <p
-          v-if="review.comment"
-          class="text-sm text-slate-600 dark:text-slate-300"
-        >
+        <p v-if="review.comment" class="text-sm text-slate-600 dark:text-slate-300">
           {{ review.comment }}
         </p>
       </div>
     </div>
 
-    <div
-      v-else
-      class="py-8 text-center text-sm text-slate-400 dark:text-slate-500"
-    >
+    <div v-else class="py-8 text-center text-sm text-slate-400 dark:text-slate-500">
       Пока нет ни одного отзыва. Станьте первым, кто поделится впечатлением!
     </div>
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
-import { useAbility } from '@casl/vue';
-import { useAuthStore } from '@/stores/auth.store';
-import { Action } from '@/plugins/casl';
+import {computed, ref} from 'vue';
+import {RouterLink, useRouter} from 'vue-router';
+import {useAbility} from '@casl/vue';
+import {useAuthStore} from '@/stores/auth.store';
+import {Action} from '@/plugins/casl';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -17,7 +17,7 @@ const canCreateRecipe = computed(() => can(Action.Create, 'Recipe'));
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
-    router.push({ path: '/', query: { search: searchQuery.value.trim() } });
+    router.push({path: '/', query: {search: searchQuery.value.trim()}});
   }
 };
 
@@ -41,16 +41,13 @@ const handleLogout = async () => {
 
         <!-- Поисковая строка -->
         <div class="flex-1 max-w-md hidden sm:block">
-          <form
-            class="relative"
-            @submit.prevent="handleSearch"
-          >
+          <form class="relative" @submit.prevent="handleSearch">
             <input
               v-model="searchQuery"
               type="search"
               placeholder="Поиск рецептов или ингредиентов..."
               class="w-full bg-gray-100 border border-transparent rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none transition"
-            >
+            />
             <font-awesome-icon
               :icon="['fas', 'magnifying-glass']"
               class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"
@@ -97,9 +94,7 @@ const handleLogout = async () => {
               <div
                 class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xs"
               >
-                {{
-                  authStore.displayName ? authStore.displayName[0].toUpperCase() : 'U'
-                }}
+                {{ authStore.displayName ? authStore.displayName[0].toUpperCase() : 'U' }}
               </div>
               <span class="hidden sm:inline">{{ authStore.displayName }}</span>
             </RouterLink>
@@ -134,9 +129,7 @@ const handleLogout = async () => {
     </main>
 
     <footer class="bg-white border-t border-gray-200 py-6 text-center text-sm text-gray-500">
-      <div class="max-w-7xl mx-auto px-4">
-        &copy; 2026 RecipeBlog. Все права защищены.
-      </div>
+      <div class="max-w-7xl mx-auto px-4">&copy; 2026 RecipeBlog. Все права защищены.</div>
     </footer>
   </div>
 </template>

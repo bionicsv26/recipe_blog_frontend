@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {onBeforeUnmount, ref, watch} from 'vue';
 
 interface Props {
@@ -94,12 +91,12 @@ const openFileDialog = () => {
 };
 
 watch(
-    () => model.value,
-    (newVal) => {
-      if (!newVal && previewUrl.value) {
-        cleanupPreview();
-      }
-    },
+  () => model.value,
+  (newVal) => {
+    if (!newVal && previewUrl.value) {
+      cleanupPreview();
+    }
+  },
 );
 
 onBeforeUnmount(() => {
@@ -109,10 +106,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="w-full flex flex-col gap-1.5 text-left">
-    <label
-      v-if="label"
-      class="text-xs font-semibold text-slate-700 dark:text-slate-300"
-    >
+    <label v-if="label" class="text-xs font-semibold text-slate-700 dark:text-slate-300">
       {{ label }}
     </label>
 
@@ -124,18 +118,14 @@ onBeforeUnmount(() => {
       :accept="accept.join(',')"
       :disabled="disabled"
       @change="handleFileInputChange"
-    >
+    />
 
     <!-- Блок превью выбранного локального файла -->
     <div
       v-if="previewUrl"
       class="group relative h-56 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
     >
-      <img
-        :src="previewUrl"
-        alt="Превью"
-        class="h-full w-full object-cover"
-      >
+      <img :src="previewUrl" alt="Превью" class="h-full w-full object-cover" />
       <div
         class="absolute inset-0 flex items-center justify-center gap-3 bg-black/45 opacity-0 transition-opacity group-hover:opacity-100"
       >
@@ -167,7 +157,9 @@ onBeforeUnmount(() => {
           ? 'scale-[0.99] border-orange-500 bg-orange-50/50 dark:bg-orange-950/20'
           : 'border-slate-300 bg-slate-50/50 hover:border-orange-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800',
         disabled ? 'cursor-not-allowed opacity-50' : '',
-        errorMessage ? 'border-rose-300 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20' : '',
+        errorMessage
+          ? 'border-rose-300 bg-rose-50/30 dark:border-rose-900 dark:bg-rose-950/20'
+          : '',
       ]"
       @click="openFileDialog"
       @dragover.prevent="handleDragOver"
@@ -185,17 +177,12 @@ onBeforeUnmount(() => {
         или перетащите файл
       </p>
       <p class="text-center text-xs text-slate-400 dark:text-slate-500">
-        PNG, JPG, WEBP или AVIF (до {{
-          (maxSizeBytes / (1024 * 1024)).toFixed(0)
-        }} МБ)
+        PNG, JPG, WEBP или AVIF (до {{ (maxSizeBytes / (1024 * 1024)).toFixed(0) }} МБ)
       </p>
     </div>
 
     <!-- Сообщение об ошибке валидации -->
-    <p
-      v-if="errorMessage"
-      class="mt-1 text-xs text-rose-600 dark:text-rose-400"
-    >
+    <p v-if="errorMessage" class="mt-1 text-xs text-rose-600 dark:text-rose-400">
       {{ errorMessage }}
     </p>
   </div>

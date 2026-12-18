@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
-import type { AuthorProfile } from '@/types/recipe';
+import {computed} from 'vue';
+import {RouterLink} from 'vue-router';
+import type {AuthorProfile} from '@/types/recipe';
 
 interface Props {
-  author?: (AuthorProfile & {
-    bio?: string | null;
-    recipesCount?: number;
-  }) | null;
+  author?:
+    | (AuthorProfile & {
+        bio?: string | null;
+        recipesCount?: number;
+      })
+    | null;
 }
 
 const props = defineProps<Props>();
@@ -29,7 +31,7 @@ const initial = computed(() => username.value.charAt(0).toUpperCase() || 'U');
         :src="avatarUrl"
         :alt="username || 'Автор'"
         class="h-16 w-16 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-700"
-      >
+      />
       <div
         v-else
         class="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-xl font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -38,7 +40,9 @@ const initial = computed(() => username.value.charAt(0).toUpperCase() || 'U');
       </div>
 
       <div class="flex flex-col">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <span
+          class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500"
+        >
           Автор рецепта
         </span>
         <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -62,7 +66,7 @@ const initial = computed(() => username.value.charAt(0).toUpperCase() || 'U');
     <!-- Кнопка перехода к рецептам автора -->
     <RouterLink
       v-if="author.id"
-      :to="{ path: '/recipes', query: { authorId: author.id } }"
+      :to="{path: '/recipes', query: {authorId: author.id}}"
       class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
     >
       <font-awesome-icon icon="book-open" />

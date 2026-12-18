@@ -4,17 +4,14 @@
       <!-- Заголовок страницы -->
       <div class="mb-8 flex flex-col gap-1.5">
         <div class="flex items-center gap-2.5">
-          <font-awesome-icon
-            :icon="['fas', 'shield-halved']"
-            class="text-xl text-orange-600"
-          />
+          <font-awesome-icon :icon="['fas', 'shield-halved']" class="text-xl text-orange-600" />
           <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">
             Панель администрирования
           </h1>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400">
-          Управление каталогом рецептов, модерация пользовательских отзывов и
-          редактирование таксономий
+          Управление каталогом рецептов, модерация пользовательских отзывов и редактирование
+          таксономий
         </p>
       </div>
 
@@ -23,9 +20,11 @@
         <button
           type="button"
           class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
-          :class="activeTab === 'recipes'
-            ? 'border-orange-600 text-orange-600'
-            : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'"
+          :class="
+            activeTab === 'recipes'
+              ? 'border-orange-600 text-orange-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+          "
           @click="setTab('recipes')"
         >
           <font-awesome-icon :icon="['fas', 'utensils']" />
@@ -35,9 +34,11 @@
         <button
           type="button"
           class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
-          :class="activeTab === 'taxonomies'
-            ? 'border-orange-600 text-orange-600'
-            : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'"
+          :class="
+            activeTab === 'taxonomies'
+              ? 'border-orange-600 text-orange-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+          "
           @click="setTab('taxonomies')"
         >
           <font-awesome-icon :icon="['fas', 'tags']" />
@@ -47,9 +48,11 @@
         <button
           type="button"
           class="flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-semibold transition-all"
-          :class="activeTab === 'reviews'
-            ? 'border-orange-600 text-orange-600'
-            : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'"
+          :class="
+            activeTab === 'reviews'
+              ? 'border-orange-600 text-orange-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+          "
           @click="setTab('reviews')"
         >
           <font-awesome-icon :icon="['fas', 'star']" />
@@ -65,15 +68,11 @@
   </div>
 </template>
 
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {computed} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import AdminRecipesTab from '@/components/admin/AdminRecipesTab.vue';
-import AdminCategoriesTagsTab
-  from '@/components/admin/AdminCategoriesTagsTab.vue';
+import AdminCategoriesTagsTab from '@/components/admin/AdminCategoriesTagsTab.vue';
 import AdminReviewsTab from '@/components/admin/AdminReviewsTab.vue';
 
 type AdminTab = 'recipes' | 'taxonomies' | 'reviews';

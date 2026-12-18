@@ -2,10 +2,7 @@ import {z} from 'zod';
 
 // Схема и тип формы входа
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, 'Email обязателен')
-    .pipe(z.email('Введите корректный email адрес')),
+  email: z.string().min(1, 'Email обязателен').pipe(z.email('Введите корректный email адрес')),
   password: z
     .string()
     .min(1, 'Пароль обязателен')
@@ -22,11 +19,11 @@ export const registerSchema = z
       .min(1, 'Имя пользователя обязательно')
       .min(3, 'Имя пользователя должно содержать минимум 3 символа')
       .max(30, 'Имя пользователя не должно превышать 30 символов')
-      .regex(/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/, 'Разрешены буквы (латиница и кириллица), цифры, дефис и знак _'),
-    email: z
-      .string()
-      .min(1, 'Email обязателен')
-      .pipe(z.email('Введите корректный email адрес')),
+      .regex(
+        /^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/,
+        'Разрешены буквы (латиница и кириллица), цифры, дефис и знак _',
+      ),
+    email: z.string().min(1, 'Email обязателен').pipe(z.email('Введите корректный email адрес')),
     password: z
       .string()
       .min(1, 'Пароль обязателен')
@@ -40,13 +37,10 @@ export const registerSchema = z
     path: ['confirmPassword'],
   });
 
-export type RegisterFormValues = z.infer<typeof registerSchema>
+export type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export const forgotPasswordSchema = z.object({
-  email: z
-    .string()
-    .min(1, 'Email обязателен')
-    .pipe(z.email('Введите корректный email адрес')),
+  email: z.string().min(1, 'Email обязателен').pipe(z.email('Введите корректный email адрес')),
 });
 
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;

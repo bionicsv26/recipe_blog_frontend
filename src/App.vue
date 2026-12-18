@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {computed} from 'vue';
 import {useRoute, RouterView} from 'vue-router';
 import DefaultLayout from '@/layouts/DefaultLayout.vue';

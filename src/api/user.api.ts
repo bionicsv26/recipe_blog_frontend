@@ -43,7 +43,7 @@ export const userApi = {
   },
 
   updateProfile: async (
-    dto: Partial<UpdateProfileFormValues> & { avatarUrl?: string | null },
+    dto: Partial<UpdateProfileFormValues> & {avatarUrl?: string | null},
   ): Promise<UserProfile> => {
     const response = await apiClient.patch<UserProfile>('/users/me', dto);
     return response.data;

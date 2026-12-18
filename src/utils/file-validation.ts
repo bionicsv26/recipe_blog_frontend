@@ -6,11 +6,9 @@ export interface FileValidationOptions {
 export function validateImageFile(
   file: File,
   options: FileValidationOptions = {},
-): { isValid: boolean; error: string | null } {
-  const {
-    maxSizeMb = 5,
-    allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
-  } = options;
+): {isValid: boolean; error: string | null} {
+  const {maxSizeMb = 5, allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']} =
+    options;
 
   if (!allowedTypes.includes(file.type)) {
     return {

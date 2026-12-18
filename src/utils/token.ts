@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import {ref} from 'vue';
 
 /**
  * Access-токен живёт только в памяти.
@@ -24,5 +24,5 @@ export const tokenStorage = {
 
 // Миграция: до перехода на cookie-модель токены лежали в localStorage.
 // Убираем следы, иначе старый refresh остался бы доступен скриптам.
-localStorage.removeItem("access_token");
-localStorage.removeItem("refresh_token");
+localStorage.removeItem('access_token');
+localStorage.removeItem('refresh_token');

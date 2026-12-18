@@ -1,28 +1,22 @@
-import apiClient from "./client";
-import type { LoginDto, RegisterDto, AuthResponse } from "@/types/auth.types";
-import type {
-  ChangePasswordFormValues,
-  ForgotPasswordFormValues,
-} from "@/validation/auth.schema";
+import apiClient from './client';
+import type {LoginDto, RegisterDto, AuthResponse} from '@/types/auth.types';
+import type {ChangePasswordFormValues, ForgotPasswordFormValues} from '@/validation/auth.schema';
 
-export type ChangePasswordPayload = Omit<
-  ChangePasswordFormValues,
-  "confirmPassword"
->;
+export type ChangePasswordPayload = Omit<ChangePasswordFormValues, 'confirmPassword'>;
 
 export const authApi = {
   login: async (dto: LoginDto): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>("/auth/login", dto);
+    const response = await apiClient.post<AuthResponse>('/auth/login', dto);
     return response.data;
   },
 
   register: async (dto: RegisterDto): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>("/auth/register", dto);
+    const response = await apiClient.post<AuthResponse>('/auth/register', dto);
     return response.data;
   },
 
   logout: async (): Promise<void> => {
-    await apiClient.post("/auth/logout");
+    await apiClient.post('/auth/logout');
   },
 
   /**
@@ -30,7 +24,7 @@ export const authApi = {
    * тело не нужно — withCredentials выставлен в клиенте.
    */
   refresh: async (): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>("/auth/refresh");
+    const response = await apiClient.post<AuthResponse>('/auth/refresh');
     return response.data;
   },
 
@@ -41,7 +35,7 @@ export const authApi = {
   }> => {
     const response = await apiClient.post<{
       message: string;
-    }>("/auth/forgot-password", dto);
+    }>('/auth/forgot-password', dto);
     return response.data;
   },
 
@@ -53,7 +47,7 @@ export const authApi = {
   }> => {
     const response = await apiClient.post<{
       message: string;
-    }>("/auth/reset-password", {
+    }>('/auth/reset-password', {
       token,
       newPassword,
     });
@@ -61,6 +55,6 @@ export const authApi = {
   },
 
   changePassword: async (dto: ChangePasswordPayload): Promise<void> => {
-    await apiClient.post("/auth/change-password", dto);
+    await apiClient.post('/auth/change-password', dto);
   },
 };

@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {computed} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
@@ -57,10 +54,7 @@ const handleLogout = async () => {
     <!-- Шапка сайта -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <RouterLink
-          to="/"
-          class="text-xl font-bold text-orange-600 flex items-center gap-2"
-        >
+        <RouterLink to="/" class="text-xl font-bold text-orange-600 flex items-center gap-2">
           <font-awesome-icon :icon="['fas', 'utensils']" />
           <span>RecipeBlog</span>
         </RouterLink>
@@ -87,7 +81,9 @@ const handleLogout = async () => {
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
         <!-- Боковое меню (Sidebar) -->
-        <aside class="md:col-span-1 bg-white p-4 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+        <aside
+          class="md:col-span-1 bg-white p-4 rounded-2xl shadow-sm border border-gray-200 space-y-4"
+        >
           <!-- Карточка пользователя в сайдбаре -->
           <div class="flex items-center gap-3 p-2 border-b border-gray-100 pb-4">
             <img
@@ -95,14 +91,12 @@ const handleLogout = async () => {
               :src="user.profile.avatarUrl"
               :alt="user.profile.username || 'Аватар'"
               class="w-11 h-11 rounded-full object-cover ring-1 ring-gray-200 shrink-0"
-            >
+            />
             <div
               v-else
               class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0"
             >
-              {{
-                (user?.profile?.username || user?.email || 'U')[0].toUpperCase()
-              }}
+              {{ (user?.profile?.username || user?.email || 'U')[0].toUpperCase() }}
             </div>
 
             <div class="min-w-0">
@@ -124,17 +118,16 @@ const handleLogout = async () => {
               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-orange-600 transition"
               active-class="bg-orange-50 text-orange-600 font-semibold"
             >
-              <font-awesome-icon
-                :icon="item.icon"
-                class="w-4 h-4"
-              />
+              <font-awesome-icon :icon="item.icon" class="w-4 h-4" />
               <span>{{ item.name }}</span>
             </RouterLink>
           </nav>
         </aside>
 
         <!-- Рабочая область страницы кабинета -->
-        <main class="md:col-span-3 bg-white p-6 rounded-2xl shadow-sm border border-gray-200 min-h-[500px]">
+        <main
+          class="md:col-span-3 bg-white p-6 rounded-2xl shadow-sm border border-gray-200 min-h-[500px]"
+        >
           <slot />
         </main>
       </div>
@@ -142,9 +135,7 @@ const handleLogout = async () => {
 
     <!-- Футер -->
     <footer class="bg-white border-t border-gray-200 py-6 text-center text-sm text-gray-500">
-      <div class="max-w-7xl mx-auto px-4">
-        &copy; 2026 RecipeBlog. Все права защищены.
-      </div>
+      <div class="max-w-7xl mx-auto px-4">&copy; 2026 RecipeBlog. Все права защищены.</div>
     </footer>
   </div>
 </template>

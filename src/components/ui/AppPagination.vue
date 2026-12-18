@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {computed} from 'vue';
 
 interface Props {
@@ -42,16 +39,16 @@ const paginationRange = computed<(number | string)[]>(() => {
   if (shouldShowLeftDots && !shouldShowRightDots) {
     const rightItemCount = 3 + 2 * props.siblingCount;
     const rightRange = Array.from(
-        {length: rightItemCount},
-        (_, i) => props.totalPages - rightItemCount + i + 1,
+      {length: rightItemCount},
+      (_, i) => props.totalPages - rightItemCount + i + 1,
     );
     return [firstPageIndex, '...', ...rightRange];
   }
 
   if (shouldShowLeftDots && shouldShowRightDots) {
     const middleRange = Array.from(
-        {length: rightSiblingIndex - leftSiblingIndex + 1},
-        (_, i) => leftSiblingIndex + i,
+      {length: rightSiblingIndex - leftSiblingIndex + 1},
+      (_, i) => leftSiblingIndex + i,
     );
     return [firstPageIndex, '...', ...middleRange, '...', lastPageIndex];
   }
@@ -81,17 +78,11 @@ const setPage = (page: number) => {
       aria-label="Предыдущая страница"
       @click="setPage(currentPage - 1)"
     >
-      <font-awesome-icon
-        :icon="['fas', 'chevron-left']"
-        class="w-3.5 h-3.5"
-      />
+      <font-awesome-icon :icon="['fas', 'chevron-left']" class="w-3.5 h-3.5" />
     </button>
 
     <!-- Номера страниц и разделители -->
-    <template
-      v-for="(page, index) in paginationRange"
-      :key="index"
-    >
+    <template v-for="(page, index) in paginationRange" :key="index">
       <span
         v-if="page === '...'"
         class="w-9 h-9 flex items-center justify-center text-gray-400 text-sm"
@@ -123,10 +114,7 @@ const setPage = (page: number) => {
       aria-label="Следующая страница"
       @click="setPage(currentPage + 1)"
     >
-      <font-awesome-icon
-        :icon="['fas', 'chevron-right']"
-        class="w-3.5 h-3.5"
-      />
+      <font-awesome-icon :icon="['fas', 'chevron-right']" class="w-3.5 h-3.5" />
     </button>
   </nav>
 </template>

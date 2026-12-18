@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {ref, onMounted, watch} from 'vue';
 import {recipesApi} from '@/api/recipes.api';
 import type {RecipeSummary} from '@/types/recipe';
@@ -32,11 +29,10 @@ watch(() => props.recipeId, loadSimilar);
 </script>
 
 <template>
-  <section
-    v-if="isLoading || similarRecipes.length > 0"
-    class="flex flex-col gap-6"
-  >
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+  <section v-if="isLoading || similarRecipes.length > 0" class="flex flex-col gap-6">
+    <div
+      class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800"
+    >
       <div>
         <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">
           Вам также может понравиться
@@ -48,10 +44,7 @@ watch(() => props.recipeId, loadSimilar);
     </div>
 
     <!-- Скелетон загрузки -->
-    <div
-      v-if="isLoading"
-      class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-    >
+    <div v-if="isLoading" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="i in 3"
         :key="i"
@@ -64,15 +57,8 @@ watch(() => props.recipeId, loadSimilar);
     </div>
 
     <!-- Сетка похожих рецептов -->
-    <div
-      v-else
-      class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-    >
-      <RecipeCard
-        v-for="item in similarRecipes"
-        :key="item.id"
-        :recipe="item"
-      />
+    <div v-else class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <RecipeCard v-for="item in similarRecipes" :key="item.id" :recipe="item" />
     </div>
   </section>
 </template>

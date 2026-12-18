@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {ref, computed, onMounted, onUnmounted} from 'vue';
 
 interface Props {
@@ -81,17 +78,14 @@ onUnmounted(() => {
         class="h-full w-full cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         @click="isLightboxOpen = true"
         @error="handleImageError(activeIndex)"
-      >
+      />
 
       <!-- Fallback заглушка при отсутствии фото -->
       <div
         v-else
         class="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-slate-800 dark:to-slate-900 dark:text-slate-600"
       >
-        <font-awesome-icon
-          icon="utensils"
-          class="text-5xl"
-        />
+        <font-awesome-icon icon="utensils" class="text-5xl" />
         <span class="text-sm font-medium">Фото рецепта отсутствует</span>
       </div>
 
@@ -103,10 +97,7 @@ onUnmounted(() => {
           class="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/70 focus:outline-none"
           @click.stop="prevImage"
         >
-          <font-awesome-icon
-            icon="chevron-left"
-            class="text-sm"
-          />
+          <font-awesome-icon icon="chevron-left" class="text-sm" />
         </button>
 
         <button
@@ -115,23 +106,16 @@ onUnmounted(() => {
           class="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-all hover:bg-black/70 focus:outline-none"
           @click.stop="nextImage"
         >
-          <font-awesome-icon
-            icon="chevron-right"
-            class="text-sm"
-          />
+          <font-awesome-icon icon="chevron-right" class="text-sm" />
         </button>
       </template>
 
       <!-- Бейдж счетчика фото и кнопка полноэкранного режима -->
-      <div
-        v-if="allImages.length > 0"
-        class="absolute bottom-4 right-4 flex items-center gap-2"
-      >
-        <div class="rounded-xl bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-          <font-awesome-icon
-            icon="camera"
-            class="mr-1.5"
-          />
+      <div v-if="allImages.length > 0" class="absolute bottom-4 right-4 flex items-center gap-2">
+        <div
+          class="rounded-xl bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
+        >
+          <font-awesome-icon icon="camera" class="mr-1.5" />
           <span>{{ activeIndex + 1 }} / {{ allImages.length }}</span>
         </div>
         <button
@@ -140,10 +124,7 @@ onUnmounted(() => {
           class="flex h-8 w-8 items-center justify-center rounded-xl bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black/80 focus:outline-none"
           @click="isLightboxOpen = true"
         >
-          <font-awesome-icon
-            icon="expand"
-            class="text-xs"
-          />
+          <font-awesome-icon icon="expand" class="text-xs" />
         </button>
       </div>
     </div>
@@ -172,15 +153,12 @@ onUnmounted(() => {
           :alt="`Миниатюра ${idx + 1}`"
           class="h-full w-full object-cover"
           @error="handleImageError(idx)"
-        >
+        />
         <span
           v-else
           class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-400 dark:bg-slate-800"
         >
-          <font-awesome-icon
-            icon="image"
-            class="text-sm"
-          />
+          <font-awesome-icon icon="image" class="text-sm" />
         </span>
       </button>
     </div>
@@ -199,10 +177,7 @@ onUnmounted(() => {
           aria-label="Закрыть полноэкранный режим"
           @click="isLightboxOpen = false"
         >
-          <font-awesome-icon
-            icon="xmark"
-            class="text-xl"
-          />
+          <font-awesome-icon icon="xmark" class="text-xl" />
         </button>
 
         <!-- Стрелки навигации в лайтбоксе -->
@@ -213,10 +188,7 @@ onUnmounted(() => {
             aria-label="Предыдущее фото"
             @click.stop="prevImage"
           >
-            <font-awesome-icon
-              icon="chevron-left"
-              class="text-lg"
-            />
+            <font-awesome-icon icon="chevron-left" class="text-lg" />
           </button>
 
           <button
@@ -225,23 +197,17 @@ onUnmounted(() => {
             aria-label="Следующее фото"
             @click.stop="nextImage"
           >
-            <font-awesome-icon
-              icon="chevron-right"
-              class="text-lg"
-            />
+            <font-awesome-icon icon="chevron-right" class="text-lg" />
           </button>
         </template>
 
         <!-- Полноразмерное изображение -->
-        <div
-          class="relative max-h-[90vh] max-w-[90vw]"
-          @click.stop
-        >
+        <div class="relative max-h-[90vh] max-w-[90vw]" @click.stop>
           <img
             :src="currentImage"
             :alt="title"
             class="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl"
-          >
+          />
           <div class="mt-3 text-center text-sm font-medium text-white/80">
             {{ activeIndex + 1 }} / {{ allImages.length }}
           </div>

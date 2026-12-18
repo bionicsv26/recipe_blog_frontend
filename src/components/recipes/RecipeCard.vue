@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
-import { useAbility } from '@casl/vue';
-import { Action, subject } from '@/plugins/casl';
-import type { RecipeSummary, RecipeDifficulty } from '@/types/recipe';
+import {computed, ref} from 'vue';
+import {RouterLink, useRouter} from 'vue-router';
+import {useAbility} from '@casl/vue';
+import {Action, subject} from '@/plugins/casl';
+import type {RecipeSummary, RecipeDifficulty} from '@/types/recipe';
 
 const props = defineProps<{
   recipe: RecipeSummary;
@@ -73,7 +73,7 @@ const difficultyConfig = computed<{
   label: string;
   badgeClass: string;
 }>(() => {
-  const map: Record<RecipeDifficulty, { label: string; badgeClass: string }> = {
+  const map: Record<RecipeDifficulty, {label: string; badgeClass: string}> = {
     EASY: {
       label: 'Легко',
       badgeClass:
@@ -116,17 +116,14 @@ const formattedRating = computed(() => {
         loading="lazy"
         class="h-full w-full object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
         @error="imageError = true"
-      >
+      />
 
       <!-- Fallback заглушка при отсутствии фото или ошибке сети -->
       <div
         v-else
         class="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-slate-800 dark:to-slate-900 dark:text-slate-600"
       >
-        <font-awesome-icon
-          :icon="['fas', 'utensils']"
-          class="text-3xl"
-        />
+        <font-awesome-icon :icon="['fas', 'utensils']" class="text-3xl" />
         <span class="text-xs font-medium">Нет фото</span>
       </div>
 
@@ -134,15 +131,9 @@ const formattedRating = computed(() => {
       <div
         class="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md"
       >
-        <font-awesome-icon
-          :icon="['fas', 'star']"
-          class="text-amber-400"
-        />
+        <font-awesome-icon :icon="['fas', 'star']" class="text-amber-400" />
         <span>{{ formattedRating }}</span>
-        <span
-          v-if="recipe.ratingsCount > 0"
-          class="text-[10px] font-normal text-white/70"
-        >
+        <span v-if="recipe.ratingsCount > 0" class="text-[10px] font-normal text-white/70">
           ({{ recipe.ratingsCount }})
         </span>
       </div>
@@ -160,10 +151,7 @@ const formattedRating = computed(() => {
           aria-label="Редактировать рецепт"
           @click="handleEdit"
         >
-          <font-awesome-icon
-            :icon="['fas', 'pen']"
-            class="text-[11px]"
-          />
+          <font-awesome-icon :icon="['fas', 'pen']" class="text-[11px]" />
         </button>
 
         <button
@@ -174,10 +162,7 @@ const formattedRating = computed(() => {
           aria-label="Удалить рецепт"
           @click="handleDelete"
         >
-          <font-awesome-icon
-            :icon="['fas', 'trash']"
-            class="text-[11px]"
-          />
+          <font-awesome-icon :icon="['fas', 'trash']" class="text-[11px]" />
         </button>
       </div>
 
@@ -205,10 +190,7 @@ const formattedRating = computed(() => {
           class="inline-flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400"
           title="Общее время приготовления"
         >
-          <font-awesome-icon
-            :icon="['fas', 'clock']"
-            class="text-slate-400 dark:text-slate-500"
-          />
+          <font-awesome-icon :icon="['fas', 'clock']" class="text-slate-400 dark:text-slate-500" />
           {{ totalTime }}
         </span>
       </div>
@@ -231,7 +213,9 @@ const formattedRating = computed(() => {
       </p>
 
       <!-- Нижний блок (Автор и просмотры) -->
-      <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80">
+      <div
+        class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80"
+      >
         <!-- Автор -->
         <div class="flex items-center gap-2">
           <img
@@ -239,16 +223,16 @@ const formattedRating = computed(() => {
             :src="recipe.author.profile.avatarUrl"
             :alt="recipe.author?.profile?.username || 'Автор'"
             class="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-          >
+          />
           <div
             v-else
             class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300"
           >
-            {{
-              recipe.author?.profile?.username?.charAt(0).toUpperCase() || 'U'
-            }}
+            {{ recipe.author?.profile?.username?.charAt(0).toUpperCase() || 'U' }}
           </div>
-          <span class="max-w-[120px] truncate text-xs font-medium text-slate-700 dark:text-slate-300">
+          <span
+            class="max-w-[120px] truncate text-xs font-medium text-slate-700 dark:text-slate-300"
+          >
             {{ recipe.author?.profile?.username || 'Аноним' }}
           </span>
         </div>

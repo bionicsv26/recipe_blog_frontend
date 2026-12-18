@@ -1,20 +1,20 @@
-import { defineStore } from "pinia";
-import { ref, computed } from "vue";
-import { jwtDecode } from "jwt-decode";
-import { authApi } from "@/api/auth.api";
-import { userApi } from "@/api/user.api";
-import { accessToken, tokenStorage } from "@/utils/token";
-import { router } from "@/router";
-import { ability, defineRulesFor } from "@/plugins/casl";
+import {defineStore} from 'pinia';
+import {ref, computed} from 'vue';
+import {jwtDecode} from 'jwt-decode';
+import {authApi} from '@/api/auth.api';
+import {userApi} from '@/api/user.api';
+import {accessToken, tokenStorage} from '@/utils/token';
+import {router} from '@/router';
+import {ability, defineRulesFor} from '@/plugins/casl';
 import {
   Role,
   type UserProfile,
   type JwtPayload,
   type LoginDto,
   type RegisterDto,
-} from "@/types/auth.types";
+} from '@/types/auth.types';
 
-export const useAuthStore = defineStore("auth", () => {
+export const useAuthStore = defineStore('auth', () => {
   // State
   const user = ref<UserProfile | null>(null);
   const isLoading = ref<boolean>(false);
@@ -38,8 +38,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   const isAdmin = computed<boolean>(() => currentRole.value === Role.ADMIN);
   const isModerator = computed<boolean>(
-    () =>
-      currentRole.value === Role.ADMIN || currentRole.value === Role.MODERATOR,
+    () => currentRole.value === Role.ADMIN || currentRole.value === Role.MODERATOR,
   );
   const isChef = computed<boolean>(
     () =>
@@ -49,8 +48,8 @@ export const useAuthStore = defineStore("auth", () => {
   );
 
   const displayName = computed<string>(() => {
-    if (!user.value) return "";
-    return user.value.profile?.username || user.value.email.split("@")[0];
+    if (!user.value) return '';
+    return user.value.profile?.username || user.value.email.split('@')[0];
   });
 
   const avatarUrl = computed<string | null>(() => {
@@ -68,7 +67,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   const syncCaslRules = (userData: UserProfile | null) => {
     if (userData) {
-      ability.update(defineRulesFor({ id: userData.id, role: userData.role }));
+      ability.update(defineRulesFor({id: userData.id, role: userData.role}));
     } else {
       ability.update(defineRulesFor(null));
     }
@@ -124,7 +123,7 @@ export const useAuthStore = defineStore("auth", () => {
       accessToken.value = null;
       tokenStorage.clearTokens();
       syncCaslRules(null);
-      router.push({ name: "login" });
+      router.push({name: 'login'});
     }
   };
 

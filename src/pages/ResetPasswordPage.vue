@@ -1,15 +1,10 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {computed, reactive, ref} from 'vue';
 import {RouterLink, useRoute} from 'vue-router';
 import {authApi} from '@/api/auth.api';
-import {
-  resetPasswordSchema,
-  type ResetPasswordFormValues
-} from '@/validation/auth.schema';
+import {resetPasswordSchema, type ResetPasswordFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
+import {getErrorMessage, getErrorStatus} from '@/api/error';
 
 const route = useRoute();
 const token = computed(() => (route.query.token as string) || '');
@@ -58,15 +53,14 @@ const handleResetPassword = async () => {
   try {
     await authApi.resetPassword(token.value, result.data.password);
     isSuccess.value = true;
-  } catch (err: any) {
-    if (err.response?.status === 400 || err.response?.status === 404) {
+  } catch (err: unknown) {
+    if (getErrorStatus(err) === 400 || getErrorStatus(err) === 404) {
       serverError.value = 'Ссылка для сброса пароля недействительна или истек срок ее действия';
-    } else if (err.response?.data?.message) {
-      serverError.value = Array.isArray(err.response.data.message)
-          ? err.response.data.message[0]
-          : err.response.data.message;
     } else {
-      serverError.value = 'Не удалось обновить пароль. Попробуйте запросить ссылку повторно.';
+      serverError.value = getErrorMessage(
+        err,
+        'Не удалось обновить пароль. Попробуйте запросить ссылку повторно.',
+      );
     }
   } finally {
     isLoading.value = false;
@@ -77,54 +71,41 @@ const handleResetPassword = async () => {
 <template>
   <div>
     <!-- Экран успешной смены пароля -->
-    <div
-      v-if="isSuccess"
-      class="text-center py-4 space-y-4"
-    >
-      <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+    <div v-if="isSuccess" class="text-center py-4 space-y-4">
+      <div
+        class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-2xl"
+      >
         <font-awesome-icon :icon="['fas', 'circle-check']" />
       </div>
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900">
-          Пароль
-          обновлен
-        </h1>
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Пароль обновлен</h1>
         <p class="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
           Ваш новый пароль успешно сохранен. Теперь вы можете войти в аккаунт.
         </p>
       </div>
       <div class="pt-4">
         <RouterLink to="/auth/login">
-          <AppButton full-width>
-            Перейти ко входу
-          </AppButton>
+          <AppButton full-width> Перейти ко входу </AppButton>
         </RouterLink>
       </div>
     </div>
 
     <!-- Предупреждение об отсутствии токена в URL -->
-    <div
-      v-else-if="!token"
-      class="text-center py-4 space-y-4"
-    >
-      <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+    <div v-else-if="!token" class="text-center py-4 space-y-4">
+      <div
+        class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl"
+      >
         <font-awesome-icon :icon="['fas', 'link-slash']" />
       </div>
       <div>
-        <h1 class="text-xl font-bold tracking-tight text-gray-900">
-          Неверная
-          ссылка
-        </h1>
+        <h1 class="text-xl font-bold tracking-tight text-gray-900">Неверная ссылка</h1>
         <p class="text-sm text-gray-500 mt-2 max-w-sm mx-auto">
-          В ссылке отсутствует токен безопасности. Пожалуйста, запросите
-          восстановление заново.
+          В ссылке отсутствует токен безопасности. Пожалуйста, запросите восстановление заново.
         </p>
       </div>
       <div class="pt-4 flex flex-col gap-2">
         <RouterLink to="/auth/forgot-password">
-          <AppButton full-width>
-            Запросить новую ссылку
-          </AppButton>
+          <AppButton full-width> Запросить новую ссылку </AppButton>
         </RouterLink>
         <RouterLink
           to="/auth/login"
@@ -138,10 +119,7 @@ const handleResetPassword = async () => {
     <!-- Форма создания нового пароля -->
     <template v-else>
       <div class="mb-6 text-center">
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900">
-          Новый
-          пароль
-        </h1>
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Новый пароль</h1>
         <p class="text-sm text-gray-500 mt-1">
           Придумайте надежный пароль для вашей учетной записи
         </p>
@@ -151,18 +129,11 @@ const handleResetPassword = async () => {
         v-if="serverError"
         class="mb-5 p-3.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2"
       >
-        <font-awesome-icon
-          :icon="['fas', 'circle-exclamation']"
-          class="text-red-500 mt-0.5"
-        />
+        <font-awesome-icon :icon="['fas', 'circle-exclamation']" class="text-red-500 mt-0.5" />
         <span>{{ serverError }}</span>
       </div>
 
-      <form
-        class="space-y-4"
-        novalidate
-        @submit.prevent="handleResetPassword"
-      >
+      <form class="space-y-4" novalidate @submit.prevent="handleResetPassword">
         <AppInput
           v-model="form.password"
           label="Новый пароль"
@@ -200,12 +171,7 @@ const handleResetPassword = async () => {
         />
 
         <div class="pt-2">
-          <AppButton
-            type="submit"
-            full-width
-            :loading="isLoading"
-            :disabled="isLoading"
-          >
+          <AppButton type="submit" full-width :loading="isLoading" :disabled="isLoading">
             Сохранить пароль
           </AppButton>
         </div>

@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import type {RecipeSummary} from '@/types/recipe';
 import RecipeCard from './RecipeCard.vue';
 
@@ -73,11 +70,7 @@ const emit = defineEmits<{
       v-else-if="recipes.length > 0"
       class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
-      <RecipeCard
-        v-for="recipe in recipes"
-        :key="recipe.id"
-        :recipe="recipe"
-      />
+      <RecipeCard v-for="recipe in recipes" :key="recipe.id" :recipe="recipe" />
     </div>
 
     <!-- 3. Состояние пустого списка (Empty State) -->
@@ -88,10 +81,7 @@ const emit = defineEmits<{
       <div
         class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"
       >
-        <font-awesome-icon
-          icon="magnifying-glass"
-          class="text-2xl"
-        />
+        <font-awesome-icon icon="magnifying-glass" class="text-2xl" />
       </div>
 
       <h3 class="mb-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
@@ -106,10 +96,7 @@ const emit = defineEmits<{
         }}
       </p>
 
-      <div
-        v-if="hasActiveFilters"
-        class="mt-6"
-      >
+      <div v-if="hasActiveFilters" class="mt-6">
         <button
           type="button"
           class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"

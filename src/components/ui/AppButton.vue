@@ -1,7 +1,4 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {computed} from 'vue';
 
 interface Props {
@@ -56,11 +53,7 @@ const sizeClasses = computed(() => {
     :type="type"
     :disabled="disabled || loading"
     class="inline-flex items-center justify-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none"
-    :class="[
-      variantClasses,
-      sizeClasses,
-      fullWidth ? 'w-full' : '',
-    ]"
+    :class="[variantClasses, sizeClasses, fullWidth ? 'w-full' : '']"
   >
     <!-- Спиннер загрузки -->
     <svg
@@ -70,14 +63,7 @@ const sizeClasses = computed(() => {
       fill="none"
       viewBox="0 0 24 24"
     >
-      <circle
-        class="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        stroke-width="4"
-      />
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
       <path
         class="opacity-75"
         fill="currentColor"

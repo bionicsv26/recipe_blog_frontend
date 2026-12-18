@@ -1,6 +1,6 @@
-import type { App } from "vue";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import type {App} from 'vue';
+import {library} from '@fortawesome/fontawesome-svg-core';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {
   faArrowLeft,
   faArrowRight,
@@ -48,7 +48,7 @@ import {
   faUsers,
   faUtensils,
   faXmark,
-} from "@fortawesome/free-solid-svg-icons";
+} from '@fortawesome/free-solid-svg-icons';
 
 /**
  * Только реально используемые иконки.
@@ -109,5 +109,5 @@ export const setupFontAwesome = (app: App): void => {
     faXmark,
   );
 
-  app.component("FontAwesomeIcon", FontAwesomeIcon);
+  app.component('FontAwesomeIcon', FontAwesomeIcon);
 };

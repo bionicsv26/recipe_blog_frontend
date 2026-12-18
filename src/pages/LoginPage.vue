@@ -1,12 +1,10 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {reactive, ref} from 'vue';
 import {RouterLink, useRoute, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {loginSchema, type LoginFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
+import {getErrorMessage, getErrorStatus} from '@/api/error';
 
 const router = useRouter();
 const route = useRoute();
@@ -52,15 +50,14 @@ const handleLogin = async () => {
 
     const redirectPath = (route.query.redirect as string) || '/';
     router.push(redirectPath);
-  } catch (err: any) {
-    if (err.response?.status === 401) {
+  } catch (err: unknown) {
+    if (getErrorStatus(err) === 401) {
       serverError.value = 'Неверный email или пароль';
-    } else if (err.response?.data?.message) {
-      serverError.value = Array.isArray(err.response.data.message)
-          ? err.response.data.message[0]
-          : err.response.data.message;
     } else {
-      serverError.value = 'Не удалось войти в аккаунт. Проверьте подключение к сети.';
+      serverError.value = getErrorMessage(
+        err,
+        'Не удалось войти в аккаунт. Проверьте подключение к сети.',
+      );
     }
   }
 };
@@ -69,10 +66,7 @@ const handleLogin = async () => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900">
-        Вход в
-        аккаунт
-      </h1>
+      <h1 class="text-2xl font-bold tracking-tight text-gray-900">Вход в аккаунт</h1>
       <p class="text-sm text-gray-500 mt-1">
         Введите учетные данные для доступа к вашим рецептам и закладкам
       </p>
@@ -90,11 +84,7 @@ const handleLogin = async () => {
       <span>{{ serverError }}</span>
     </div>
 
-    <form
-      class="space-y-4"
-      novalidate
-      @submit.prevent="handleLogin"
-    >
+    <form class="space-y-4" novalidate @submit.prevent="handleLogin">
       <AppInput
         v-model="form.email"
         label="Электронная почта"

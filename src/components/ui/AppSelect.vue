@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import {useId} from 'vue';
 
 export interface SelectOption {
   label: string;
@@ -21,7 +21,7 @@ withDefaults(defineProps<Props>(), {
   required: false,
 });
 
-const model = defineModel<string | number>({ default: '' });
+const model = defineModel<string | number>({default: ''});
 const selectId = useId();
 </script>
 
@@ -34,10 +34,7 @@ const selectId = useId();
     >
       <span>
         {{ label }}
-        <span
-          v-if="required"
-          class="text-orange-600 ml-0.5"
-        >*</span>
+        <span v-if="required" class="text-orange-600 ml-0.5">*</span>
       </span>
     </label>
 
@@ -54,36 +51,22 @@ const selectId = useId();
             : 'border-gray-300 focus:border-orange-500 focus:ring-orange-200',
         ]"
       >
-        <option
-          v-if="placeholder"
-          value=""
-          disabled
-          selected
-        >
+        <option v-if="placeholder" value="" disabled selected>
           {{ placeholder }}
         </option>
-        <option
-          v-for="opt in options"
-          :key="opt.value"
-          :value="opt.value"
-          :disabled="opt.disabled"
-        >
+        <option v-for="opt in options" :key="opt.value" :value="opt.value" :disabled="opt.disabled">
           {{ opt.label }}
         </option>
       </select>
 
-      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400">
-        <font-awesome-icon
-          :icon="['fas', 'chevron-down']"
-          class="w-3 h-3"
-        />
+      <div
+        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400"
+      >
+        <font-awesome-icon :icon="['fas', 'chevron-down']" class="w-3 h-3" />
       </div>
     </div>
 
-    <p
-      v-if="error"
-      class="text-xs text-red-600"
-    >
+    <p v-if="error" class="text-xs text-red-600">
       {{ error }}
     </p>
   </div>

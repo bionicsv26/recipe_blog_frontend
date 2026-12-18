@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
-import { useRoute, useRouter, RouterLink } from 'vue-router';
-import { useAbility } from '@casl/vue';
-import { useAuthStore } from '@/stores/auth.store';
-import { useFavoritesStore } from '@/stores/favorites.store';
-import { recipesApi } from '@/api/recipes.api';
-import { Action, subject } from '@/plugins/casl';
+import {ref, onMounted, onUnmounted, computed, watch} from 'vue';
+import {useRoute, useRouter, RouterLink} from 'vue-router';
+import {useAbility} from '@casl/vue';
+import {useAuthStore} from '@/stores/auth.store';
+import {useFavoritesStore} from '@/stores/favorites.store';
+import {recipesApi} from '@/api/recipes.api';
+import {Action, subject} from '@/plugins/casl';
 import RecipeHero from '@/components/recipes/RecipeHero.vue';
 import RecipeGallery from '@/components/recipes/RecipeGallery.vue';
 import RecipeIngredients from '@/components/recipes/RecipeIngredients.vue';
@@ -13,7 +13,8 @@ import RecipeSteps from '@/components/recipes/RecipeSteps.vue';
 import RecipeAuthorCard from '@/components/recipes/RecipeAuthorCard.vue';
 import SimilarRecipes from '@/components/recipes/SimilarRecipes.vue';
 import RecipeReviews from '@/components/reviews/RecipeReviews.vue';
-import type { RecipeDetail } from '@/types/recipe';
+import type {RecipeDetail} from '@/types/recipe';
+import {getErrorMessage, getErrorStatus} from '@/api/error';
 
 const route = useRoute();
 const router = useRouter();
@@ -77,13 +78,13 @@ async function loadRecipe(slug: string) {
     if (authStore.isAuthenticated) {
       await favoritesStore.checkFavoriteStatus(data.id);
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     if (currentRequestSlug !== slug) return;
 
-    if (err.response?.status === 404) {
+    if (getErrorStatus(err) === 404) {
       error.value = 'Рецепт не найден или был удален.';
     } else {
-      error.value = err.response?.data?.message || 'Ошибка при загрузке рецепта.';
+      error.value = getErrorMessage(err, 'Ошибка при загрузке рецепта.');
     }
     recipe.value = null;
   } finally {
@@ -95,7 +96,7 @@ async function loadRecipe(slug: string) {
 
 async function handleToggleFavorite() {
   if (!authStore.isAuthenticated) {
-    router.push({ name: 'login', query: { redirect: route.fullPath } });
+    router.push({name: 'login', query: {redirect: route.fullPath}});
     return;
   }
 
@@ -108,10 +109,7 @@ async function handleToggleFavorite() {
   }
 }
 
-async function handleReviewAdded(stats?: {
-  averageRating: number;
-  ratingsCount: number
-}) {
+async function handleReviewAdded(stats?: {averageRating: number; ratingsCount: number}) {
   if (!recipe.value) return;
 
   if (stats) {
@@ -125,17 +123,15 @@ async function handleReviewAdded(stats?: {
 async function handleDeleteRecipe() {
   if (!recipe.value) return;
 
-  const confirmed = window.confirm(
-    'Вы уверены, что хотите безвозвратно удалить этот рецепт?',
-  );
+  const confirmed = window.confirm('Вы уверены, что хотите безвозвратно удалить этот рецепт?');
   if (!confirmed) return;
 
   isDeleting.value = true;
   try {
     await recipesApi.deleteRecipe(recipe.value.id);
-    router.push({ path: '/recipes', query: { deleted: 'true' } });
-  } catch (err: any) {
-    alert(err.response?.data?.message || 'Не удалось удалить рецепт');
+    router.push({path: '/recipes', query: {deleted: 'true'}});
+  } catch (err: unknown) {
+    alert(getErrorMessage(err, 'Не удалось удалить рецепт'));
   } finally {
     isDeleting.value = false;
   }
@@ -156,7 +152,7 @@ watch(
   () => route.params.slug,
   (newSlug) => {
     if (newSlug && typeof newSlug === 'string') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({top: 0, behavior: 'smooth'});
       loadRecipe(newSlug);
     }
   },
@@ -167,10 +163,7 @@ watch(
   <div class="min-h-screen bg-slate-50 py-8 dark:bg-slate-950">
     <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
       <!-- 1. Скелетон загрузки -->
-      <div
-        v-if="isLoading"
-        class="flex flex-col gap-8 animate-pulse"
-      >
+      <div v-if="isLoading" class="flex flex-col gap-8 animate-pulse">
         <div class="flex flex-col gap-4">
           <div class="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800" />
           <div class="h-10 w-3/4 rounded-xl bg-slate-200 dark:bg-slate-800" />
@@ -179,11 +172,7 @@ watch(
         </div>
 
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div
-            v-for="i in 4"
-            :key="i"
-            class="h-20 rounded-2xl bg-slate-200 dark:bg-slate-800"
-          />
+          <div v-for="i in 4" :key="i" class="h-20 rounded-2xl bg-slate-200 dark:bg-slate-800" />
         </div>
 
         <div class="h-64 rounded-3xl bg-slate-200 dark:bg-slate-800" />
@@ -198,10 +187,7 @@ watch(
         <div
           class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"
         >
-          <font-awesome-icon
-            :icon="['fas', 'triangle-exclamation']"
-            class="text-2xl"
-          />
+          <font-awesome-icon :icon="['fas', 'triangle-exclamation']" class="text-2xl" />
         </div>
         <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">
           {{ error || 'Не удалось загрузить данные' }}
@@ -219,16 +205,15 @@ watch(
       </div>
 
       <!-- 3. Основной контент страницы рецепта -->
-      <main
-        v-else
-        class="flex flex-col gap-10"
-      >
+      <main v-else class="flex flex-col gap-10">
         <!-- Панель управления через CASL -->
         <div
           v-if="canEditRecipe || canDeleteRecipe"
           class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
         >
-          <div class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+          <div
+            class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300"
+          >
             <font-awesome-icon :icon="['fas', 'shield-halved']" />
             <span>Управление рецептом</span>
           </div>
@@ -252,7 +237,7 @@ watch(
             >
               <font-awesome-icon
                 :icon="isDeleting ? ['fas', 'spinner'] : ['fas', 'trash']"
-                :class="{ 'animate-spin': isDeleting }"
+                :class="{'animate-spin': isDeleting}"
               />
               <span>Удалить</span>
             </button>
@@ -271,10 +256,7 @@ watch(
           :title="recipe.title"
         />
 
-        <RecipeIngredients
-          :ingredients="recipe.ingredients"
-          :base-servings="recipe.servings"
-        />
+        <RecipeIngredients :ingredients="recipe.ingredients" :base-servings="recipe.servings" />
 
         <RecipeSteps :steps="recipe.steps" />
 

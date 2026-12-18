@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRecipesStore } from '@/stores/recipes.store';
-import type { RecipeDifficulty, RecipeQueryParams } from '@/types/recipe';
+import {computed} from 'vue';
+import {useRecipesStore} from '@/stores/recipes.store';
+import type {RecipeDifficulty, RecipeQueryParams} from '@/types/recipe';
 
 const store = useRecipesStore();
 
-const difficultyOptions: { label: string; value: RecipeDifficulty | '' }[] = [
-  { label: 'Все', value: '' },
-  { label: 'Легко', value: 'EASY' },
-  { label: 'Средне', value: 'MEDIUM' },
-  { label: 'Сложно', value: 'HARD' },
+const difficultyOptions: {label: string; value: RecipeDifficulty | ''}[] = [
+  {label: 'Все', value: ''},
+  {label: 'Легко', value: 'EASY'},
+  {label: 'Средне', value: 'MEDIUM'},
+  {label: 'Сложно', value: 'HARD'},
 ];
 
-const timeOptions: { label: string; value: number | null }[] = [
-  { label: 'Любое', value: null },
-  { label: 'до 15 мин', value: 15 },
-  { label: 'до 30 мин', value: 30 },
-  { label: 'до 45 мин', value: 45 },
-  { label: 'до 60 мин', value: 60 },
+const timeOptions: {label: string; value: number | null}[] = [
+  {label: 'Любое', value: null},
+  {label: 'до 15 мин', value: 15},
+  {label: 'до 30 мин', value: 30},
+  {label: 'до 45 мин', value: 45},
+  {label: 'до 60 мин', value: 60},
 ];
 
 const sortOptions = [
-  { label: 'Сначала новые', sortBy: 'createdAt', sortOrder: 'desc' },
-  { label: 'Популярные (просмотры)', sortBy: 'popular', sortOrder: 'desc' },
-  { label: 'Высокий рейтинг', sortBy: 'rating', sortOrder: 'desc' },
-  { label: 'Быстрые в приготовлении', sortBy: 'cookTime', sortOrder: 'asc' },
+  {label: 'Сначала новые', sortBy: 'createdAt', sortOrder: 'desc'},
+  {label: 'Популярные (просмотры)', sortBy: 'popular', sortOrder: 'desc'},
+  {label: 'Высокий рейтинг', sortBy: 'rating', sortOrder: 'desc'},
+  {label: 'Быстрые в приготовлении', sortBy: 'cookTime', sortOrder: 'asc'},
 ] as const;
 
 const currentSortValue = computed({
@@ -75,15 +75,12 @@ async function handleReset() {
     class="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
   >
     <!-- Шапка фильтров с кнопкой сброса -->
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+    <div
+      class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800"
+    >
       <div class="flex items-center gap-2">
-        <font-awesome-icon
-          icon="sliders"
-          class="text-slate-400 dark:text-slate-500"
-        />
-        <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">
-          Фильтры
-        </h2>
+        <font-awesome-icon icon="sliders" class="text-slate-400 dark:text-slate-500" />
+        <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Фильтры</h2>
       </div>
 
       <button
@@ -99,7 +96,9 @@ async function handleReset() {
 
     <!-- 1. Сортировка -->
     <div class="flex flex-col gap-2">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <label
+        class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+      >
         Сортировка
       </label>
       <select
@@ -117,20 +116,20 @@ async function handleReset() {
     </div>
 
     <!-- 2. Категории -->
-    <div
-      v-if="store.categories.length > 0"
-      class="flex flex-col gap-2.5"
-    >
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <div v-if="store.categories.length > 0" class="flex flex-col gap-2.5">
+      <label
+        class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+      >
         Категория
       </label>
       <div class="flex flex-wrap gap-1.5">
         <button
           type="button"
           class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all"
-          :class="store.filters.categorySlug === ''
-            ? 'bg-emerald-600 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          :class="
+            store.filters.categorySlug === ''
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
           "
           @click="handleCategorySelect('')"
         >
@@ -141,9 +140,10 @@ async function handleReset() {
           :key="cat.id"
           type="button"
           class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all"
-          :class="store.filters.categorySlug === cat.slug
-            ? 'bg-emerald-600 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          :class="
+            store.filters.categorySlug === cat.slug
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
           "
           @click="handleCategorySelect(cat.slug)"
         >
@@ -154,7 +154,9 @@ async function handleReset() {
 
     <!-- 3. Сложность приготовления -->
     <div class="flex flex-col gap-2.5">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <label
+        class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+      >
         Сложность
       </label>
       <div class="grid grid-cols-4 gap-1.5">
@@ -163,9 +165,10 @@ async function handleReset() {
           :key="diff.value"
           type="button"
           class="rounded-lg py-1.5 text-center text-xs font-medium transition-all"
-          :class="store.filters.difficulty === diff.value
-            ? 'bg-emerald-600 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          :class="
+            store.filters.difficulty === diff.value
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
           "
           @click="handleDifficultySelect(diff.value)"
         >
@@ -176,7 +179,9 @@ async function handleReset() {
 
     <!-- 4. Время готовки -->
     <div class="flex flex-col gap-2.5">
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <label
+        class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+      >
         Время приготовления
       </label>
       <div class="flex flex-wrap gap-1.5">
@@ -185,9 +190,10 @@ async function handleReset() {
           :key="String(time.value)"
           type="button"
           class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all"
-          :class="store.filters.maxTime === time.value
-            ? 'bg-emerald-600 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          :class="
+            store.filters.maxTime === time.value
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
           "
           @click="handleTimeSelect(time.value)"
         >
@@ -197,11 +203,10 @@ async function handleReset() {
     </div>
 
     <!-- 5. Теги -->
-    <div
-      v-if="store.tags.length > 0"
-      class="flex flex-col gap-2.5"
-    >
-      <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <div v-if="store.tags.length > 0" class="flex flex-col gap-2.5">
+      <label
+        class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+      >
         Теги
       </label>
       <p
@@ -216,9 +221,10 @@ async function handleReset() {
           :key="tag.id"
           type="button"
           class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all"
-          :class="store.filters.tagSlugs.includes(tag.slug)
-            ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
-            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+          :class="
+            store.filters.tagSlugs.includes(tag.slug)
+              ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
+              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
           "
           @click="handleTagToggle(tag.slug)"
         >

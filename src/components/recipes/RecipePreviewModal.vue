@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, watch, onMounted, onUnmounted } from 'vue';
-import type { RecipeFormValues } from '@/schemas/recipe.schema';
-import type { Category } from '@/types/recipe';
+import {computed, watch, onMounted, onUnmounted} from 'vue';
+import type {RecipeFormValues} from '@/schemas/recipe.schema';
+import type {Category} from '@/types/recipe';
 import RecipeIngredients from './RecipeIngredients.vue';
 import RecipeSteps from './RecipeSteps.vue';
 
@@ -18,18 +18,18 @@ const emit = defineEmits<{
   (e: 'publish'): void;
 }>();
 
-const difficultyMap: Record<string, { label: string; class: string }> = {
+const difficultyMap: Record<string, {label: string; class: string}> = {
   EASY: {
     label: 'Легко',
-    class: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+    class: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
   },
   MEDIUM: {
     label: 'Средне',
-    class: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+    class: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
   },
   HARD: {
     label: 'Сложно',
-    class: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+    class: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300',
   },
 };
 
@@ -59,7 +59,7 @@ const previewIngredients = computed(() => {
     amount: ing.amount,
     unit: ing.unit,
     note: null,
-    order: idx + 1
+    order: idx + 1,
   }));
 });
 
@@ -89,10 +89,7 @@ onUnmounted(() => {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
-    >
+    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       <!-- Затемнение фона -->
       <div
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
@@ -104,7 +101,9 @@ onUnmounted(() => {
         class="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
       >
         <!-- Шапка окна -->
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div
+          class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800"
+        >
           <div class="flex items-center gap-2">
             <span
               class="inline-flex items-center rounded-lg bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700 dark:bg-orange-950 dark:text-orange-300"
@@ -119,10 +118,7 @@ onUnmounted(() => {
             class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             @click="emit('close')"
           >
-            <font-awesome-icon
-              :icon="['fas', 'xmark']"
-              class="text-base"
-            />
+            <font-awesome-icon :icon="['fas', 'xmark']" class="text-base" />
           </button>
         </div>
 
@@ -164,66 +160,64 @@ onUnmounted(() => {
 
               <!-- Характеристики (время, порции, сложность) -->
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40">
+                <div
+                  class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40"
+                >
                   <div
                     class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-300"
                   >
                     <font-awesome-icon :icon="['fas', 'clock']" />
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">
-                      Всего
-                    </div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Всего</div>
                     <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
                       {{ totalTime }} мин
                     </div>
                   </div>
                 </div>
 
-                <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40">
+                <div
+                  class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40"
+                >
                   <div
                     class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
                   >
                     <font-awesome-icon :icon="['fas', 'utensils']" />
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">
-                      Порции
-                    </div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Порции</div>
                     <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
                       {{ form.servings }} шт
                     </div>
                   </div>
                 </div>
 
-                <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40">
+                <div
+                  class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40"
+                >
                   <div
                     class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-300"
                   >
                     <font-awesome-icon :icon="['fas', 'gauge-high']" />
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">
-                      Сложность
-                    </div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Сложность</div>
                     <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
-                      {{
-                        difficultyMap[form.difficulty]?.label || form.difficulty
-                      }}
+                      {{ difficultyMap[form.difficulty]?.label || form.difficulty }}
                     </div>
                   </div>
                 </div>
 
-                <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40">
+                <div
+                  class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/40"
+                >
                   <div
                     class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-950 dark:text-purple-300"
                   >
                     <font-awesome-icon :icon="['fas', 'fire-burner']" />
                   </div>
                   <div>
-                    <div class="text-[10px] uppercase font-bold text-slate-400">
-                      Варка/Жарка
-                    </div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Варка/Жарка</div>
                     <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
                       {{ form.cookTime }} мин
                     </div>
@@ -240,7 +234,7 @@ onUnmounted(() => {
                   :src="form.coverImageUrl"
                   :alt="form.title"
                   class="h-full w-full object-cover"
-                >
+                />
               </div>
             </div>
 

@@ -8,12 +8,12 @@ export type RequestBody<
   Path extends keyof paths,
   Method extends keyof paths[Path],
 > = paths[Path][Method] extends {
-    requestBody: { content: { 'application/json': infer B } }
-  }
+  requestBody: {content: {'application/json': infer B}};
+}
   ? B
   : paths[Path][Method] extends {
-      requestBody?: { content: { 'application/json': infer B } }
-    }
+        requestBody?: {content: {'application/json': infer B}};
+      }
     ? B
     : never;
 
@@ -22,12 +22,12 @@ export type ApiResponse<
   Path extends keyof paths,
   Method extends keyof paths[Path] = 'get',
 > = paths[Path][Method] extends {
-    responses: { 200: { content: { 'application/json': infer R } } }
-  }
+  responses: {200: {content: {'application/json': infer R}}};
+}
   ? R
   : paths[Path][Method] extends {
-      responses: { 201: { content: { 'application/json': infer R } } }
-    }
+        responses: {201: {content: {'application/json': infer R}}};
+      }
     ? R
     : never;
 
@@ -35,4 +35,4 @@ export type ApiResponse<
 export type QueryParams<
   Path extends keyof paths,
   Method extends keyof paths[Path] = 'get',
-> = paths[Path][Method] extends { parameters: { query?: infer Q } } ? Q : never;
+> = paths[Path][Method] extends {parameters: {query?: infer Q}} ? Q : never;

@@ -5,17 +5,10 @@ export const reviewsApi = {
   /**
    * Получение отзывов рецепта с пагинацией
    */
-  async getRecipeReviews(
-    recipeId: string,
-    page = 1,
-    limit = 10,
-  ): Promise<ReviewsResponse> {
-    const response = await apiClient.get<ReviewsResponse>(
-      `/recipes/${recipeId}/reviews`,
-      {
-        params: {page, limit},
-      },
-    );
+  async getRecipeReviews(recipeId: string, page = 1, limit = 10): Promise<ReviewsResponse> {
+    const response = await apiClient.get<ReviewsResponse>(`/recipes/${recipeId}/reviews`, {
+      params: {page, limit},
+    });
     return response.data;
   },
 
@@ -23,10 +16,7 @@ export const reviewsApi = {
    * Добавление отзыва к рецепту
    */
   async addReview(recipeId: string, dto: CreateReviewDto): Promise<Review> {
-    const response = await apiClient.post<Review>(
-      `/recipes/${recipeId}/reviews`,
-      dto,
-    );
+    const response = await apiClient.post<Review>(`/recipes/${recipeId}/reviews`, dto);
     return response.data;
   },
 

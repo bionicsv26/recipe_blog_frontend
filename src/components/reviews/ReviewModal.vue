@@ -1,10 +1,8 @@
-<script
-    setup
-    lang="ts"
->
+<script setup lang="ts">
 import {ref, reactive, watch, onMounted, onUnmounted} from 'vue';
 import apiClient from '@/api/client';
 import ImageUploader from '@/components/common/ImageUploader.vue';
+import {getErrorMessage} from '@/api/error';
 
 interface Props {
   isOpen: boolean;
@@ -32,18 +30,18 @@ const errorMessage = ref<string | null>(null);
 
 // Сброс формы при открытии модалки
 watch(
-    () => props.isOpen,
-    (val) => {
-      if (val) {
-        form.rating = 5;
-        form.comment = '';
-        form.imageUrl = null;
-        errorMessage.value = null;
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = '';
-      }
-    },
+  () => props.isOpen,
+  (val) => {
+    if (val) {
+      form.rating = 5;
+      form.comment = '';
+      form.imageUrl = null;
+      errorMessage.value = null;
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  },
 );
 
 function handleKeydown(e: KeyboardEvent) {
@@ -78,9 +76,8 @@ async function handleSubmit() {
     emit('submitted');
     emit('created');
     emit('close');
-  } catch (err: any) {
-    const msg = err.response?.data?.message || 'Не удалось отправить отзыв';
-    errorMessage.value = Array.isArray(msg) ? msg[0] : msg;
+  } catch (err: unknown) {
+    errorMessage.value = getErrorMessage(err, 'Не удалось отправить отзыв');
   } finally {
     isSubmitting.value = false;
   }
@@ -89,10 +86,7 @@ async function handleSubmit() {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-    >
+    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <!-- Затемнение фона -->
       <div
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
@@ -104,16 +98,15 @@ async function handleSubmit() {
         class="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
       >
         <!-- Шапка модального окна -->
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div
+          class="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800"
+        >
           <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">
-              Оставить отзыв
-            </h3>
+            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Оставить отзыв</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              <span
-                v-if="recipeTitle"
-                class="font-medium text-slate-700 dark:text-slate-300"
-              >«{{ recipeTitle }}»</span>
+              <span v-if="recipeTitle" class="font-medium text-slate-700 dark:text-slate-300"
+                >«{{ recipeTitle }}»</span
+              >
               <span v-else>Поделитесь впечатлением и фотографией блюда</span>
             </p>
           </div>
@@ -123,42 +116,35 @@ async function handleSubmit() {
             class="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             @click="emit('close')"
           >
-            <font-awesome-icon
-              :icon="['fas', 'xmark']"
-              class="text-base"
-            />
+            <font-awesome-icon :icon="['fas', 'xmark']" class="text-base" />
           </button>
         </div>
 
         <!-- Тело формы -->
-        <form
-          class="flex flex-col gap-5 p-6"
-          @submit.prevent="handleSubmit"
-        >
+        <form class="flex flex-col gap-5 p-6" @submit.prevent="handleSubmit">
           <!-- Сообщение об ошибке -->
           <div
             v-if="errorMessage"
             class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300"
           >
-            <font-awesome-icon
-              :icon="['fas', 'triangle-exclamation']"
-              class="mr-1.5"
-            />
+            <font-awesome-icon :icon="['fas', 'triangle-exclamation']" class="mr-1.5" />
             {{ errorMessage }}
           </div>
 
           <!-- Выбор оценки звёздами -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold uppercase text-slate-500">
-              Оценка блюда
-            </label>
+            <label class="text-xs font-bold uppercase text-slate-500"> Оценка блюда </label>
             <div class="flex items-center gap-1.5">
               <button
                 v-for="star in 5"
                 :key="star"
                 type="button"
                 class="p-1 text-xl transition-transform hover:scale-110 focus:outline-none"
-                :class="(hoveredRating || form.rating) >= star ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'"
+                :class="
+                  (hoveredRating || form.rating) >= star
+                    ? 'text-amber-400'
+                    : 'text-slate-200 dark:text-slate-700'
+                "
                 @mouseenter="hoveredRating = star"
                 @mouseleave="hoveredRating = null"
                 @click="form.rating = star"
@@ -173,9 +159,7 @@ async function handleSubmit() {
 
           <!-- Поле комментария -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold uppercase text-slate-500">
-              Ваш отзыв *
-            </label>
+            <label class="text-xs font-bold uppercase text-slate-500"> Ваш отзыв * </label>
             <textarea
               v-model="form.comment"
               rows="4"
@@ -195,7 +179,9 @@ async function handleSubmit() {
           />
 
           <!-- Кнопки действий -->
-          <div class="mt-2 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div
+            class="mt-2 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"
+          >
             <button
               type="button"
               class="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"

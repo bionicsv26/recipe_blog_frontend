@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { useRecipesStore } from '@/stores/recipes.store';
+import {onMounted, ref} from 'vue';
+import {useRecipesStore} from '@/stores/recipes.store';
 import RecipeSearchInput from '@/components/recipes/RecipeSearchInput.vue';
 import RecipeFilters from '@/components/recipes/RecipeFilters.vue';
 import RecipeGrid from '@/components/recipes/RecipeGrid.vue';
@@ -11,10 +11,7 @@ const store = useRecipesStore();
 const isMobileFiltersOpen = ref(false);
 
 onMounted(async () => {
-  await Promise.all([
-    store.fetchCategoriesAndTags(),
-    store.fetchRecipes(1),
-  ]);
+  await Promise.all([store.fetchCategoriesAndTags(), store.fetchRecipes(1)]);
 });
 
 function handleSearch(query: string) {
@@ -24,7 +21,7 @@ function handleSearch(query: string) {
 
 function handlePageChange(page: number) {
   store.setPage(page);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({top: 0, behavior: 'smooth'});
 }
 </script>
 
@@ -34,7 +31,9 @@ function handlePageChange(page: number) {
       <!-- Заголовок страницы и счетчик рецептов -->
       <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+          <h1
+            class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100"
+          >
             Каталог рецептов
           </h1>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -54,10 +53,7 @@ function handlePageChange(page: number) {
           >
             <font-awesome-icon icon="sliders" />
             <span>Фильтры</span>
-            <span
-              v-if="store.hasActiveFilters"
-              class="flex h-2 w-2 rounded-full bg-emerald-500"
-            />
+            <span v-if="store.hasActiveFilters" class="flex h-2 w-2 rounded-full bg-emerald-500" />
           </button>
         </div>
       </div>
@@ -81,10 +77,7 @@ function handlePageChange(page: number) {
         </div>
 
         <!-- Мобильные фильтры (шторка/аккордеон) -->
-        <div
-          v-if="isMobileFiltersOpen"
-          class="block lg:hidden"
-        >
+        <div v-if="isMobileFiltersOpen" class="block lg:hidden">
           <RecipeFilters />
         </div>
 
@@ -128,7 +121,8 @@ function handlePageChange(page: number) {
               Страница
               <span class="font-semibold text-slate-900 dark:text-slate-100">{{
                 store.pagination.page
-              }}</span> из
+              }}</span>
+              из
               <span class="font-semibold text-slate-900 dark:text-slate-100">{{
                 store.pagination.totalPages
               }}</span>

@@ -1,8 +1,8 @@
-import type { RequestBody } from "@/types/api";
-import type { RecipeFormValues } from "@/schemas/recipe.schema";
+import type {RequestBody} from '@/types/api';
+import type {RecipeFormValues} from '@/schemas/recipe.schema';
 
-export type CreateRecipePayload = RequestBody<"/recipes", "post">;
-export type UpdateRecipePayload = RequestBody<"/recipes/{id}", "patch">;
+export type CreateRecipePayload = RequestBody<'/recipes', 'post'>;
+export type UpdateRecipePayload = RequestBody<'/recipes/{id}', 'patch'>;
 
 /**
  * Форма → контракт API.

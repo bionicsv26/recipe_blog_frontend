@@ -7,12 +7,8 @@
       class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-5 dark:border-slate-800"
     >
       <div>
-        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">
-          Модерация рецептов
-        </h2>
-        <p class="text-xs text-slate-500">
-          Всего в системе: {{ totalRecipes }}
-        </p>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Модерация рецептов</h2>
+        <p class="text-xs text-slate-500">Всего в системе: {{ totalRecipes }}</p>
       </div>
 
       <!-- Фильтры статуса публикации -->
@@ -20,9 +16,11 @@
         <button
           type="button"
           class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
-          :class="statusFilter === 'all'
-            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100'
-            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+          :class="
+            statusFilter === 'all'
+              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100'
+              : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+          "
           @click="setStatusFilter('all')"
         >
           Все
@@ -30,9 +28,11 @@
         <button
           type="button"
           class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
-          :class="statusFilter === 'published'
-            ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-700 dark:text-emerald-400'
-            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+          :class="
+            statusFilter === 'published'
+              ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-700 dark:text-emerald-400'
+              : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+          "
           @click="setStatusFilter('published')"
         >
           Опубликованные
@@ -40,9 +40,11 @@
         <button
           type="button"
           class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-all"
-          :class="statusFilter === 'drafts'
-            ? 'bg-white text-amber-700 shadow-sm dark:bg-slate-700 dark:text-amber-400'
-            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+          :class="
+            statusFilter === 'drafts'
+              ? 'bg-white text-amber-700 shadow-sm dark:bg-slate-700 dark:text-amber-400'
+              : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+          "
           @click="setStatusFilter('drafts')"
         >
           Черновики / Скрытые
@@ -51,55 +53,29 @@
     </div>
 
     <!-- Индикатор загрузки -->
-    <div
-      v-if="isLoading"
-      class="flex justify-center py-12"
-    >
-      <font-awesome-icon
-        :icon="['fas', 'spinner']"
-        class="animate-spin text-2xl text-orange-600"
-      />
+    <div v-if="isLoading" class="flex justify-center py-12">
+      <font-awesome-icon :icon="['fas', 'spinner']" class="animate-spin text-2xl text-orange-600" />
     </div>
 
     <!-- Список пуст -->
-    <div
-      v-else-if="filteredRecipes.length === 0"
-      class="py-12 text-center text-xs text-slate-500"
-    >
+    <div v-else-if="filteredRecipes.length === 0" class="py-12 text-center text-xs text-slate-500">
       Рецепты не найдены по выбранным критериям.
     </div>
 
     <!-- Таблица рецептов -->
-    <div
-      v-else
-      class="overflow-x-auto"
-    >
+    <div v-else class="overflow-x-auto">
       <table class="w-full text-left text-xs">
         <thead class="border-b border-slate-100 text-slate-400 dark:border-slate-800">
           <tr>
-            <th class="pb-3 font-semibold">
-              Блюдо
-            </th>
-            <th class="pb-3 font-semibold">
-              Автор
-            </th>
-            <th class="pb-3 font-semibold">
-              Дата
-            </th>
-            <th class="pb-3 font-semibold">
-              Статус
-            </th>
-            <th class="pb-3 text-right font-semibold">
-              Действия
-            </th>
+            <th class="pb-3 font-semibold">Блюдо</th>
+            <th class="pb-3 font-semibold">Автор</th>
+            <th class="pb-3 font-semibold">Дата</th>
+            <th class="pb-3 font-semibold">Статус</th>
+            <th class="pb-3 text-right font-semibold">Действия</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          <tr
-            v-for="recipe in filteredRecipes"
-            :key="recipe.id"
-            class="group"
-          >
+          <tr v-for="recipe in filteredRecipes" :key="recipe.id" class="group">
             <!-- Обложка и название -->
             <td class="py-3 pr-4">
               <div class="flex items-center gap-3">
@@ -108,15 +84,12 @@
                   :src="recipe.coverImageUrl"
                   :alt="recipe.title"
                   class="h-10 w-14 rounded-lg object-cover"
-                >
+                />
                 <div
                   v-else
                   class="flex h-10 w-14 items-center justify-center rounded-lg bg-slate-100 text-slate-400 dark:bg-slate-800"
                 >
-                  <font-awesome-icon
-                    :icon="['fas', 'utensils']"
-                    class="text-xs"
-                  />
+                  <font-awesome-icon :icon="['fas', 'utensils']" class="text-xs" />
                 </div>
                 <div class="flex flex-col">
                   <RouterLink
@@ -125,9 +98,7 @@
                   >
                     {{ recipe.title }}
                   </RouterLink>
-                  <span class="text-[11px] text-slate-400">/recipes/{{
-                    recipe.slug
-                  }}</span>
+                  <span class="text-[11px] text-slate-400">/recipes/{{ recipe.slug }}</span>
                 </div>
               </div>
             </td>
@@ -136,9 +107,7 @@
             <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">
               <div class="flex items-center gap-2">
                 <span class="font-medium">{{ recipe.author.profile?.username || 'Аноним' }}</span>
-                <span class="text-[10px] uppercase text-slate-400">({{
-                  recipe.author.role
-                }})</span>
+                <span class="text-[10px] uppercase text-slate-400">({{ recipe.author.role }})</span>
               </div>
             </td>
 
@@ -153,9 +122,11 @@
                 type="button"
                 :disabled="updatingId === recipe.id"
                 class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all"
-                :class="recipe.isPublished
-                  ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300'"
+                :class="
+                  recipe.isPublished
+                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300'
+                    : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300'
+                "
                 @click="togglePublishStatus(recipe)"
               >
                 <font-awesome-icon
@@ -168,9 +139,7 @@
                   class="h-1.5 w-1.5 rounded-full"
                   :class="recipe.isPublished ? 'bg-emerald-500' : 'bg-amber-500'"
                 />
-                <span>{{
-                  recipe.isPublished ? 'Опубликован' : 'Черновик'
-                }}</span>
+                <span>{{ recipe.isPublished ? 'Опубликован' : 'Черновик' }}</span>
               </button>
             </td>
 
@@ -182,10 +151,7 @@
                   class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   title="Редактировать"
                 >
-                  <font-awesome-icon
-                    :icon="['fas', 'pen']"
-                    class="text-xs"
-                  />
+                  <font-awesome-icon :icon="['fas', 'pen']" class="text-xs" />
                 </RouterLink>
 
                 <button
@@ -198,7 +164,7 @@
                   <font-awesome-icon
                     :icon="deletingId === recipe.id ? ['fas', 'spinner'] : ['fas', 'trash']"
                     class="text-xs"
-                    :class="{ 'animate-spin': deletingId === recipe.id }"
+                    :class="{'animate-spin': deletingId === recipe.id}"
                   />
                 </button>
               </div>
@@ -221,9 +187,7 @@
       >
         Назад
       </button>
-      <span class="text-xs text-slate-500">
-        Страница {{ page }} из {{ totalPages }}
-      </span>
+      <span class="text-xs text-slate-500"> Страница {{ page }} из {{ totalPages }} </span>
       <button
         type="button"
         :disabled="page >= totalPages"
@@ -237,10 +201,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { RouterLink } from 'vue-router';
+import {ref, computed, onMounted} from 'vue';
+import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
-import type { Schema } from '@/types/api';
+import type {Schema} from '@/types/api';
+import {getErrorMessage} from '@/api/error';
 
 type AdminRecipeItem = Schema<'AdminRecipeListResponseDto'>['items'][number];
 
@@ -274,7 +239,7 @@ async function loadRecipes(targetPage = 1) {
   isLoading.value = true;
   try {
     const res = await apiClient.get<Schema<'AdminRecipeListResponseDto'>>('/admin/recipes', {
-      params: { page: targetPage, limit: 10 },
+      params: {page: targetPage, limit: 10},
     });
 
     recipes.value = res.data.items;
@@ -297,8 +262,8 @@ async function togglePublishStatus(recipe: AdminRecipeItem) {
       isPublished: newStatus,
     });
     recipe.isPublished = newStatus;
-  } catch (err: any) {
-    alert(err.response?.data?.message || 'Не удалось обновить статус публикации');
+  } catch (err: unknown) {
+    alert(getErrorMessage(err, 'Не удалось обновить статус публикации'));
   } finally {
     updatingId.value = null;
   }
@@ -312,8 +277,8 @@ async function deleteRecipe(recipe: AdminRecipeItem) {
     await apiClient.delete(`/recipes/${recipe.id}`);
     recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
     totalRecipes.value = Math.max(0, totalRecipes.value - 1);
-  } catch (err: any) {
-    alert(err.response?.data?.message || 'Не удалось удалить рецепт');
+  } catch (err: unknown) {
+    alert(getErrorMessage(err, 'Не удалось удалить рецепт'));
   } finally {
     deletingId.value = null;
   }

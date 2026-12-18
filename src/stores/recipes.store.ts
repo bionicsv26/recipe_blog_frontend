@@ -1,7 +1,7 @@
-import { defineStore } from "pinia";
-import { ref, computed } from "vue";
-import { recipesApi } from "@/api/recipes.api";
-import { toRecipePayload } from "@/api/recipe.mapper";
+import {defineStore} from 'pinia';
+import {ref, computed} from 'vue';
+import {recipesApi} from '@/api/recipes.api';
+import {toRecipePayload} from '@/api/recipe.mapper';
 import type {
   Category,
   PaginatedResponse,
@@ -10,10 +10,11 @@ import type {
   RecipeSummary,
   RecipeDetail,
   Tag,
-} from "@/types/recipe";
-import type { RecipeFormValues } from "@/schemas/recipe.schema";
+} from '@/types/recipe';
+import type {RecipeFormValues} from '@/schemas/recipe.schema';
+import {getErrorMessage} from '@/api/error';
 
-export const useRecipesStore = defineStore("recipes", () => {
+export const useRecipesStore = defineStore('recipes', () => {
   // Состояние данных каталога
   const recipes = ref<RecipeSummary[]>([]);
   const currentRecipe = ref<RecipeDetail | null>(null);
@@ -27,7 +28,7 @@ export const useRecipesStore = defineStore("recipes", () => {
   const error = ref<string | null>(null);
 
   // Пагинация
-  const pagination = ref<PaginatedResponse<RecipeSummary>["meta"]>({
+  const pagination = ref<PaginatedResponse<RecipeSummary>['meta']>({
     total: 0,
     page: 1,
     limit: 12,
@@ -39,18 +40,18 @@ export const useRecipesStore = defineStore("recipes", () => {
     search: string;
     categorySlug: string;
     tagSlugs: string[];
-    difficulty: RecipeDifficulty | "";
+    difficulty: RecipeDifficulty | '';
     maxTime: number | null;
-    sortBy: NonNullable<RecipeQueryParams["sortBy"]>;
-    sortOrder: NonNullable<RecipeQueryParams["sortOrder"]>;
+    sortBy: NonNullable<RecipeQueryParams['sortBy']>;
+    sortOrder: NonNullable<RecipeQueryParams['sortOrder']>;
   }>({
-    search: "",
-    categorySlug: "",
+    search: '',
+    categorySlug: '',
     tagSlugs: [],
-    difficulty: "",
+    difficulty: '',
     maxTime: null,
-    sortBy: "createdAt",
-    sortOrder: "desc",
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
   });
 
   // Вычисляемые свойства
@@ -72,12 +73,9 @@ export const useRecipesStore = defineStore("recipes", () => {
       sortOrder: filters.value.sortOrder,
     };
 
-    if (filters.value.search.trim())
-      params.search = filters.value.search.trim();
-    if (filters.value.categorySlug)
-      params.categorySlug = filters.value.categorySlug;
-    if (filters.value.tagSlugs.length)
-      params.tagSlugs = [...filters.value.tagSlugs];
+    if (filters.value.search.trim()) params.search = filters.value.search.trim();
+    if (filters.value.categorySlug) params.categorySlug = filters.value.categorySlug;
+    if (filters.value.tagSlugs.length) params.tagSlugs = [...filters.value.tagSlugs];
     if (filters.value.difficulty) params.difficulty = filters.value.difficulty;
     if (filters.value.maxTime !== null) params.maxTime = filters.value.maxTime;
 
@@ -95,9 +93,8 @@ export const useRecipesStore = defineStore("recipes", () => {
 
       recipes.value = response.items;
       pagination.value = response.meta;
-    } catch (err: any) {
-      error.value =
-        err.response?.data?.message || "Ошибка при загрузке списка рецептов";
+    } catch (err: unknown) {
+      error.value = getErrorMessage(err, 'Ошибка при загрузке списка рецептов');
       recipes.value = [];
     } finally {
       isLoading.value = false;
@@ -111,9 +108,7 @@ export const useRecipesStore = defineStore("recipes", () => {
         categories.value.length
           ? Promise.resolve(categories.value)
           : recipesApi.getCategories().catch(() => []),
-        tags.value.length
-          ? Promise.resolve(tags.value)
-          : recipesApi.getTags().catch(() => []),
+        tags.value.length ? Promise.resolve(tags.value) : recipesApi.getTags().catch(() => []),
       ]);
       categories.value = cats;
       tags.value = tgs;
@@ -130,13 +125,13 @@ export const useRecipesStore = defineStore("recipes", () => {
 
   async function resetFilters() {
     filters.value = {
-      search: "",
-      categorySlug: "",
+      search: '',
+      categorySlug: '',
       tagSlugs: [],
-      difficulty: "",
+      difficulty: '',
       maxTime: null,
-      sortBy: "createdAt",
-      sortOrder: "desc",
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
     };
     await fetchRecipes(1);
   }
@@ -148,9 +143,8 @@ export const useRecipesStore = defineStore("recipes", () => {
       const recipe = await recipesApi.getRecipeBySlug(slug);
       currentRecipe.value = recipe;
       return recipe;
-    } catch (err: any) {
-      error.value =
-        err.response?.data?.message || "Ошибка при загрузке рецепта";
+    } catch (err: unknown) {
+      error.value = getErrorMessage(err, 'Ошибка при загрузке рецепта');
       throw err;
     } finally {
       isLoading.value = false;
@@ -163,8 +157,8 @@ export const useRecipesStore = defineStore("recipes", () => {
     try {
       const created = await recipesApi.createRecipe(toRecipePayload(payload));
       return created;
-    } catch (err: any) {
-      error.value = err.response?.data?.message || "Не удалось создать рецепт";
+    } catch (err: unknown) {
+      error.value = getErrorMessage(err, 'Не удалось создать рецепт');
       throw err;
     } finally {
       isSubmitting.value = false;
@@ -175,16 +169,13 @@ export const useRecipesStore = defineStore("recipes", () => {
     isSubmitting.value = true;
     error.value = null;
     try {
-      const updated = await recipesApi.updateRecipe(
-        id,
-        toRecipePayload(payload),
-      );
+      const updated = await recipesApi.updateRecipe(id, toRecipePayload(payload));
       if (currentRecipe.value?.id === id) {
         currentRecipe.value = updated;
       }
       return updated;
-    } catch (err: any) {
-      error.value = err.response?.data?.message || "Не удалось обновить рецепт";
+    } catch (err: unknown) {
+      error.value = getErrorMessage(err, 'Не удалось обновить рецепт');
       throw err;
     } finally {
       isSubmitting.value = false;
