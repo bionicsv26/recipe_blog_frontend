@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: "24"
+          node-version: '24'
           cache: npm
 
       - name: Pin npm
@@ -31,6 +31,9 @@ jobs:
 
       - name: Lint
         run: npm run lint:check
+
+      - name: Format
+        run: npm run format:check
 
       - name: Typecheck
         run: npm run typecheck
