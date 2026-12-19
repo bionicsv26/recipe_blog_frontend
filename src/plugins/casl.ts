@@ -38,11 +38,14 @@ export const ability = createMongoAbility<AppAbility>([], {
     if (!item || typeof item === 'string') {
       return item;
     }
-    const obj = item as Record<string, any>;
-    if (obj.__typename) return obj.__typename;
+    const obj = item as Record<string, unknown>;
+    if (typeof obj.__typename === 'string') {
+      return obj.__typename as ExtractSubjectType<AppSubjects>;
+    }
     if ('prepTime' in obj || 'cookTime' in obj) return 'Recipe';
     if ('rating' in obj && 'comment' in obj) return 'Review';
-    return (obj.constructor?.name ?? 'all') as ExtractSubjectType<AppSubjects>;
+    const ctor = obj.constructor as {name?: string} | undefined;
+    return (ctor?.name ?? 'all') as ExtractSubjectType<AppSubjects>;
   },
 });
 

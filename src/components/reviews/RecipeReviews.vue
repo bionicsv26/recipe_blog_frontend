@@ -36,7 +36,7 @@ async function loadReviews() {
   isLoading.value = true;
   try {
     const data = await reviewsApi.getRecipeReviews(props.recipeId);
-    reviews.value = Array.isArray(data) ? data : (data as any)?.items || [];
+    reviews.value = data.items;
   } catch (err) {
     console.error('Ошибка загрузки отзывов:', err);
     reviews.value = [];
@@ -47,13 +47,13 @@ async function loadReviews() {
 
 function handleReviewCreated() {
   isModalOpen.value = false;
-  loadReviews();
+  void loadReviews();
   emit('review-added');
   emit('reviewCreated');
 }
 
 onMounted(() => {
-  loadReviews();
+  void loadReviews();
 });
 </script>
 
