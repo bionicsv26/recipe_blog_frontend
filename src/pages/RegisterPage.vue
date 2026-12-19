@@ -49,7 +49,7 @@ const handleRegister = async () => {
       email: result.data.email,
       password: result.data.password,
     });
-    router.push({name: 'home'});
+    void router.push({name: 'home'});
   } catch (err: unknown) {
     if (getErrorStatus(err) === 409) {
       serverError.value = 'Пользователь с таким email или именем уже зарегистрирован';

@@ -123,7 +123,7 @@ export const useAuthStore = defineStore('auth', () => {
       accessToken.value = null;
       tokenStorage.clearTokens();
       syncCaslRules(null);
-      router.push({name: 'login'});
+      void router.push({name: 'login'});
     }
   };
 

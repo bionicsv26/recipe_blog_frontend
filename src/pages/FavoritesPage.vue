@@ -21,7 +21,7 @@ async function handleRemoveFavorite(recipeId: string) {
 }
 
 onMounted(() => {
-  loadFavorites(1);
+  void loadFavorites(1);
 });
 </script>
 

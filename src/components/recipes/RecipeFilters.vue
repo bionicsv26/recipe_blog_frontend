@@ -36,13 +36,13 @@ const currentSortValue = computed({
     ];
     store.filters.sortBy = sortBy;
     store.filters.sortOrder = sortOrder;
-    store.fetchRecipes(1);
+    void store.fetchRecipes(1);
   },
 });
 
 function handleCategorySelect(slug: string) {
   store.filters.categorySlug = store.filters.categorySlug === slug ? '' : slug;
-  store.fetchRecipes(1);
+  void store.fetchRecipes(1);
 }
 
 function handleTagToggle(slug: string) {
@@ -52,17 +52,17 @@ function handleTagToggle(slug: string) {
   } else {
     store.filters.tagSlugs.push(slug);
   }
-  store.fetchRecipes(1);
+  void store.fetchRecipes(1);
 }
 
 function handleDifficultySelect(diff: RecipeDifficulty | '') {
   store.filters.difficulty = diff;
-  store.fetchRecipes(1);
+  void store.fetchRecipes(1);
 }
 
 function handleTimeSelect(time: number | null) {
   store.filters.maxTime = time;
-  store.fetchRecipes(1);
+  void store.fetchRecipes(1);
 }
 
 async function handleReset() {

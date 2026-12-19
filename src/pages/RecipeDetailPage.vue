@@ -56,9 +56,7 @@ const canDeleteRecipe = computed(() => {
 
 const galleryImages = computed(() => {
   if (!recipe.value?.steps) return [];
-  return recipe.value.steps
-    .map((s: any) => s.imageUrl)
-    .filter((url: string): url is string => Boolean(url));
+  return recipe.value.steps.map((s) => s.imageUrl).filter((url): url is string => Boolean(url));
 });
 
 let currentRequestSlug = '';
@@ -96,7 +94,7 @@ async function loadRecipe(slug: string) {
 
 async function handleToggleFavorite() {
   if (!authStore.isAuthenticated) {
-    router.push({name: 'login', query: {redirect: route.fullPath}});
+    void router.push({name: 'login', query: {redirect: route.fullPath}});
     return;
   }
 
@@ -129,7 +127,7 @@ async function handleDeleteRecipe() {
   isDeleting.value = true;
   try {
     await recipesApi.deleteRecipe(recipe.value.id);
-    router.push({path: '/recipes', query: {deleted: 'true'}});
+    void router.push({path: '/recipes', query: {deleted: 'true'}});
   } catch (err: unknown) {
     alert(getErrorMessage(err, 'Не удалось удалить рецепт'));
   } finally {
@@ -140,7 +138,7 @@ async function handleDeleteRecipe() {
 onMounted(() => {
   const slug = route.params.slug as string;
   if (slug) {
-    loadRecipe(slug);
+    void loadRecipe(slug);
   }
 });
 
@@ -153,7 +151,7 @@ watch(
   (newSlug) => {
     if (newSlug && typeof newSlug === 'string') {
       window.scrollTo({top: 0, behavior: 'smooth'});
-      loadRecipe(newSlug);
+      void loadRecipe(newSlug);
     }
   },
 );

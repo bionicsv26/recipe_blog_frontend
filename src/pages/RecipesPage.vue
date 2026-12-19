@@ -16,11 +16,11 @@ onMounted(async () => {
 
 function handleSearch(query: string) {
   store.filters.search = query;
-  store.fetchRecipes(1);
+  void store.fetchRecipes(1);
 }
 
 function handlePageChange(page: number) {
-  store.setPage(page);
+  void store.setPage(page);
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 </script>

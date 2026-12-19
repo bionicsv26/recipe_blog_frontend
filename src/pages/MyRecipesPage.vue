@@ -59,7 +59,7 @@ function formatDate(dateStr: string) {
 }
 
 onMounted(() => {
-  loadMyRecipes();
+  void loadMyRecipes();
 });
 </script>
 

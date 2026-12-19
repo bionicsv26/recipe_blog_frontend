@@ -61,7 +61,7 @@ apiClient.interceptors.response.use(
     // Если 401 пришел от самого запроса на рефреш или повторной попытки
     if (originalRequest.url?.includes('/auth/refresh') || originalRequest._retry) {
       tokenStorage.clearTokens();
-      router.push({
+      void router.push({
         name: 'login',
         query: {redirect: router.currentRoute.value.fullPath},
       });
@@ -101,7 +101,7 @@ apiClient.interceptors.response.use(
     } catch (refreshError) {
       processQueue(refreshError, null);
       tokenStorage.clearTokens();
-      router.push({
+      void router.push({
         name: 'login',
         query: {redirect: router.currentRoute.value.fullPath},
       });

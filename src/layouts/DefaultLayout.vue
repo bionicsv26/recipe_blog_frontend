@@ -17,7 +17,7 @@ const canCreateRecipe = computed(() => can(Action.Create, 'Recipe'));
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
-    router.push({path: '/', query: {search: searchQuery.value.trim()}});
+    void router.push({path: '/', query: {search: searchQuery.value.trim()}});
   }
 };
 

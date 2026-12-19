@@ -44,7 +44,7 @@ const canDeleteRecipe = computed(() => {
 function handleEdit(event: Event) {
   event.stopPropagation();
   event.preventDefault();
-  router.push(`/recipes/${props.recipe.slug}/edit`);
+  void router.push(`/recipes/${props.recipe.slug}/edit`);
 }
 
 function handleDelete(event: Event) {

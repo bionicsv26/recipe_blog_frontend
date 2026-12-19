@@ -45,7 +45,7 @@ const navItems = computed(() => {
 
 const handleLogout = async () => {
   await authStore.logout();
-  router.push('/auth/login');
+  void router.push('/auth/login');
 };
 </script>
 

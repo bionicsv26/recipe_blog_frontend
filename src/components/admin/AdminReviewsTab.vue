@@ -267,6 +267,6 @@ function formatDate(dateStr?: string) {
 }
 
 onMounted(() => {
-  loadReviews(1);
+  void loadReviews(1);
 });
 </script>

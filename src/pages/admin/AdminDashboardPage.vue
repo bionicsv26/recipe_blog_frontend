@@ -86,6 +86,6 @@ const activeTab = computed<AdminTab>(() => {
 });
 
 function setTab(tab: AdminTab) {
-  router.replace({query: {...route.query, tab}});
+  void router.replace({query: {...route.query, tab}});
 }
 </script>

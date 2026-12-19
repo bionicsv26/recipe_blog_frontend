@@ -15,7 +15,7 @@ app.use(pinia);
 app.use(abilitiesPlugin, ability);
 
 const authStore = useAuthStore();
-authStore.initAuth().finally(() => {
+void authStore.initAuth().finally(() => {
   app.use(router);
   setupFontAwesome(app);
   app.mount('#app');

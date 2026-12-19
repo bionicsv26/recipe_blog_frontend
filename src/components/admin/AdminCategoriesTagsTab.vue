@@ -384,7 +384,7 @@ async function removeTag(id: string, name: string) {
 }
 
 onMounted(() => {
-  fetchCategories();
-  fetchTags();
+  void fetchCategories();
+  void fetchTags();
 });
 </script>

@@ -49,7 +49,7 @@ const handleLogin = async () => {
     });
 
     const redirectPath = (route.query.redirect as string) || '/';
-    router.push(redirectPath);
+    void router.push(redirectPath);
   } catch (err: unknown) {
     if (getErrorStatus(err) === 401) {
       serverError.value = 'Неверный email или пароль';

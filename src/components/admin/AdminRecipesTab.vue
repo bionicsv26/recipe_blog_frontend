@@ -294,6 +294,6 @@ function formatDate(dateStr?: string) {
 }
 
 onMounted(() => {
-  loadRecipes(1);
+  void loadRecipes(1);
 });
 </script>
