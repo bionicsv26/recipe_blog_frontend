@@ -1,14 +1,10 @@
 import {ref, watch, onUnmounted, toValue, type Ref} from 'vue';
+import {DraftEnvelopeSchema, type DraftEnvelope} from '@/schemas/draft.schema';
 import type {RecipeFormValues} from '@/schemas/recipe.schema';
 
 interface AutoSaveOptions {
   storageKey?: string;
   delayMs?: number;
-}
-
-interface SavedDraft {
-  data: RecipeFormValues;
-  savedAt: string;
 }
 
 export function useRecipeAutoSave(
@@ -24,37 +20,57 @@ export function useRecipeAutoSave(
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   function checkDraft(): boolean {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (!raw) {
-        hasDraft.value = false;
-        draftSavedAt.value = null;
-        lastSavedData.value = null;
-        return false;
-      }
-
-      const parsed: SavedDraft = JSON.parse(raw);
-      if (
-        parsed?.data &&
-        (parsed.data.title || parsed.data.ingredients?.length > 1 || parsed.data.steps?.length > 1)
-      ) {
-        hasDraft.value = true;
-        draftSavedAt.value = parsed.savedAt;
-        lastSavedData.value = parsed.data;
-        return true;
-      }
-
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) {
       hasDraft.value = false;
+      draftSavedAt.value = null;
+      lastSavedData.value = null;
       return false;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
     } catch {
       hasDraft.value = false;
       return false;
     }
+
+    const envelope = DraftEnvelopeSchema.safeParse(parsed);
+    if (!envelope.success) {
+      hasDraft.value = false;
+      return false;
+    }
+
+    // data внутри валидируем только как объект с нужными полями.
+    // Строгая схема рецепта здесь избыточна: частично введённая форма —
+    // нормальное состояние для черновика.
+    const data = envelope.data.data;
+    if (!data || typeof data !== 'object') {
+      hasDraft.value = false;
+      return false;
+    }
+
+    const d = data as {
+      title?: string;
+      ingredients?: {name?: string}[];
+      steps?: {description?: string}[];
+    };
+    const hasContent =
+      Boolean(d.title) || (d.ingredients?.length ?? 0) > 1 || (d.steps?.length ?? 0) > 1;
+    if (!hasContent) {
+      hasDraft.value = false;
+      return false;
+    }
+
+    hasDraft.value = true;
+    draftSavedAt.value = envelope.data.savedAt;
+    lastSavedData.value = data as RecipeFormValues;
+    return true;
   }
 
   function saveDraft(data: RecipeFormValues) {
     try {
-      // Сохраняем черновик только если введены хоть какие-то данные
       const hasContent = Boolean(
         data.title.trim() ||
         data.description?.trim() ||
@@ -62,18 +78,20 @@ export function useRecipeAutoSave(
         data.ingredients.some((i) => i.name.trim()) ||
         data.steps.some((s) => s.description.trim()),
       );
-
       if (!hasContent) return;
 
-      const payload: SavedDraft = {
-        data: JSON.parse(JSON.stringify(data)),
+      // Структурный клон без функций, дат и других нетранспортабельных значений.
+      // Это локальный черновик, не API-запрос — строгой типизации клона не нужно.
+      const cloned = JSON.parse(JSON.stringify(data)) as RecipeFormValues;
+      const payload: DraftEnvelope = {
+        data: cloned,
         savedAt: new Date().toISOString(),
       };
 
       localStorage.setItem(storageKey, JSON.stringify(payload));
       hasDraft.value = true;
       draftSavedAt.value = payload.savedAt;
-      lastSavedData.value = payload.data;
+      lastSavedData.value = cloned;
     } catch (err) {
       console.warn('Не удалось сохранить локальный черновик в localStorage:', err);
     }
