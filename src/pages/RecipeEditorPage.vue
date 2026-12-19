@@ -4,7 +4,8 @@ import {useRoute, useRouter} from 'vue-router';
 import apiClient from '@/api/client';
 import {recipesApi} from '@/api/recipes.api';
 import {validateRecipeForm, type RecipeFormValues} from '@/schemas/recipe.schema';
-import type {Category, Tag} from '@/types/recipe';
+import type {Category, Tag, RecipeDetail} from '@/types/recipe';
+import {toRecipePayload} from '@/api/recipe.mapper';
 import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
@@ -13,7 +14,17 @@ import {getErrorMessage} from '@/api/error';
 const route = useRoute();
 const router = useRouter();
 
-const isEditMode = computed(() => !!route.params.slug);
+// route.params.slug имеет тип string | string[]: повторяющийся сегмент
+// маршрута дал бы массив, и в шаблонной строке он склеился бы через запятую.
+const slugParam = computed(() => {
+  const raw = route.params.slug;
+  return Array.isArray(raw) ? raw[0] : raw;
+});
+
+const isEditMode = computed(() => !!slugParam.value);
+
+// Update — PATCH /recipes/:id с ParseUUIDPipe, слаг туда не подходит.
+const recipeId = ref<string | null>(null);
 const pageTitle = computed(() => (isEditMode.value ? 'Редактирование рецепта' : 'Новый рецепт'));
 
 // Справочники
@@ -47,7 +58,7 @@ const serverError = ref<string | null>(null);
 
 // Ключ для localStorage и автосохранение
 const storageKey = computed(() =>
-  isEditMode.value ? `recipe_draft_${route.params.slug}` : 'recipe_draft_new',
+  slugParam.value ? `recipe_draft_${slugParam.value}` : 'recipe_draft_new',
 );
 
 const {hasDraft, restoreDraft, clearDraft} = useRecipeAutoSave(form, {
@@ -65,9 +76,10 @@ onMounted(async () => {
     categories.value = catsRes.data;
     availableTags.value = tagsRes.data;
 
-    if (isEditMode.value) {
-      const slug = route.params.slug as string;
+    const slug = slugParam.value;
+    if (slug) {
       const data = await recipesApi.getRecipeBySlug(slug);
+      recipeId.value = data.id;
 
       form.title = data.title;
       form.description = data.description || '';
@@ -183,7 +195,7 @@ async function handleSubmit(isDraft = false) {
   serverError.value = null;
 
   const validation = validateRecipeForm(form);
-  if (!validation.success) {
+  if (!validation.success || !validation.data) {
     errors.value = validation.errors || {};
     window.scrollTo({top: 0, behavior: 'smooth'});
     return;
@@ -193,20 +205,23 @@ async function handleSubmit(isDraft = false) {
   isSubmitting.value = true;
 
   try {
-    const payload = {
-      ...validation.data,
-      isPublished: !isDraft,
-    };
+    const payload = toRecipePayload(validation.data, !isDraft);
 
     if (isEditMode.value) {
-      const slug = route.params.slug as string;
-      const updated = await apiClient.patch(`/recipes/${slug}`, payload);
+      if (!recipeId.value) {
+        serverError.value = 'Рецепт не загружен. Обновите страницу и попробуйте снова';
+        return;
+      }
+      const {data: updated} = await apiClient.patch<RecipeDetail>(
+        `/recipes/${recipeId.value}`,
+        payload,
+      );
       clearDraft();
-      router.push(`/recipes/${updated.data.slug}`);
+      void router.push(`/recipes/${updated.slug}`);
     } else {
-      const created = await apiClient.post('/recipes', payload);
+      const {data: created} = await apiClient.post<RecipeDetail>('/recipes', payload);
       clearDraft();
-      router.push(`/recipes/${created.data.slug}`);
+      void router.push(`/recipes/${created.slug}`);
     }
   } catch (err: unknown) {
     serverError.value = getErrorMessage(err, 'Ошибка при сохранении рецепта');
