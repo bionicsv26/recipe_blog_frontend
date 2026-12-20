@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import {RouterLink} from 'vue-router';
-import type {AuthorProfile} from '@/types/recipe';
+import type {RecipeDetail} from '@/types/recipe';
 
 interface Props {
-  author?:
-    | (AuthorProfile & {
-        bio?: string | null;
-        recipesCount?: number;
-      })
-    | null;
+  author?: RecipeDetail['author'] | null;
 }
 
 const props = defineProps<Props>();
@@ -49,17 +44,11 @@ const initial = computed(() => username.value.charAt(0).toUpperCase() || 'U');
           {{ username || 'Аноним' }}
         </h3>
         <p
-          v-if="author.bio"
+          v-if="author.profile?.bio"
           class="mt-1 line-clamp-2 max-w-md text-xs text-slate-600 dark:text-slate-400"
         >
-          {{ author.bio }}
+          {{ author.profile?.bio }}
         </p>
-        <span
-          v-if="author.recipesCount"
-          class="mt-1 text-xs text-emerald-600 dark:text-emerald-400"
-        >
-          {{ author.recipesCount }} рецептов опубликовано
-        </span>
       </div>
     </div>
 

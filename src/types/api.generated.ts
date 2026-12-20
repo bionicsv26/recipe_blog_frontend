@@ -800,6 +800,7 @@ export interface components {
                 profile: {
                     username: string;
                     avatarUrl: string | null;
+                    bio: string | null;
                 } | null;
             };
             categories: {
