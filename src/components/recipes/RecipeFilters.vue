@@ -2,8 +2,17 @@
 import {computed} from 'vue';
 import {useRecipesStore} from '@/stores/recipes.store';
 import type {RecipeDifficulty, RecipeQueryParams} from '@/types/recipe';
+import {useRouter} from 'vue-router';
+import {buildCatalogQuery, type CatalogFilters} from '@/utils/catalog-query';
 
 const store = useRecipesStore();
+const router = useRouter();
+
+// Любая смена фильтра сбрасывает страницу на первую. Запрос не зовём:
+// его сделает watch на route.query в RecipesPage.
+function patchQuery(patch: Partial<CatalogFilters>) {
+  void router.replace({query: buildCatalogQuery({...store.filters, ...patch}, 1)});
+}
 
 const difficultyOptions: {label: string; value: RecipeDifficulty | ''}[] = [
   {label: 'Все', value: ''},
@@ -34,39 +43,32 @@ const currentSortValue = computed({
       NonNullable<RecipeQueryParams['sortBy']>,
       NonNullable<RecipeQueryParams['sortOrder']>,
     ];
-    store.filters.sortBy = sortBy;
-    store.filters.sortOrder = sortOrder;
-    void store.fetchRecipes(1);
+    patchQuery({sortBy, sortOrder});
   },
 });
 
 function handleCategorySelect(slug: string) {
-  store.filters.categorySlug = store.filters.categorySlug === slug ? '' : slug;
-  void store.fetchRecipes(1);
+  patchQuery({categorySlug: store.filters.categorySlug === slug ? '' : slug});
 }
 
 function handleTagToggle(slug: string) {
-  const index = store.filters.tagSlugs.indexOf(slug);
-  if (index > -1) {
-    store.filters.tagSlugs.splice(index, 1);
-  } else {
-    store.filters.tagSlugs.push(slug);
-  }
-  void store.fetchRecipes(1);
+  const next = [...store.filters.tagSlugs];
+  const index = next.indexOf(slug);
+  if (index > -1) next.splice(index, 1);
+  else next.push(slug);
+  patchQuery({tagSlugs: next});
 }
 
 function handleDifficultySelect(diff: RecipeDifficulty | '') {
-  store.filters.difficulty = diff;
-  void store.fetchRecipes(1);
+  patchQuery({difficulty: diff});
 }
 
 function handleTimeSelect(time: number | null) {
-  store.filters.maxTime = time;
-  void store.fetchRecipes(1);
+  patchQuery({maxTime: time});
 }
 
-async function handleReset() {
-  await store.resetFilters();
+function handleReset() {
+  void router.replace({query: {}});
 }
 </script>
 

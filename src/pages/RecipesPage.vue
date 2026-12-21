@@ -1,26 +1,41 @@
 <script setup lang="ts">
-import {onMounted, ref} from 'vue';
+import {onMounted, ref, watch} from 'vue';
 import {useRecipesStore} from '@/stores/recipes.store';
 import RecipeSearchInput from '@/components/recipes/RecipeSearchInput.vue';
 import RecipeFilters from '@/components/recipes/RecipeFilters.vue';
 import RecipeGrid from '@/components/recipes/RecipeGrid.vue';
+import {useRoute, useRouter} from 'vue-router';
+import {buildCatalogQuery, parseCatalogQuery} from '@/utils/catalog-query';
 
 const store = useRecipesStore();
+const route = useRoute();
+const router = useRouter();
 
 // Состояние выпадающей панели фильтров на мобильных экранах
 const isMobileFiltersOpen = ref(false);
 
-onMounted(async () => {
-  await Promise.all([store.fetchCategoriesAndTags(), store.fetchRecipes(1)]);
+// URL — источник истины. Покрывает первое открытие, глубокую ссылку
+// и кнопку «назад»: фильтры меняются только отсюда, запрос уходит отсюда же.
+watch(
+  () => route.query,
+  (q) => {
+    const {filters, page} = parseCatalogQuery(q);
+    Object.assign(store.filters, filters);
+    void store.fetchRecipes(page);
+  },
+  {immediate: true},
+);
+
+onMounted(() => {
+  void store.fetchCategoriesAndTags();
 });
 
 function handleSearch(query: string) {
-  store.filters.search = query;
-  void store.fetchRecipes(1);
+  void router.replace({query: buildCatalogQuery({...store.filters, search: query}, 1)});
 }
 
 function handlePageChange(page: number) {
-  void store.setPage(page);
+  void router.replace({query: buildCatalogQuery(store.filters, page)});
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 </script>
@@ -99,7 +114,6 @@ function handlePageChange(page: number) {
             :recipes="store.recipes"
             :is-loading="store.isLoading"
             :has-active-filters="store.hasActiveFilters"
-            @reset-filters="store.resetFilters"
           />
 
           <!-- Пагинация -->

@@ -5,7 +5,6 @@ import {toRecipePayload} from '@/api/recipe.mapper';
 import type {
   Category,
   PaginatedResponse,
-  RecipeDifficulty,
   RecipeQueryParams,
   RecipeSummary,
   RecipeDetail,
@@ -13,6 +12,7 @@ import type {
 } from '@/types/recipe';
 import type {RecipeFormValues} from '@/schemas/recipe.schema';
 import {getErrorMessage} from '@/api/error';
+import {DEFAULT_FILTERS, type CatalogFilters} from '@/utils/catalog-query';
 
 export const useRecipesStore = defineStore('recipes', () => {
   // Состояние данных каталога
@@ -36,23 +36,7 @@ export const useRecipesStore = defineStore('recipes', () => {
   });
 
   // Фильтры
-  const filters = ref<{
-    search: string;
-    categorySlug: string;
-    tagSlugs: string[];
-    difficulty: RecipeDifficulty | '';
-    maxTime: number | null;
-    sortBy: NonNullable<RecipeQueryParams['sortBy']>;
-    sortOrder: NonNullable<RecipeQueryParams['sortOrder']>;
-  }>({
-    search: '',
-    categorySlug: '',
-    tagSlugs: [],
-    difficulty: '',
-    maxTime: null,
-    sortBy: 'createdAt',
-    sortOrder: 'desc',
-  });
+  const filters = ref<CatalogFilters>({...DEFAULT_FILTERS, tagSlugs: []});
 
   // Вычисляемые свойства
   const hasActiveFilters = computed(() => {
@@ -61,7 +45,8 @@ export const useRecipesStore = defineStore('recipes', () => {
       Boolean(filters.value.categorySlug) ||
       filters.value.tagSlugs.length > 0 ||
       Boolean(filters.value.difficulty) ||
-      filters.value.maxTime !== null
+      filters.value.maxTime !== null ||
+      Boolean(filters.value.authorId)
     );
   });
 
@@ -78,6 +63,7 @@ export const useRecipesStore = defineStore('recipes', () => {
     if (filters.value.tagSlugs.length) params.tagSlugs = [...filters.value.tagSlugs];
     if (filters.value.difficulty) params.difficulty = filters.value.difficulty;
     if (filters.value.maxTime !== null) params.maxTime = filters.value.maxTime;
+    if (filters.value.authorId) params.authorId = filters.value.authorId;
 
     return params;
   });
@@ -121,19 +107,6 @@ export const useRecipesStore = defineStore('recipes', () => {
     if (page >= 1 && page <= pagination.value.totalPages) {
       await fetchRecipes(page);
     }
-  }
-
-  async function resetFilters() {
-    filters.value = {
-      search: '',
-      categorySlug: '',
-      tagSlugs: [],
-      difficulty: '',
-      maxTime: null,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-    };
-    await fetchRecipes(1);
   }
 
   async function fetchRecipeBySlug(slug: string) {
@@ -209,6 +182,5 @@ export const useRecipesStore = defineStore('recipes', () => {
     updateRecipe,
     clearCurrentRecipe,
     setPage,
-    resetFilters,
   };
 });
