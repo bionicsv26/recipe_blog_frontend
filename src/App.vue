@@ -4,6 +4,8 @@ import {useRoute, RouterView} from 'vue-router';
 import DefaultLayout from '@/layouts/DefaultLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import CabinetLayout from '@/layouts/CabinetLayout.vue';
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
+import ToastContainer from '@/components/common/ToastContainer.vue';
 
 const route = useRoute();
 
@@ -24,4 +26,6 @@ const layoutComponent = computed(() => {
   <component :is="layoutComponent">
     <RouterView />
   </component>
+  <ConfirmDialog />
+  <ToastContainer />
 </template>

@@ -5,6 +5,11 @@ import {useAuthStore} from '@/stores/auth.store';
 import {recipesApi} from '@/api/recipes.api';
 import type {MyRecipe} from '@/types/recipe';
 import {getErrorMessage} from '@/api/error';
+import {useConfirm} from '@/composables/useConfirm';
+import {useToast} from '@/composables/useToast';
+
+const confirm = useConfirm();
+const toast = useToast();
 
 const authStore = useAuthStore();
 
@@ -37,14 +42,18 @@ const filteredRecipes = computed(() => {
 });
 
 async function handleDelete(recipe: MyRecipe) {
-  if (!confirm(`Вы действительно хотите удалить рецепт «${recipe.title}»?`)) return;
+  const confirmed = await confirm.danger({
+    title: 'Удалить рецепт?',
+    message: `Рецепт «${recipe.title}» будет удалён без возможности восстановления.`,
+  });
+  if (!confirmed) return;
 
   isDeletingId.value = recipe.id;
   try {
     await recipesApi.deleteRecipe(recipe.id);
     recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Ошибка при удалении рецепта'));
+    toast.error(getErrorMessage(err, 'Ошибка при удалении рецепта'));
   } finally {
     isDeletingId.value = null;
   }

@@ -206,6 +206,11 @@ import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
 import {getErrorMessage} from '@/api/error';
+import {useConfirm} from '@/composables/useConfirm';
+import {useToast} from '@/composables/useToast';
+
+const confirm = useConfirm();
+const toast = useToast();
 
 type AdminRecipeItem = Schema<'AdminRecipeListResponseDto'>['items'][number];
 
@@ -263,22 +268,25 @@ async function togglePublishStatus(recipe: AdminRecipeItem) {
     });
     recipe.isPublished = newStatus;
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Не удалось обновить статус публикации'));
+    toast.error(getErrorMessage(err, 'Не удалось обновить статус публикации'));
   } finally {
     updatingId.value = null;
   }
 }
 
 async function deleteRecipe(recipe: AdminRecipeItem) {
-  if (!window.confirm(`Вы уверены, что хотите удалить рецепт «${recipe.title}»?`)) return;
-
+  const confirmed = await confirm.danger({
+    title: 'Удалить рецепт?',
+    message: `Рецепт «${recipe.title}» будет удалён без возможности восстановления.`,
+  });
+  if (!confirmed) return;
   deletingId.value = recipe.id;
   try {
     await apiClient.delete(`/recipes/${recipe.id}`);
     recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
     totalRecipes.value = Math.max(0, totalRecipes.value - 1);
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Не удалось удалить рецепт'));
+    toast.error(getErrorMessage(err, 'Не удалось удалить рецепт'));
   } finally {
     deletingId.value = null;
   }

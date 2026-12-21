@@ -197,6 +197,11 @@ import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
 import {getErrorMessage} from '@/api/error';
+import {useConfirm} from '@/composables/useConfirm';
+import {useToast} from '@/composables/useToast';
+
+const confirm = useConfirm();
+const toast = useToast();
 
 type AdminReviewItem = Schema<'AdminReviewListResponseDto'>['items'][number];
 
@@ -243,7 +248,11 @@ async function loadReviews(targetPage = 1) {
 }
 
 async function deleteReview(reviewId: string) {
-  if (!window.confirm('Удалить этот отзыв без возможности восстановления?')) return;
+  const confirmed = await confirm.danger({
+    title: 'Удалить отзыв?',
+    message: 'Отзыв будет удалён без возможности восстановления.',
+  });
+  if (!confirmed) return;
 
   deletingId.value = reviewId;
   try {
@@ -251,7 +260,7 @@ async function deleteReview(reviewId: string) {
     reviews.value = reviews.value.filter((r) => r.id !== reviewId);
     totalReviews.value = Math.max(0, totalReviews.value - 1);
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Не удалось удалить отзыв'));
+    toast.error(getErrorMessage(err, 'Не удалось удалить отзыв'));
   } finally {
     deletingId.value = null;
   }

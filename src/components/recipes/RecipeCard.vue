@@ -4,6 +4,9 @@ import {RouterLink, useRouter} from 'vue-router';
 import {useAbility} from '@casl/vue';
 import {Action, subject} from '@/plugins/casl';
 import type {RecipeSummary, RecipeDifficulty} from '@/types/recipe';
+import {useConfirm} from '@/composables/useConfirm';
+
+const confirm = useConfirm();
 
 const props = defineProps<{
   recipe: RecipeSummary;
@@ -47,11 +50,15 @@ function handleEdit(event: Event) {
   void router.push(`/recipes/${props.recipe.slug}/edit`);
 }
 
-function handleDelete(event: Event) {
+async function handleDelete(event: Event) {
   event.stopPropagation();
   event.preventDefault();
 
-  if (window.confirm(`Удалить рецепт «${props.recipe.title}»?`)) {
+  const confirmed = await confirm.danger({
+    title: 'Удалить рецепт?',
+    message: `Рецепт «${props.recipe.title}» будет удалён без возможности восстановления.`,
+  });
+  if (confirmed) {
     emit('delete', props.recipe.id);
   }
 }

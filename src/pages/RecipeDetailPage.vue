@@ -15,6 +15,11 @@ import SimilarRecipes from '@/components/recipes/SimilarRecipes.vue';
 import RecipeReviews from '@/components/reviews/RecipeReviews.vue';
 import type {RecipeDetail} from '@/types/recipe';
 import {getErrorMessage, getErrorStatus} from '@/api/error';
+import {useConfirm} from '@/composables/useConfirm';
+import {useToast} from '@/composables/useToast';
+
+const confirm = useConfirm();
+const toast = useToast();
 
 const route = useRoute();
 const router = useRouter();
@@ -121,7 +126,10 @@ async function handleReviewAdded(stats?: {averageRating: number; ratingsCount: n
 async function handleDeleteRecipe() {
   if (!recipe.value) return;
 
-  const confirmed = window.confirm('Вы уверены, что хотите безвозвратно удалить этот рецепт?');
+  const confirmed = await confirm.danger({
+    title: 'Удалить рецепт?',
+    message: 'Рецепт будет удалён безвозвратно. Это действие нельзя отменить.',
+  });
   if (!confirmed) return;
 
   isDeleting.value = true;
@@ -129,7 +137,7 @@ async function handleDeleteRecipe() {
     await recipesApi.deleteRecipe(recipe.value.id);
     void router.push({path: '/recipes', query: {deleted: 'true'}});
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Не удалось удалить рецепт'));
+    toast.error(getErrorMessage(err, 'Не удалось удалить рецепт'));
   } finally {
     isDeleting.value = false;
   }

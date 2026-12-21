@@ -199,6 +199,11 @@ import {ref, reactive, onMounted} from 'vue';
 import apiClient from '@/api/client';
 import type {Category, Tag} from '@/types/recipe';
 import {getErrorMessage} from '@/api/error';
+import {useConfirm} from '@/composables/useConfirm';
+import {useToast} from '@/composables/useToast';
+
+const confirm = useConfirm();
+const toast = useToast();
 
 // Состояние Категорий
 const categories = ref<Category[]>([]);
@@ -341,14 +346,17 @@ async function saveCategory() {
 }
 
 async function removeCategory(id: string, name: string) {
-  if (!window.confirm(`Удалить категорию «${name}»? Связанные рецепты могут потерять привязку.`))
-    return;
+  const confirmed = await confirm.danger({
+    title: 'Удалить категорию?',
+    message: `Категория «${name}» будет удалена. Связанные рецепты могут потерять привязку.`,
+  });
+  if (!confirmed) return;
 
   try {
     await apiClient.delete(`/categories/${id}`);
     categories.value = categories.value.filter((c) => c.id !== id);
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Не удалось удалить категорию'));
+    toast.error(getErrorMessage(err, 'Не удалось удалить категорию'));
   }
 }
 
@@ -373,13 +381,17 @@ async function createTag() {
 }
 
 async function removeTag(id: string, name: string) {
-  if (!window.confirm(`Удалить тег «#${name}»?`)) return;
+  const confirmed = await confirm.danger({
+    title: 'Удалить тег?',
+    message: `Тег «#${name}» будет удалён.`,
+  });
+  if (!confirmed) return;
 
   try {
     await apiClient.delete(`/tags/${id}`);
     tags.value = tags.value.filter((t) => t.id !== id);
   } catch (err: unknown) {
-    alert(getErrorMessage(err, 'Не удалось удалить тег'));
+    toast.error(getErrorMessage(err, 'Не удалось удалить тег'));
   }
 }
 
