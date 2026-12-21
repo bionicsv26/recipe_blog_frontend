@@ -1,5 +1,5 @@
 import {ref, watch, onUnmounted, toValue, type Ref} from 'vue';
-import {DraftEnvelopeSchema, type DraftEnvelope} from '@/schemas/draft.schema';
+import {SavedDraftSchema, type SavedDraft} from '@/schemas/draft.schema';
 import type {RecipeFormValues} from '@/schemas/recipe.schema';
 
 interface AutoSaveOptions {
@@ -36,39 +36,34 @@ export function useRecipeAutoSave(
       return false;
     }
 
-    const envelope = DraftEnvelopeSchema.safeParse(parsed);
-    if (!envelope.success) {
+    const result = SavedDraftSchema.safeParse(parsed);
+    if (!result.success) {
       hasDraft.value = false;
       return false;
     }
 
-    // data внутри валидируем только как объект с нужными полями.
-    // Строгая схема рецепта здесь избыточна: частично введённая форма —
-    // нормальное состояние для черновика.
-    const data = envelope.data.data;
-    if (!data || typeof data !== 'object') {
-      hasDraft.value = false;
-      return false;
-    }
+    const {data, savedAt} = result.data;
 
-    const d = data as {
-      title?: string;
-      ingredients?: {name?: string}[];
-      steps?: {description?: string}[];
-    };
-    const hasContent =
-      Boolean(d.title) || (d.ingredients?.length ?? 0) > 1 || (d.steps?.length ?? 0) > 1;
+    // Тот же критерий, что в saveDraft. Прежняя проверка требовала больше
+    // одной строки в массивах, из-за чего черновик с одним заполненным
+    // ингредиентом сохранялся, но не обнаруживался после перезагрузки.
+    const hasContent = Boolean(
+      data.title.trim() ||
+      data.description.trim() ||
+      data.coverImageUrl ||
+      data.ingredients.some((i) => i.name.trim()) ||
+      data.steps.some((s) => s.description.trim()),
+    );
     if (!hasContent) {
       hasDraft.value = false;
       return false;
     }
 
     hasDraft.value = true;
-    draftSavedAt.value = envelope.data.savedAt;
-    lastSavedData.value = data as RecipeFormValues;
+    draftSavedAt.value = savedAt;
+    lastSavedData.value = data;
     return true;
   }
-
   function saveDraft(data: RecipeFormValues) {
     try {
       const hasContent = Boolean(
@@ -83,7 +78,7 @@ export function useRecipeAutoSave(
       // Структурный клон без функций, дат и других нетранспортабельных значений.
       // Это локальный черновик, не API-запрос — строгой типизации клона не нужно.
       const cloned = JSON.parse(JSON.stringify(data)) as RecipeFormValues;
-      const payload: DraftEnvelope = {
+      const payload: SavedDraft = {
         data: cloned,
         savedAt: new Date().toISOString(),
       };
