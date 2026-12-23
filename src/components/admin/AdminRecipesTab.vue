@@ -205,12 +205,10 @@ import {ref, computed, onMounted} from 'vue';
 import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
-import {getErrorMessage} from '@/api/error';
 import {useConfirm} from '@/composables/useConfirm';
-import {useToast} from '@/composables/useToast';
+import {runAction} from '@/api/error-reporting';
 
 const confirm = useConfirm();
-const toast = useToast();
 
 type AdminRecipeItem = Schema<'AdminRecipeListResponseDto'>['items'][number];
 
@@ -259,19 +257,18 @@ async function loadRecipes(targetPage = 1) {
 }
 
 async function togglePublishStatus(recipe: AdminRecipeItem) {
-  updatingId.value = recipe.id;
   const newStatus = !recipe.isPublished;
 
-  try {
-    await apiClient.patch(`/recipes/${recipe.id}`, {
-      isPublished: newStatus,
-    });
-    recipe.isPublished = newStatus;
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Не удалось обновить статус публикации'));
-  } finally {
-    updatingId.value = null;
-  }
+  const res = await runAction(
+    () => apiClient.patch(`/recipes/${recipe.id}`, {isPublished: newStatus}),
+    {
+      fallback: 'Не удалось обновить статус публикации',
+      loading: (busy) => (updatingId.value = busy ? recipe.id : null),
+    },
+  );
+  if (!res.ok) return;
+
+  recipe.isPublished = newStatus;
 }
 
 async function deleteRecipe(recipe: AdminRecipeItem) {
@@ -280,16 +277,15 @@ async function deleteRecipe(recipe: AdminRecipeItem) {
     message: `Рецепт «${recipe.title}» будет удалён без возможности восстановления.`,
   });
   if (!confirmed) return;
-  deletingId.value = recipe.id;
-  try {
-    await apiClient.delete(`/recipes/${recipe.id}`);
-    recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
-    totalRecipes.value = Math.max(0, totalRecipes.value - 1);
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Не удалось удалить рецепт'));
-  } finally {
-    deletingId.value = null;
-  }
+
+  const res = await runAction(() => apiClient.delete(`/recipes/${recipe.id}`), {
+    fallback: 'Не удалось удалить рецепт',
+    loading: (busy) => (deletingId.value = busy ? recipe.id : null),
+  });
+  if (!res.ok) return;
+
+  recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
+  totalRecipes.value = Math.max(0, totalRecipes.value - 1);
 }
 
 function formatDate(dateStr?: string) {

@@ -9,7 +9,7 @@ import {toRecipePayload} from '@/api/recipe.mapper';
 import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
-import {getErrorMessage} from '@/api/error';
+import {runAction} from '@/api/error-reporting';
 
 const route = useRoute();
 const router = useRouter();
@@ -67,50 +67,61 @@ const {hasDraft, restoreDraft, clearDraft} = useRecipeAutoSave(form, {
 });
 
 onMounted(async () => {
-  isPageLoading.value = true;
-  try {
-    const [catsRes, tagsRes] = await Promise.all([
-      apiClient.get<Category[]>('/categories'),
-      apiClient.get<Tag[]>('/tags'),
-    ]);
-    categories.value = catsRes.data;
-    availableTags.value = tagsRes.data;
+  const slug = slugParam.value;
 
-    const slug = slugParam.value;
-    if (slug) {
-      const data = await recipesApi.getRecipeBySlug(slug);
-      recipeId.value = data.id;
+  const res = await runAction(
+    async () => {
+      const [catsRes, tagsRes] = await Promise.all([
+        apiClient.get<Category[]>('/categories'),
+        apiClient.get<Tag[]>('/tags'),
+      ]);
+      const data = slug ? await recipesApi.getRecipeBySlug(slug) : null;
+      return {cats: catsRes.data, tags: tagsRes.data, data};
+    },
+    {
+      fallback: 'Не удалось загрузить данные',
+      channel: 'inline',
+      loading: isPageLoading,
+    },
+  );
 
-      form.title = data.title;
-      form.description = data.description || '';
-      form.prepTime = data.prepTime ?? 0;
-      form.cookTime = data.cookTime;
-      form.servings = data.servings;
-      form.difficulty = data.difficulty;
-      form.coverImageUrl = data.coverImageUrl || null;
-      form.categoryIds = data.categories?.map((c) => c.category.id) || [];
-      form.tags = data.tags?.map((t) => t.tag.name) || [];
-      form.ingredients = data.ingredients?.length
-        ? data.ingredients.map((i) => ({
-            name: i.name,
-            amount: Number(i.amount),
-            unit: i.unit,
-          }))
-        : [{name: '', amount: 100, unit: 'г'}];
-      form.steps = data.steps?.length
-        ? data.steps.map((s, idx) => ({
-            stepNumber: idx + 1,
-            description: s.instruction,
-            imageUrl: s.imageUrl || null,
-          }))
-        : [{stepNumber: 1, description: '', imageUrl: null}];
-    } else if (hasDraft.value) {
-      isBannerVisible.value = true;
-    }
-  } catch (err: unknown) {
-    serverError.value = getErrorMessage(err, 'Не удалось загрузить данные');
-  } finally {
-    isPageLoading.value = false;
+  if (!res.ok) {
+    serverError.value = res.message;
+    return;
+  }
+
+  const {cats, tags, data} = res.data;
+  categories.value = cats;
+  availableTags.value = tags;
+
+  if (data) {
+    recipeId.value = data.id;
+
+    form.title = data.title;
+    form.description = data.description || '';
+    form.prepTime = data.prepTime ?? 0;
+    form.cookTime = data.cookTime;
+    form.servings = data.servings;
+    form.difficulty = data.difficulty;
+    form.coverImageUrl = data.coverImageUrl || null;
+    form.categoryIds = data.categories?.map((c) => c.category.id) || [];
+    form.tags = data.tags?.map((t) => t.tag.name) || [];
+    form.ingredients = data.ingredients?.length
+      ? data.ingredients.map((i) => ({
+          name: i.name,
+          amount: Number(i.amount),
+          unit: i.unit,
+        }))
+      : [{name: '', amount: 100, unit: 'г'}];
+    form.steps = data.steps?.length
+      ? data.steps.map((s, idx) => ({
+          stepNumber: idx + 1,
+          description: s.instruction,
+          imageUrl: s.imageUrl || null,
+        }))
+      : [{stepNumber: 1, description: '', imageUrl: null}];
+  } else if (hasDraft.value) {
+    isBannerVisible.value = true;
   }
 });
 
@@ -202,32 +213,36 @@ async function handleSubmit(isDraft = false) {
   }
 
   errors.value = {};
-  isSubmitting.value = true;
 
-  try {
-    const payload = toRecipePayload(validation.data, !isDraft);
+  const payload = toRecipePayload(validation.data, !isDraft);
+  const editing = isEditMode.value;
+  const id = recipeId.value;
 
-    if (isEditMode.value) {
-      if (!recipeId.value) {
-        serverError.value = 'Рецепт не загружен. Обновите страницу и попробуйте снова';
-        return;
-      }
-      const {data: updated} = await apiClient.patch<RecipeDetail>(
-        `/recipes/${recipeId.value}`,
-        payload,
-      );
-      clearDraft();
-      void router.push(`/recipes/${updated.slug}`);
-    } else {
-      const {data: created} = await apiClient.post<RecipeDetail>('/recipes', payload);
-      clearDraft();
-      void router.push(`/recipes/${created.slug}`);
-    }
-  } catch (err: unknown) {
-    serverError.value = getErrorMessage(err, 'Ошибка при сохранении рецепта');
-  } finally {
-    isSubmitting.value = false;
+  if (editing && !id) {
+    serverError.value = 'Рецепт не загружен. Обновите страницу и попробуйте снова';
+    return;
   }
+
+  const res = await runAction(
+    () =>
+      editing && id
+        ? apiClient.patch<RecipeDetail>(`/recipes/${id}`, payload)
+        : apiClient.post<RecipeDetail>('/recipes', payload),
+    {
+      fallback: 'Ошибка при сохранении рецепта',
+      channel: 'inline',
+      loading: isSubmitting,
+    },
+  );
+
+  if (!res.ok) {
+    serverError.value = res.message;
+    return;
+  }
+
+  const {data: saved} = res.data;
+  clearDraft();
+  void router.push(`/recipes/${saved.slug}`);
 }
 </script>
 

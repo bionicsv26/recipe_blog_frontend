@@ -4,12 +4,10 @@ import {RouterLink} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {recipesApi} from '@/api/recipes.api';
 import type {MyRecipe} from '@/types/recipe';
-import {getErrorMessage} from '@/api/error';
 import {useConfirm} from '@/composables/useConfirm';
-import {useToast} from '@/composables/useToast';
+import {runAction} from '@/api/error-reporting';
 
 const confirm = useConfirm();
-const toast = useToast();
 
 const authStore = useAuthStore();
 
@@ -22,16 +20,20 @@ const isDeletingId = ref<string | null>(null);
 async function loadMyRecipes() {
   if (!authStore.user?.id) return;
 
-  isLoading.value = true;
   error.value = null;
 
-  try {
-    recipes.value = await recipesApi.getMyRecipes();
-  } catch (err: unknown) {
-    error.value = getErrorMessage(err, 'Не удалось загрузить ваши рецепты');
-  } finally {
-    isLoading.value = false;
+  const res = await runAction(() => recipesApi.getMyRecipes(), {
+    fallback: 'Не удалось загрузить ваши рецепты',
+    channel: 'inline',
+    loading: isLoading,
+  });
+
+  if (!res.ok) {
+    error.value = res.message;
+    return;
   }
+
+  recipes.value = res.data;
 }
 
 const filteredRecipes = computed(() => {
@@ -48,15 +50,13 @@ async function handleDelete(recipe: MyRecipe) {
   });
   if (!confirmed) return;
 
-  isDeletingId.value = recipe.id;
-  try {
-    await recipesApi.deleteRecipe(recipe.id);
-    recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Ошибка при удалении рецепта'));
-  } finally {
-    isDeletingId.value = null;
-  }
+  const res = await runAction(() => recipesApi.deleteRecipe(recipe.id), {
+    fallback: 'Ошибка при удалении рецепта',
+    loading: (busy) => (isDeletingId.value = busy ? recipe.id : null),
+  });
+  if (!res.ok) return;
+
+  recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
 }
 
 function formatDate(dateStr: string) {

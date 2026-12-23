@@ -4,7 +4,8 @@ import {RouterLink, useRoute} from 'vue-router';
 import {authApi} from '@/api/auth.api';
 import {resetPasswordSchema, type ResetPasswordFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
-import {getErrorMessage, getErrorStatus} from '@/api/error';
+import {getErrorStatus} from '@/api/error';
+import {reportError} from '@/api/error-reporting';
 
 const route = useRoute();
 const token = computed(() => (route.query.token as string) || '');
@@ -54,14 +55,14 @@ const handleResetPassword = async () => {
     await authApi.resetPassword(token.value, result.data.password);
     isSuccess.value = true;
   } catch (err: unknown) {
-    if (getErrorStatus(err) === 400 || getErrorStatus(err) === 404) {
-      serverError.value = 'Ссылка для сброса пароля недействительна или истек срок ее действия';
-    } else {
-      serverError.value = getErrorMessage(
-        err,
-        'Не удалось обновить пароль. Попробуйте запросить ссылку повторно.',
-      );
-    }
+    const status = getErrorStatus(err);
+    serverError.value =
+      status === 400 || status === 404
+        ? 'Ссылка для сброса пароля недействительна или истек срок ее действия'
+        : reportError(err, {
+            fallback: 'Не удалось обновить пароль. Попробуйте запросить ссылку повторно.',
+            channel: 'inline',
+          });
   } finally {
     isLoading.value = false;
   }

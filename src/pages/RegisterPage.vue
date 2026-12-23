@@ -4,7 +4,8 @@ import {RouterLink, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {registerSchema, type RegisterFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
-import {getErrorMessage, getErrorStatus} from '@/api/error';
+import {getErrorStatus} from '@/api/error';
+import {reportError} from '@/api/error-reporting';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -51,14 +52,13 @@ const handleRegister = async () => {
     });
     void router.push({name: 'home'});
   } catch (err: unknown) {
-    if (getErrorStatus(err) === 409) {
-      serverError.value = 'Пользователь с таким email или именем уже зарегистрирован';
-    } else {
-      serverError.value = getErrorMessage(
-        err,
-        'Произошла ошибка при регистрации. Попробуйте позже.',
-      );
-    }
+    serverError.value =
+      getErrorStatus(err) === 409
+        ? 'Пользователь с таким email или именем уже зарегистрирован'
+        : reportError(err, {
+            fallback: 'Произошла ошибка при регистрации. Попробуйте позже.',
+            channel: 'inline',
+          });
   }
 };
 </script>

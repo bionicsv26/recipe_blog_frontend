@@ -4,7 +4,8 @@ import {RouterLink, useRoute, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {loginSchema, type LoginFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
-import {getErrorMessage, getErrorStatus} from '@/api/error';
+import {getErrorStatus} from '@/api/error';
+import {reportError} from '@/api/error-reporting';
 
 const router = useRouter();
 const route = useRoute();
@@ -51,14 +52,13 @@ const handleLogin = async () => {
     const redirectPath = (route.query.redirect as string) || '/';
     void router.push(redirectPath);
   } catch (err: unknown) {
-    if (getErrorStatus(err) === 401) {
-      serverError.value = 'Неверный email или пароль';
-    } else {
-      serverError.value = getErrorMessage(
-        err,
-        'Не удалось войти в аккаунт. Проверьте подключение к сети.',
-      );
-    }
+    serverError.value =
+      getErrorStatus(err) === 401
+        ? 'Неверный email или пароль'
+        : reportError(err, {
+            fallback: 'Не удалось войти в аккаунт. Проверьте подключение к сети.',
+            channel: 'inline',
+          });
   }
 };
 </script>

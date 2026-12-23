@@ -11,8 +11,8 @@ import type {
   Tag,
 } from '@/types/recipe';
 import type {RecipeFormValues} from '@/schemas/recipe.schema';
-import {getErrorMessage} from '@/api/error';
 import {DEFAULT_FILTERS, type CatalogFilters} from '@/utils/catalog-query';
+import {reportError, runAction} from '@/api/error-reporting';
 
 export const useRecipesStore = defineStore('recipes', () => {
   // Состояние данных каталога
@@ -70,21 +70,23 @@ export const useRecipesStore = defineStore('recipes', () => {
 
   // Действия: Каталог и списки
   async function fetchRecipes(page = 1) {
-    isLoading.value = true;
     error.value = null;
     pagination.value.page = page;
 
-    try {
-      const response = await recipesApi.getRecipes(queryParams.value);
+    const res = await runAction(() => recipesApi.getRecipes(queryParams.value), {
+      fallback: 'Ошибка при загрузке списка рецептов',
+      channel: 'inline',
+      loading: isLoading,
+    });
 
-      recipes.value = response.items;
-      pagination.value = response.meta;
-    } catch (err: unknown) {
-      error.value = getErrorMessage(err, 'Ошибка при загрузке списка рецептов');
+    if (!res.ok) {
+      error.value = res.message;
       recipes.value = [];
-    } finally {
-      isLoading.value = false;
+      return;
     }
+
+    recipes.value = res.data.items;
+    pagination.value = res.data.meta;
   }
 
   async function fetchCategoriesAndTags() {
@@ -117,7 +119,10 @@ export const useRecipesStore = defineStore('recipes', () => {
       currentRecipe.value = recipe;
       return recipe;
     } catch (err: unknown) {
-      error.value = getErrorMessage(err, 'Ошибка при загрузке рецепта');
+      error.value = reportError(err, {
+        fallback: 'Ошибка при загрузке рецепта',
+        channel: 'inline',
+      });
       throw err;
     } finally {
       isLoading.value = false;
@@ -128,10 +133,12 @@ export const useRecipesStore = defineStore('recipes', () => {
     isSubmitting.value = true;
     error.value = null;
     try {
-      const created = await recipesApi.createRecipe(toRecipePayload(payload));
-      return created;
+      return await recipesApi.createRecipe(toRecipePayload(payload));
     } catch (err: unknown) {
-      error.value = getErrorMessage(err, 'Не удалось создать рецепт');
+      error.value = reportError(err, {
+        fallback: 'Не удалось создать рецепт',
+        channel: 'inline',
+      });
       throw err;
     } finally {
       isSubmitting.value = false;
@@ -148,7 +155,10 @@ export const useRecipesStore = defineStore('recipes', () => {
       }
       return updated;
     } catch (err: unknown) {
-      error.value = getErrorMessage(err, 'Не удалось обновить рецепт');
+      error.value = reportError(err, {
+        fallback: 'Не удалось обновить рецепт',
+        channel: 'inline',
+      });
       throw err;
     } finally {
       isSubmitting.value = false;

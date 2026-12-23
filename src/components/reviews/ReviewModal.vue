@@ -2,7 +2,7 @@
 import {ref, reactive, watch, onMounted, onUnmounted} from 'vue';
 import apiClient from '@/api/client';
 import ImageUploader from '@/components/common/ImageUploader.vue';
-import {getErrorMessage} from '@/api/error';
+import {runAction} from '@/api/error-reporting';
 
 interface Props {
   isOpen: boolean;
@@ -64,23 +64,29 @@ async function handleSubmit() {
   }
 
   errorMessage.value = null;
-  isSubmitting.value = true;
 
-  try {
-    await apiClient.post(`/recipes/${props.recipeId}/reviews`, {
-      rating: form.rating,
-      comment: form.comment.trim(),
-      imageUrl: form.imageUrl || undefined,
-    });
+  const res = await runAction(
+    () =>
+      apiClient.post(`/recipes/${props.recipeId}/reviews`, {
+        rating: form.rating,
+        comment: form.comment.trim(),
+        imageUrl: form.imageUrl || undefined,
+      }),
+    {
+      fallback: 'Не удалось отправить отзыв',
+      channel: 'inline',
+      loading: isSubmitting,
+    },
+  );
 
-    emit('submitted');
-    emit('created');
-    emit('close');
-  } catch (err: unknown) {
-    errorMessage.value = getErrorMessage(err, 'Не удалось отправить отзыв');
-  } finally {
-    isSubmitting.value = false;
+  if (!res.ok) {
+    errorMessage.value = res.message;
+    return;
   }
+
+  emit('submitted');
+  emit('created');
+  emit('close');
 }
 </script>
 

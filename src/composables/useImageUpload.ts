@@ -1,7 +1,7 @@
 import {ref} from 'vue';
 import apiClient from '@/api/client';
 import {validateImageFile, type FileValidationOptions} from '@/utils/file-validation';
-import {getErrorMessage} from '@/api/error';
+import {runAction} from '@/api/error-reporting';
 
 export type UploadFolder = 'temp' | 'recipes' | 'avatars' | 'reviews';
 
@@ -40,22 +40,31 @@ export function useImageUpload() {
     formData.append('file', file);
 
     const folder = options.folder || 'temp';
-    isUploading.value = true;
 
-    try {
-      const response = await apiClient.post<{url: string}>('/uploads/image', formData, {
-        params: {folder},
-        headers: {'Content-Type': 'multipart/form-data'},
-      });
+    const res = await runAction(
+      () =>
+        apiClient.post<{url: string}>('/uploads/image', formData, {
+          params: {folder},
+          headers: {'Content-Type': 'multipart/form-data'},
+        }),
+      {
+        fallback: 'Ошибка загрузки изображения',
+        channel: 'inline',
+        loading: isUploading,
+      },
+    );
 
-      return response.data.url;
-    } catch (err: unknown) {
-      uploadError.value = getErrorMessage(err, 'Ошибка загрузки изображения');
+    // Сброс инпута нужен на обоих путях — иначе повторный выбор того же файла
+    // не вызовет change.
+    input.value = '';
+
+    if (!res.ok) {
+      uploadError.value = res.message;
       return null;
-    } finally {
-      isUploading.value = false;
-      input.value = ''; // Сброс инпута для повторного выбора того же файла
     }
+
+    const {data} = res.data;
+    return data.url;
   }
 
   return {

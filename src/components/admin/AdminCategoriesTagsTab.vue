@@ -198,12 +198,10 @@
 import {ref, reactive, onMounted} from 'vue';
 import apiClient from '@/api/client';
 import type {Category, Tag} from '@/types/recipe';
-import {getErrorMessage} from '@/api/error';
 import {useConfirm} from '@/composables/useConfirm';
-import {useToast} from '@/composables/useToast';
+import {runAction} from '@/api/error-reporting';
 
 const confirm = useConfirm();
-const toast = useToast();
 
 // Состояние Категорий
 const categories = ref<Category[]>([]);
@@ -279,27 +277,37 @@ function handleCategoryNameInput() {
 
 // Загрузка данных
 async function fetchCategories() {
-  isLoadingCategories.value = true;
-  try {
-    const res = await apiClient.get<Category[]>('/categories');
-    categories.value = res.data;
-  } catch (err: unknown) {
-    categoryError.value = getErrorMessage(err, 'Ошибка при загрузке категорий');
-  } finally {
-    isLoadingCategories.value = false;
+  categoryError.value = null;
+
+  const res = await runAction(() => apiClient.get<Category[]>('/categories'), {
+    fallback: 'Ошибка при загрузке категорий',
+    channel: 'inline',
+    loading: isLoadingCategories,
+  });
+
+  if (!res.ok) {
+    categoryError.value = res.message;
+    return;
   }
+
+  const {data} = res.data;
+  categories.value = data;
 }
 
 async function fetchTags() {
-  isLoadingTags.value = true;
-  try {
-    const res = await apiClient.get<Tag[]>('/tags');
-    tags.value = res.data;
-  } catch (err: unknown) {
-    tagError.value = getErrorMessage(err, 'Ошибка при загрузке тегов');
-  } finally {
-    isLoadingTags.value = false;
+  const res = await runAction(() => apiClient.get<Tag[]>('/tags'), {
+    fallback: 'Ошибка при загрузке тегов',
+    channel: 'inline',
+    loading: isLoadingTags,
+  });
+
+  if (!res.ok) {
+    categoryError.value = res.message;
+    return;
   }
+
+  const {data} = res.data;
+  tags.value = data;
 }
 
 // Категории: создание, редактирование, удаление
@@ -319,30 +327,40 @@ function cancelCategoryEdit() {
 
 async function saveCategory() {
   categoryError.value = null;
-  isCategorySubmitting.value = true;
 
-  try {
-    if (editingCategoryId.value) {
-      const res = await apiClient.patch<Category>(`/categories/${editingCategoryId.value}`, {
-        name: categoryForm.name.trim(),
-        slug: categoryForm.slug.trim(),
-      });
-      const idx = categories.value.findIndex((c) => c.id === editingCategoryId.value);
-      if (idx !== -1) categories.value[idx] = res.data;
-      cancelCategoryEdit();
-    } else {
-      const res = await apiClient.post<Category>('/categories', {
-        name: categoryForm.name.trim(),
-        slug: categoryForm.slug.trim(),
-      });
-      categories.value.push(res.data);
-      cancelCategoryEdit();
-    }
-  } catch (err: unknown) {
-    categoryError.value = getErrorMessage(err, 'Ошибка сохранения категории');
-  } finally {
-    isCategorySubmitting.value = false;
+  const editingId = editingCategoryId.value;
+  const payload = {
+    name: categoryForm.name.trim(),
+    slug: categoryForm.slug.trim(),
+  };
+
+  const res = await runAction(
+    () =>
+      editingId
+        ? apiClient.patch<Category>(`/categories/${editingId}`, payload)
+        : apiClient.post<Category>('/categories', payload),
+    {
+      fallback: 'Ошибка сохранения категории',
+      channel: 'inline',
+      loading: isCategorySubmitting,
+    },
+  );
+
+  if (!res.ok) {
+    categoryError.value = res.message;
+    return;
   }
+
+  const {data: saved} = res.data;
+
+  if (editingId) {
+    const idx = categories.value.findIndex((c) => c.id === editingId);
+    if (idx !== -1) categories.value[idx] = saved;
+  } else {
+    categories.value.push(saved);
+  }
+
+  cancelCategoryEdit();
 }
 
 async function removeCategory(id: string, name: string) {
@@ -352,12 +370,12 @@ async function removeCategory(id: string, name: string) {
   });
   if (!confirmed) return;
 
-  try {
-    await apiClient.delete(`/categories/${id}`);
-    categories.value = categories.value.filter((c) => c.id !== id);
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Не удалось удалить категорию'));
-  }
+  const res = await runAction(() => apiClient.delete(`/categories/${id}`), {
+    fallback: 'Не удалось удалить отзыв',
+  });
+  if (!res.ok) return;
+
+  categories.value = categories.value.filter((c) => c.id !== id);
 }
 
 // Теги: создание и удаление
@@ -366,18 +384,20 @@ async function createTag() {
   const cleanName = newTagName.value.trim().toLowerCase().replace(/^#/, '');
   if (!cleanName) return;
 
-  isTagSubmitting.value = true;
-  try {
-    const res = await apiClient.post<Tag>('/tags', {
-      name: cleanName,
-    });
-    tags.value.push(res.data);
-    newTagName.value = '';
-  } catch (err: unknown) {
-    tagError.value = getErrorMessage(err, 'Ошибка добавления тега');
-  } finally {
-    isTagSubmitting.value = false;
+  const res = await runAction(() => apiClient.post<Tag>('/tags', {name: cleanName}), {
+    fallback: 'Ошибка добавления тега',
+    channel: 'inline',
+    loading: isTagSubmitting,
+  });
+
+  if (!res.ok) {
+    tagError.value = res.message;
+    return;
   }
+
+  const {data: created} = res.data;
+  tags.value.push(created);
+  newTagName.value = '';
 }
 
 async function removeTag(id: string, name: string) {
@@ -387,12 +407,12 @@ async function removeTag(id: string, name: string) {
   });
   if (!confirmed) return;
 
-  try {
-    await apiClient.delete(`/tags/${id}`);
-    tags.value = tags.value.filter((t) => t.id !== id);
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Не удалось удалить тег'));
-  }
+  const res = await runAction(() => apiClient.delete(`/tags/${id}`), {
+    fallback: 'Не удалось удалить тег',
+  });
+  if (!res.ok) return;
+
+  tags.value = tags.value.filter((t) => t.id !== id);
 }
 
 onMounted(() => {

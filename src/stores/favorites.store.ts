@@ -3,7 +3,7 @@ import {ref, computed} from 'vue';
 import {favoritesApi} from '@/api/favorites.api';
 import {useAuthStore} from './auth.store';
 import type {FavoriteItem} from '@/types/favorite';
-import {getErrorMessage} from '@/api/error';
+import {runAction} from '@/api/error-reporting';
 
 export const useFavoritesStore = defineStore('favorites', () => {
   const authStore = useAuthStore();
@@ -24,18 +24,22 @@ export const useFavoritesStore = defineStore('favorites', () => {
       return;
     }
 
-    isLoading.value = true;
     error.value = null;
 
-    try {
-      const response = await favoritesApi.getFavorites(page);
-      favorites.value = response.data;
-      favoriteRecipeIds.value = new Set(response.data.map((item) => item.recipeId));
-    } catch (err: unknown) {
-      error.value = getErrorMessage(err, 'Ошибка загрузки избранного');
-    } finally {
-      isLoading.value = false;
+    const res = await runAction(() => favoritesApi.getFavorites(page), {
+      fallback: 'Ошибка загрузки избранного',
+      channel: 'inline',
+      loading: isLoading,
+    });
+
+    if (!res.ok) {
+      error.value = res.message;
+      return;
     }
+
+    const {data} = res.data;
+    favorites.value = data;
+    favoriteRecipeIds.value = new Set(data.map((item) => item.recipeId));
   }
 
   async function checkFavoriteStatus(recipeId: string): Promise<boolean> {
@@ -60,6 +64,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
     }
 
     const currentlyFavorite = favoriteRecipeIds.value.has(recipeId);
+    const previousFavorites = favorites.value;
 
     // Оптимистичное обновление UI
     if (currentlyFavorite) {
@@ -73,18 +78,17 @@ export const useFavoritesStore = defineStore('favorites', () => {
       if (currentlyFavorite) {
         await favoritesApi.removeFromFavorites(recipeId);
         return false;
-      } else {
-        await favoritesApi.addToFavorites(recipeId);
-        return true;
       }
+      await favoritesApi.addToFavorites(recipeId);
+      return true;
     } catch (err: unknown) {
-      // Откат оптимистичного обновления в случае ошибки
+      // Откат оптимистичного обновления
       if (currentlyFavorite) {
         favoriteRecipeIds.value.add(recipeId);
+        favorites.value = previousFavorites;
       } else {
         favoriteRecipeIds.value.delete(recipeId);
       }
-      error.value = getErrorMessage(err, 'Не удалось обновить закладки');
       throw err;
     }
   }

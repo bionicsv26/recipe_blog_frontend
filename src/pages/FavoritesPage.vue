@@ -3,10 +3,7 @@ import {onMounted, ref} from 'vue';
 import {RouterLink} from 'vue-router';
 import {useFavoritesStore} from '@/stores/favorites.store';
 import RecipeCard from '@/components/recipes/RecipeCard.vue';
-import {getErrorMessage} from '@/api/error';
-import {useToast} from '@/composables/useToast';
-
-const toast = useToast();
+import {runAction} from '@/api/error-reporting';
 
 const favoritesStore = useFavoritesStore();
 const currentPage = ref(1);
@@ -17,12 +14,9 @@ async function loadFavorites(page = 1) {
 }
 
 async function handleRemoveFavorite(recipeId: string) {
-  try {
-    await favoritesStore.toggleFavorite(recipeId);
-  } catch (err) {
-    console.error('Ошибка удаления из закладок:', err);
-    toast.error(getErrorMessage(err, 'Не удалось удалить рецепт из закладок'));
-  }
+  await runAction(() => favoritesStore.toggleFavorite(recipeId), {
+    fallback: 'Не удалось удалить рецепт из закладок',
+  });
 }
 
 onMounted(() => {

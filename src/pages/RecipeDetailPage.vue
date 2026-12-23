@@ -14,12 +14,12 @@ import RecipeAuthorCard from '@/components/recipes/RecipeAuthorCard.vue';
 import SimilarRecipes from '@/components/recipes/SimilarRecipes.vue';
 import RecipeReviews from '@/components/reviews/RecipeReviews.vue';
 import type {RecipeDetail} from '@/types/recipe';
-import {getErrorMessage, getErrorStatus} from '@/api/error';
+import {getErrorStatus} from '@/api/error';
 import {useConfirm} from '@/composables/useConfirm';
 import {useToast} from '@/composables/useToast';
+import {reportError, runAction} from '@/api/error-reporting';
 
 const confirm = useConfirm();
-const toast = useToast();
 
 const route = useRoute();
 const router = useRouter();
@@ -84,11 +84,10 @@ async function loadRecipe(slug: string) {
   } catch (err: unknown) {
     if (currentRequestSlug !== slug) return;
 
-    if (getErrorStatus(err) === 404) {
-      error.value = 'Рецепт не найден или был удален.';
-    } else {
-      error.value = getErrorMessage(err, 'Ошибка при загрузке рецепта.');
-    }
+    error.value =
+      getErrorStatus(err) === 404
+        ? 'Рецепт не найден или был удален.'
+        : reportError(err, {fallback: 'Ошибка при загрузке рецепта.', channel: 'inline'});
     recipe.value = null;
   } finally {
     if (currentRequestSlug === slug) {
@@ -132,15 +131,17 @@ async function handleDeleteRecipe() {
   });
   if (!confirmed) return;
 
-  isDeleting.value = true;
-  try {
-    await recipesApi.deleteRecipe(recipe.value.id);
-    void router.push({path: '/recipes', query: {deleted: 'true'}});
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Не удалось удалить рецепт'));
-  } finally {
-    isDeleting.value = false;
-  }
+  const recipeId = recipe.value?.id;
+  if (!recipeId) return;
+
+  const res = await runAction(() => recipesApi.deleteRecipe(recipeId), {
+    fallback: 'Не удалось удалить рецепт',
+    loading: isDeleting,
+  });
+  if (!res.ok) return;
+
+  useToast().success('Рецепт удалён');
+  void router.push({path: '/recipes'});
 }
 
 onMounted(() => {

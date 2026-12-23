@@ -4,7 +4,7 @@ import {RouterLink} from 'vue-router';
 import {authApi} from '@/api/auth.api';
 import {forgotPasswordSchema, type ForgotPasswordFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
-import {getErrorMessage} from '@/api/error';
+import {runAction} from '@/api/error-reporting';
 
 const form = reactive<ForgotPasswordFormValues>({
   email: '',
@@ -38,19 +38,18 @@ const handleForgotPassword = async () => {
     return;
   }
 
-  isLoading.value = true;
+  const res = await runAction(() => authApi.forgotPassword(result.data), {
+    fallback: 'Не удалось отправить ссылку для сброса. Попробуйте позже.',
+    channel: 'inline',
+    loading: isLoading,
+  });
 
-  try {
-    await authApi.forgotPassword(result.data);
-    isSubmitted.value = true;
-  } catch (err: unknown) {
-    serverError.value = getErrorMessage(
-      err,
-      'Не удалось отправить ссылку для сброса. Попробуйте позже.',
-    );
-  } finally {
-    isLoading.value = false;
+  if (!res.ok) {
+    serverError.value = res.message;
+    return;
   }
+
+  isSubmitted.value = true;
 };
 </script>
 

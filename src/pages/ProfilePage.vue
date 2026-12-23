@@ -6,7 +6,7 @@ import {authApi} from '@/api/auth.api';
 import {changePasswordSchema, type ChangePasswordFormValues} from '@/validation/auth.schema';
 import {updateProfileSchema, type UpdateProfileFormValues} from '@/validation/profile.schema';
 import ImageUploader from '@/components/common/ImageUploader.vue';
-import {getErrorMessage} from '@/api/error';
+import {runAction} from '@/api/error-reporting';
 
 const authStore = useAuthStore();
 
@@ -63,20 +63,28 @@ onMounted(() => {
 async function handleAvatarChanged(newUrl: string | null) {
   profileErrorMessage.value = null;
   profileSuccessMessage.value = null;
+
+  const previousUrl = avatarUrl.value;
   avatarUrl.value = newUrl;
 
-  try {
-    const updatedProfile = await userApi.updateProfile({avatarUrl: newUrl});
-    if (authStore.user) {
-      authStore.user.profile = {
-        ...authStore.user.profile,
-        ...updatedProfile,
-      };
-    }
-    profileSuccessMessage.value = newUrl ? 'Аватар успешно обновлен' : 'Аватар удален';
-  } catch (err: unknown) {
-    profileErrorMessage.value = getErrorMessage(err, 'Не удалось обновить аватар');
+  const res = await runAction(() => userApi.updateProfile({avatarUrl: newUrl}), {
+    fallback: 'Не удалось обновить аватар',
+    channel: 'inline',
+  });
+
+  if (!res.ok) {
+    avatarUrl.value = previousUrl;
+    profileErrorMessage.value = res.message;
+    return;
   }
+
+  if (authStore.user) {
+    authStore.user.profile = {
+      ...authStore.user.profile,
+      ...res.data,
+    };
+  }
+  profileSuccessMessage.value = newUrl ? 'Аватар успешно обновлен' : 'Аватар удален';
 }
 
 // Сохранение данных профиля через userApi
@@ -88,7 +96,6 @@ async function handleUpdateProfile() {
   profileFieldErrors.lastName = '';
   profileFieldErrors.bio = '';
 
-  // Клиентская валидация через updateProfileSchema
   const validationResult = updateProfileSchema.safeParse(profileForm);
   if (!validationResult.success) {
     const issues = validationResult.error.issues || [];
@@ -101,28 +108,33 @@ async function handleUpdateProfile() {
     return;
   }
 
-  isSavingProfile.value = true;
+  const res = await runAction(
+    () =>
+      userApi.updateProfile({
+        username: profileForm.username.trim(),
+        firstName: profileForm.firstName?.trim() || undefined,
+        lastName: profileForm.lastName?.trim() || undefined,
+        bio: profileForm.bio?.trim() || undefined,
+      }),
+    {
+      fallback: 'Не удалось сохранить профиль',
+      channel: 'inline',
+      loading: isSavingProfile,
+    },
+  );
 
-  try {
-    const updatedProfile = await userApi.updateProfile({
-      username: profileForm.username.trim(),
-      firstName: profileForm.firstName?.trim() || undefined,
-      lastName: profileForm.lastName?.trim() || undefined,
-      bio: profileForm.bio?.trim() || undefined,
-    });
-
-    if (authStore.user) {
-      authStore.user.profile = {
-        ...authStore.user.profile,
-        ...updatedProfile,
-      };
-    }
-    profileSuccessMessage.value = 'Данные профиля успешно сохранены';
-  } catch (err: unknown) {
-    profileErrorMessage.value = getErrorMessage(err, 'Не удалось сохранить профиль');
-  } finally {
-    isSavingProfile.value = false;
+  if (!res.ok) {
+    profileErrorMessage.value = res.message;
+    return;
   }
+
+  if (authStore.user) {
+    authStore.user.profile = {
+      ...authStore.user.profile,
+      ...res.data,
+    };
+  }
+  profileSuccessMessage.value = 'Данные профиля успешно сохранены';
 }
 
 // Смена пароля с клиентской точечной валидацией
@@ -133,7 +145,6 @@ async function handleChangePassword() {
   passwordFieldErrors.newPassword = '';
   passwordFieldErrors.confirmPassword = '';
 
-  // Проверяем форму через Zod-схему на клиенте до отправки запроса
   const validationResult = changePasswordSchema.safeParse(passwordForm);
   if (!validationResult.success) {
     const issues = validationResult.error.issues || [];
@@ -146,23 +157,28 @@ async function handleChangePassword() {
     return;
   }
 
-  isChangingPassword.value = true;
+  const res = await runAction(
+    () =>
+      authApi.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      }),
+    {
+      fallback: 'Неверный текущий пароль или ошибка сервера',
+      channel: 'inline',
+      loading: isChangingPassword,
+    },
+  );
 
-  try {
-    await authApi.changePassword({
-      currentPassword: passwordForm.currentPassword,
-      newPassword: passwordForm.newPassword,
-    });
-
-    passwordSuccessMessage.value = 'Пароль успешно изменен';
-    passwordForm.currentPassword = '';
-    passwordForm.newPassword = '';
-    passwordForm.confirmPassword = '';
-  } catch (err: unknown) {
-    passwordErrorMessage.value = getErrorMessage(err, 'Неверный текущий пароль или ошибка сервера');
-  } finally {
-    isChangingPassword.value = false;
+  if (!res.ok) {
+    passwordErrorMessage.value = res.message;
+    return;
   }
+
+  passwordSuccessMessage.value = 'Пароль успешно изменен';
+  passwordForm.currentPassword = '';
+  passwordForm.newPassword = '';
+  passwordForm.confirmPassword = '';
 }
 </script>
 

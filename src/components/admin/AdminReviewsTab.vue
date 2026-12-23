@@ -196,12 +196,10 @@ import {ref, computed, onMounted} from 'vue';
 import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
-import {getErrorMessage} from '@/api/error';
 import {useConfirm} from '@/composables/useConfirm';
-import {useToast} from '@/composables/useToast';
+import {runAction} from '@/api/error-reporting';
 
 const confirm = useConfirm();
-const toast = useToast();
 
 type AdminReviewItem = Schema<'AdminReviewListResponseDto'>['items'][number];
 
@@ -254,16 +252,14 @@ async function deleteReview(reviewId: string) {
   });
   if (!confirmed) return;
 
-  deletingId.value = reviewId;
-  try {
-    await apiClient.delete(`/reviews/${reviewId}`);
-    reviews.value = reviews.value.filter((r) => r.id !== reviewId);
-    totalReviews.value = Math.max(0, totalReviews.value - 1);
-  } catch (err: unknown) {
-    toast.error(getErrorMessage(err, 'Не удалось удалить отзыв'));
-  } finally {
-    deletingId.value = null;
-  }
+  const res = await runAction(() => apiClient.delete(`/reviews/${reviewId}`), {
+    fallback: 'Не удалось удалить отзыв',
+    loading: (busy) => (deletingId.value = busy ? reviewId : null),
+  });
+  if (!res.ok) return;
+
+  reviews.value = reviews.value.filter((r) => r.id !== reviewId);
+  totalReviews.value = Math.max(0, totalReviews.value - 1);
 }
 
 function formatDate(dateStr?: string) {
