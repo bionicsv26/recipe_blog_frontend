@@ -1,6 +1,7 @@
 import {ref, watch, onUnmounted, toValue, type Ref} from 'vue';
 import {SavedDraftSchema, type SavedDraft} from '@/schemas/draft.schema';
 import type {RecipeFormValues} from '@/schemas/recipe.schema';
+import {reportError} from '@/api/error-reporting';
 
 interface AutoSaveOptions {
   storageKey?: string;
@@ -18,9 +19,34 @@ export function useRecipeAutoSave(
   const lastSavedData = ref<RecipeFormValues | null>(null);
 
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let storageFailureReported = false;
+
+  /**
+   * Одно предупреждение на сессию редактора: автосейв идёт каждые 800 мс,
+   * сообщать на каждой неудаче нельзя. Дедуп слоя (4 с) не спасает —
+   * при непрерывном наборе тост возвращался бы снова и снова.
+   */
+  function warnStorageOnce(err: unknown) {
+    if (storageFailureReported) return;
+    storageFailureReported = true;
+    reportError(err, {
+      fallback: 'Хранилище браузера недоступно или переполнено — черновик не сохраняется',
+      title: 'Автосохранение не работает',
+    });
+  }
+
+  /** getItem бросает в приватном режиме Safari и при заблокированных cookie. */
+  function readRaw(): string | null {
+    try {
+      return localStorage.getItem(storageKey);
+    } catch (err: unknown) {
+      warnStorageOnce(err);
+      return null;
+    }
+  }
 
   function checkDraft(): boolean {
-    const raw = localStorage.getItem(storageKey);
+    const raw = readRaw();
     if (!raw) {
       hasDraft.value = false;
       draftSavedAt.value = null;
@@ -44,9 +70,7 @@ export function useRecipeAutoSave(
 
     const {data, savedAt} = result.data;
 
-    // Тот же критерий, что в saveDraft. Прежняя проверка требовала больше
-    // одной строки в массивах, из-за чего черновик с одним заполненным
-    // ингредиентом сохранялся, но не обнаруживался после перезагрузки.
+    // Тот же критерий, что в saveDraft.
     const hasContent = Boolean(
       data.title.trim() ||
       data.description.trim() ||
@@ -64,6 +88,7 @@ export function useRecipeAutoSave(
     lastSavedData.value = data;
     return true;
   }
+
   function saveDraft(data: RecipeFormValues) {
     try {
       const hasContent = Boolean(
@@ -76,7 +101,6 @@ export function useRecipeAutoSave(
       if (!hasContent) return;
 
       // Структурный клон без функций, дат и других нетранспортабельных значений.
-      // Это локальный черновик, не API-запрос — строгой типизации клона не нужно.
       const cloned = JSON.parse(JSON.stringify(data)) as RecipeFormValues;
       const payload: SavedDraft = {
         data: cloned,
@@ -87,8 +111,8 @@ export function useRecipeAutoSave(
       hasDraft.value = true;
       draftSavedAt.value = payload.savedAt;
       lastSavedData.value = cloned;
-    } catch (err) {
-      console.warn('Не удалось сохранить локальный черновик в localStorage:', err);
+    } catch (err: unknown) {
+      warnStorageOnce(err);
     }
   }
 
@@ -103,8 +127,8 @@ export function useRecipeAutoSave(
     if (timer) clearTimeout(timer);
     try {
       localStorage.removeItem(storageKey);
-    } catch (err) {
-      console.warn('Ошибка удаления черновика из localStorage:', err);
+    } catch (err: unknown) {
+      warnStorageOnce(err);
     }
     hasDraft.value = false;
     draftSavedAt.value = null;
