@@ -3,6 +3,8 @@ import {ref, onMounted} from 'vue';
 import {reviewsApi} from '@/api/reviews.api';
 import type {Review} from '@/types/review';
 import ReviewModal from './ReviewModal.vue';
+import {runAction} from '@/api/error-reporting.ts';
+import LoadError from '@/components/common/LoadError.vue';
 
 interface Props {
   recipeId: string;
@@ -31,18 +33,24 @@ const emit = defineEmits<{
 const reviews = ref<Review[]>([]);
 const isLoading = ref(false);
 const isModalOpen = ref(false);
+const loadError = ref<string | null>(null);
 
 async function loadReviews() {
-  isLoading.value = true;
-  try {
-    const data = await reviewsApi.getRecipeReviews(props.recipeId);
-    reviews.value = data.items;
-  } catch (err) {
-    console.error('Ошибка загрузки отзывов:', err);
+  loadError.value = null;
+
+  const res = await runAction(() => reviewsApi.getRecipeReviews(props.recipeId), {
+    fallback: 'Не удалось загрузить отзывы',
+    channel: 'inline',
+    loading: isLoading,
+  });
+
+  if (!res.ok) {
+    loadError.value = res.message;
     reviews.value = [];
-  } finally {
-    isLoading.value = false;
+    return;
   }
+
+  reviews.value = res.data.items;
 }
 
 function handleReviewCreated() {
@@ -87,6 +95,8 @@ onMounted(() => {
         <span>Оставить отзыв</span>
       </button>
     </div>
+
+    <LoadError v-if="loadError" :message="loadError" @retry="loadReviews()" />
 
     <!-- Список отзывов -->
     <div v-if="isLoading" class="space-y-4 animate-pulse">

@@ -62,6 +62,8 @@
       Рецепты не найдены по выбранным критериям.
     </div>
 
+    <LoadError v-if="loadError" :message="loadError" @retry="loadRecipes(page)" />
+
     <!-- Таблица рецептов -->
     <div v-else class="overflow-x-auto">
       <table class="w-full text-left text-xs">
@@ -207,6 +209,7 @@ import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
 import {useConfirm} from '@/composables/useConfirm';
 import {runAction} from '@/api/error-reporting';
+import LoadError from '@/components/common/LoadError.vue';
 
 const confirm = useConfirm();
 
@@ -234,26 +237,37 @@ const filteredRecipes = computed(() => {
   return recipes.value;
 });
 
+const loadError = ref<string | null>(null);
+
 function setStatusFilter(filter: StatusFilter) {
   statusFilter.value = filter;
 }
 
 async function loadRecipes(targetPage = 1) {
-  isLoading.value = true;
-  try {
-    const res = await apiClient.get<Schema<'AdminRecipeListResponseDto'>>('/admin/recipes', {
-      params: {page: targetPage, limit: 10},
-    });
+  loadError.value = null;
 
-    recipes.value = res.data.items;
-    page.value = res.data.meta.page;
-    totalPages.value = res.data.meta.totalPages;
-    totalRecipes.value = res.data.meta.total;
-  } catch (err) {
-    console.error('Ошибка загрузки рецептов для админ-панели:', err);
-  } finally {
-    isLoading.value = false;
+  const res = await runAction(
+    () =>
+      apiClient.get<Schema<'AdminRecipeListResponseDto'>>('/admin/recipes', {
+        params: {page: targetPage, limit: 10},
+      }),
+    {
+      fallback: 'Не удалось загрузить рецепты',
+      channel: 'inline',
+      loading: isLoading,
+    },
+  );
+
+  if (!res.ok) {
+    loadError.value = res.message;
+    return;
   }
+
+  const {data} = res.data;
+  recipes.value = data.items;
+  page.value = data.meta.page;
+  totalPages.value = data.meta.totalPages;
+  totalRecipes.value = data.meta.total;
 }
 
 async function togglePublishStatus(recipe: AdminRecipeItem) {

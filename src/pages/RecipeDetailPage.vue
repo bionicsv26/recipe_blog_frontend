@@ -102,13 +102,12 @@ async function handleToggleFavorite() {
     return;
   }
 
-  if (recipe.value) {
-    try {
-      await favoritesStore.toggleFavorite(recipe.value.id);
-    } catch (err) {
-      console.error('Ошибка изменения статуса закладки:', err);
-    }
-  }
+  const recipeId = recipe.value?.id;
+  if (!recipeId) return;
+
+  await runAction(() => favoritesStore.toggleFavorite(recipeId), {
+    fallback: 'Не удалось изменить статус закладки',
+  });
 }
 
 async function handleReviewAdded(stats?: {averageRating: number; ratingsCount: number}) {

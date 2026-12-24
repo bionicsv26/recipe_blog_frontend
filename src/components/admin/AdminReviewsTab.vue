@@ -32,6 +32,8 @@
       Отзывы не найдены.
     </div>
 
+    <LoadError v-if="loadError" :message="loadError" @retry="loadReviews(page)" />
+
     <!-- Таблица отзывов -->
     <div v-else class="overflow-x-auto">
       <table class="w-full text-left text-xs">
@@ -198,6 +200,7 @@ import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
 import {useConfirm} from '@/composables/useConfirm';
 import {runAction} from '@/api/error-reporting';
+import LoadError from '@/components/common/LoadError.vue';
 
 const confirm = useConfirm();
 
@@ -224,25 +227,33 @@ const filteredReviews = computed(() => {
   );
 });
 
-async function loadReviews(targetPage = 1) {
-  isLoading.value = true;
-  try {
-    const res = await apiClient.get<Schema<'AdminReviewListResponseDto'>>('/admin/reviews', {
-      params: {
-        page: targetPage,
-        limit: 15,
-      },
-    });
+const loadError = ref<string | null>(null);
 
-    reviews.value = res.data.items;
-    page.value = res.data.meta.page;
-    totalPages.value = res.data.meta.totalPages;
-    totalReviews.value = res.data.meta.total;
-  } catch (err) {
-    console.error('Ошибка загрузки отзывов:', err);
-  } finally {
-    isLoading.value = false;
+async function loadReviews(targetPage = 1) {
+  loadError.value = null;
+
+  const res = await runAction(
+    () =>
+      apiClient.get<Schema<'AdminReviewListResponseDto'>>('/admin/reviews', {
+        params: {page: targetPage, limit: 15},
+      }),
+    {
+      fallback: 'Не удалось загрузить отзывы',
+      channel: 'inline',
+      loading: isLoading,
+    },
+  );
+
+  if (!res.ok) {
+    loadError.value = res.message;
+    return;
   }
+
+  const {data} = res.data;
+  reviews.value = data.items;
+  page.value = data.meta.page;
+  totalPages.value = data.meta.totalPages;
+  totalReviews.value = data.meta.total;
 }
 
 async function deleteReview(reviewId: string) {
