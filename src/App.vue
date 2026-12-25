@@ -6,6 +6,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import CabinetLayout from '@/layouts/CabinetLayout.vue';
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 import ToastContainer from '@/components/common/ToastContainer.vue';
+import SkipLink from '@/components/common/SkipLink.vue';
 
 const route = useRoute();
 
@@ -23,6 +24,7 @@ const layoutComponent = computed(() => {
 </script>
 
 <template>
+  <SkipLink />
   <component :is="layoutComponent">
     <RouterView />
   </component>
