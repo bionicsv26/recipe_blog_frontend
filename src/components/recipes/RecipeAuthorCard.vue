@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue';
+import {computed} from 'vue';
 import {RouterLink} from 'vue-router';
-import apiClient from '@/api/client';
-import {runAction} from '@/api/error-reporting';
 import {recipesLabel} from '@/utils/pluralize';
 import type {RecipeDetail} from '@/types/recipe';
 import UserAvatar from '@/components/common/UserAvatar.vue';
@@ -15,53 +13,7 @@ const props = defineProps<Props>();
 
 const username = computed(() => props.author?.profile?.username ?? '');
 const avatarUrl = computed(() => props.author?.profile?.avatarUrl ?? null);
-const authorId = computed(() => props.author?.id ?? null);
-
-const recipesCount = ref<number | null>(null);
-const isLoadingCount = ref(false);
-
-let currentRequestId = 0;
-
-/**
- * Счётчик берётся из meta.total каталога с фильтром по автору: эндпоинт уже
- * поддерживает authorId, поэтому отдельный запрос не обходит авторов в цикле
- * и не требует правок схемы ответа. limit=1 — тело списка не используется.
- */
-async function loadCount(id: string | null) {
-  const requestId = ++currentRequestId;
-
-  if (!id) {
-    recipesCount.value = null;
-    isLoadingCount.value = false;
-    return;
-  }
-
-  recipesCount.value = null;
-  isLoadingCount.value = true;
-
-  const res = await runAction(
-    () =>
-      apiClient.get<{meta: {total: number}}>('/recipes', {
-        params: {authorId: id, limit: 1, page: 1},
-      }),
-    {
-      fallback: 'Не удалось загрузить число рецептов автора',
-      channel: 'silent',
-    },
-  );
-
-  if (requestId !== currentRequestId) return;
-  isLoadingCount.value = false;
-
-  if (!res.ok) {
-    recipesCount.value = null;
-    return;
-  }
-
-  recipesCount.value = res.data.data.meta.total;
-}
-
-watch(authorId, (id) => void loadCount(id), {immediate: true});
+const recipesCount = computed(() => props.author?.recipesCount ?? null);
 
 const countLabel = computed(() => {
   const count = recipesCount.value;
@@ -102,20 +54,13 @@ const countLabel = computed(() => {
           {{ author.profile?.bio }}
         </p>
 
-        <div class="mt-2.5 flex items-center gap-2" :aria-busy="isLoadingCount">
-          <span
-            v-if="isLoadingCount"
-            aria-hidden="true"
-            class="h-6 w-28 animate-pulse rounded-full bg-slate-200 motion-reduce:animate-none dark:bg-slate-800"
-          />
-          <span
-            v-else-if="recipesCount !== null"
-            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-          >
-            <font-awesome-icon icon="book-open" class="text-[11px]" aria-hidden="true" />
-            {{ countLabel }}
-          </span>
-        </div>
+        <span
+          v-if="recipesCount !== null"
+          class="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+        >
+          <font-awesome-icon icon="book-open" class="text-[11px]" aria-hidden="true" />
+          {{ countLabel }}
+        </span>
       </div>
     </div>
 

@@ -802,6 +802,11 @@ export interface components {
                     avatarUrl: string | null;
                     bio: string | null;
                 } | null;
+                /**
+                 * @description Число опубликованных рецептов автора
+                 * @example 12
+                 */
+                recipesCount: number;
             };
             categories: {
                 category: {
