@@ -16,7 +16,7 @@ export const favoritesApi = {
    * Проверить, находится ли рецепт в избранном
    */
   async checkIsFavorite(recipeId: string): Promise<boolean> {
-    const response = await apiClient.get<{isFavorite: boolean}>(`/favorites/check/${recipeId}`);
+    const response = await apiClient.get<{isFavorite: boolean}>(`/favorites/${recipeId}/status`);
     return response.data.isFavorite;
   },
 
