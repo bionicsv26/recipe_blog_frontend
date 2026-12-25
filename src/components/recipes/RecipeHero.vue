@@ -2,6 +2,7 @@
 import {computed, ref} from 'vue';
 import {RouterLink} from 'vue-router';
 import type {RecipeDetail, RecipeDifficulty} from '@/types/recipe';
+import UserAvatar from '@/components/common/UserAvatar.vue';
 
 const props = defineProps<{
   recipe: RecipeDetail;
@@ -100,18 +101,12 @@ const difficultyLabel = computed(() => {
       class="flex flex-wrap items-center justify-between gap-4 border-y border-slate-100 py-4 dark:border-slate-800"
     >
       <div class="flex items-center gap-3">
-        <img
-          v-if="recipe.author?.profile?.avatarUrl"
-          :src="recipe.author.profile.avatarUrl"
-          :alt="recipe.author?.profile?.username || 'Автор'"
-          class="h-10 w-10 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-700"
+        <UserAvatar
+          :src="recipe.author?.profile?.avatarUrl"
+          :name="recipe.author?.profile?.username"
+          size="lg"
+          :ring="2"
         />
-        <div
-          v-else
-          class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-        >
-          {{ recipe.author?.profile?.username?.charAt(0).toUpperCase() || 'U' }}
-        </div>
         <div>
           <div class="text-sm font-bold text-slate-900 dark:text-slate-100">
             {{ recipe.author?.profile?.username || 'Аноним' }}

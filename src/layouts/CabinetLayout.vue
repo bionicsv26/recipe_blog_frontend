@@ -2,6 +2,7 @@
 import {computed} from 'vue';
 import {RouterLink, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
+import UserAvatar from '@/components/common/UserAvatar.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -86,18 +87,13 @@ const handleLogout = async () => {
         >
           <!-- Карточка пользователя в сайдбаре -->
           <div class="flex items-center gap-3 p-2 border-b border-gray-100 pb-4">
-            <img
-              v-if="user?.profile?.avatarUrl"
-              :src="user.profile.avatarUrl"
-              :alt="user.profile.username || 'Аватар'"
-              class="w-11 h-11 rounded-full object-cover ring-1 ring-gray-200 shrink-0"
+            <UserAvatar
+              :src="user?.profile?.avatarUrl"
+              :name="user?.profile?.username || user?.email"
+              size="xl"
+              :ring="1"
+              tone="orange"
             />
-            <div
-              v-else
-              class="w-11 h-11 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0"
-            >
-              {{ (user?.profile?.username || user?.email || 'U')[0].toUpperCase() }}
-            </div>
 
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">

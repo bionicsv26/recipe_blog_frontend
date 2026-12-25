@@ -5,6 +5,7 @@ import {useAbility} from '@casl/vue';
 import {Action, subject} from '@/plugins/casl';
 import type {RecipeSummary, RecipeDifficulty} from '@/types/recipe';
 import {useConfirm} from '@/composables/useConfirm';
+import UserAvatar from '@/components/common/UserAvatar.vue';
 
 const confirm = useConfirm();
 
@@ -225,18 +226,12 @@ const formattedRating = computed(() => {
       >
         <!-- Автор -->
         <div class="flex items-center gap-2">
-          <img
-            v-if="recipe.author?.profile?.avatarUrl"
-            :src="recipe.author.profile.avatarUrl"
-            :alt="recipe.author?.profile?.username || 'Автор'"
-            class="h-6 w-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+          <UserAvatar
+            :src="recipe.author?.profile?.avatarUrl"
+            :name="recipe.author?.profile?.username"
+            size="xs"
+            :ring="1"
           />
-          <div
-            v-else
-            class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300"
-          >
-            {{ recipe.author?.profile?.username?.charAt(0).toUpperCase() || 'U' }}
-          </div>
           <span
             class="max-w-[120px] truncate text-xs font-medium text-slate-700 dark:text-slate-300"
           >

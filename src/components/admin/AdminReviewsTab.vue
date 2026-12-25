@@ -53,18 +53,11 @@
             <!-- Автор -->
             <td class="py-3 pr-4">
               <div class="flex items-center gap-2">
-                <img
-                  v-if="review.user.profile?.avatarUrl"
-                  :src="review.user.profile.avatarUrl"
-                  :alt="review.user.profile?.username ?? ''"
-                  class="h-7 w-7 rounded-full object-cover"
+                <UserAvatar
+                  :src="review.user.profile?.avatarUrl"
+                  :name="review.user.profile?.username"
+                  size="sm"
                 />
-                <div
-                  v-else
-                  class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                >
-                  {{ review.user.profile?.username?.charAt(0).toUpperCase() || 'U' }}
-                </div>
                 <span class="font-medium text-slate-900 dark:text-slate-100">
                   {{ review.user.profile?.username || 'Аноним' }}
                 </span>
@@ -201,6 +194,7 @@ import type {Schema} from '@/types/api';
 import {useConfirm} from '@/composables/useConfirm';
 import {runAction} from '@/api/error-reporting';
 import LoadError from '@/components/common/LoadError.vue';
+import UserAvatar from '@/components/common/UserAvatar.vue';
 
 const confirm = useConfirm();
 

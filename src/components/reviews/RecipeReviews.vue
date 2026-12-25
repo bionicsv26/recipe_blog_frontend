@@ -5,6 +5,7 @@ import type {Review} from '@/types/review';
 import ReviewModal from './ReviewModal.vue';
 import {runAction} from '@/api/error-reporting.ts';
 import LoadError from '@/components/common/LoadError.vue';
+import UserAvatar from '@/components/common/UserAvatar.vue';
 
 interface Props {
   recipeId: string;
@@ -111,18 +112,11 @@ onMounted(() => {
       >
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <img
-              v-if="review.user.profile?.avatarUrl"
-              :src="review.user.profile.avatarUrl"
-              :alt="review.user.profile?.username || 'Пользователь'"
-              class="h-8 w-8 rounded-full object-cover"
+            <UserAvatar
+              :src="review.user.profile?.avatarUrl"
+              :name="review.user.profile?.username"
+              size="md"
             />
-            <div
-              v-else
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200"
-            >
-              {{ review.user.profile?.username?.charAt(0).toUpperCase() || 'U' }}
-            </div>
             <div>
               <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
                 {{ review.user.profile?.username || 'Аноним' }}

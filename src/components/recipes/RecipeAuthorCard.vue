@@ -2,6 +2,7 @@
 import {computed} from 'vue';
 import {RouterLink} from 'vue-router';
 import type {RecipeDetail} from '@/types/recipe';
+import UserAvatar from '@/components/common/UserAvatar.vue';
 
 interface Props {
   author?: RecipeDetail['author'] | null;
@@ -11,7 +12,6 @@ const props = defineProps<Props>();
 
 const username = computed(() => props.author?.profile?.username ?? '');
 const avatarUrl = computed(() => props.author?.profile?.avatarUrl ?? null);
-const initial = computed(() => username.value.charAt(0).toUpperCase() || 'U');
 </script>
 
 <template>
@@ -21,18 +21,7 @@ const initial = computed(() => username.value.charAt(0).toUpperCase() || 'U');
   >
     <!-- Аватар и базовая информация -->
     <div class="flex items-center gap-4">
-      <img
-        v-if="avatarUrl"
-        :src="avatarUrl"
-        :alt="username || 'Автор'"
-        class="h-16 w-16 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-700"
-      />
-      <div
-        v-else
-        class="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-xl font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-      >
-        {{ initial }}
-      </div>
+      <UserAvatar :src="avatarUrl" :name="username" size="2xl" shape="square" :ring="2" />
 
       <div class="flex flex-col">
         <span
