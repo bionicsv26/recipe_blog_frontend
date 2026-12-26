@@ -10,6 +10,7 @@ import RecipePreviewModal from '@/components/recipes/RecipePreviewModal.vue';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import {useRecipeAutoSave} from '@/composables/useRecipeAutoSave';
 import {runAction} from '@/api/error-reporting';
+import RecipeTagPicker from '@/components/recipes/RecipeTagPicker.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -30,7 +31,6 @@ const pageTitle = computed(() => (isEditMode.value ? 'Редактировани
 // Справочники
 const categories = ref<Category[]>([]);
 const availableTags = ref<Tag[]>([]);
-const tagInput = ref('');
 
 // Состояния загрузки и модалок
 const isPageLoading = ref(false);
@@ -189,17 +189,6 @@ function reindexSteps() {
 }
 
 // Управление тегами
-function addTag() {
-  const clean = tagInput.value.trim().toLowerCase();
-  if (clean && !form.tags.includes(clean) && form.tags.length < 10) {
-    form.tags.push(clean);
-    tagInput.value = '';
-  }
-}
-
-function removeTag(tagToRemove: string) {
-  form.tags = form.tags.filter((t) => t !== tagToRemove);
-}
 
 // Сохранение и публикация
 async function handleSubmit(isDraft = false) {
@@ -446,37 +435,7 @@ async function handleSubmit(isDraft = false) {
           <!-- Теги -->
           <div class="flex flex-col gap-2">
             <label class="text-xs font-bold uppercase text-slate-500"> Теги </label>
-            <div class="flex items-center gap-2">
-              <input
-                v-model="tagInput"
-                type="text"
-                placeholder="Добавить тег (нажмите Enter)"
-                class="max-w-xs rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs focus:border-orange-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                @keydown.enter.prevent="addTag"
-              />
-              <button
-                type="button"
-                class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
-                @click="addTag"
-              >
-                Добавить
-              </button>
-            </div>
-            <div v-if="form.tags.length > 0" class="flex flex-wrap gap-1.5 pt-1">
-              <span
-                v-for="t in form.tags"
-                :key="t"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-              >
-                #{{ t }}
-                <button type="button" @click="removeTag(t)">
-                  <font-awesome-icon
-                    :icon="['fas', 'xmark']"
-                    class="text-[10px] hover:text-rose-500"
-                  />
-                </button>
-              </span>
-            </div>
+            <RecipeTagPicker v-model="form.tags" :tags="availableTags" />
           </div>
         </section>
 
