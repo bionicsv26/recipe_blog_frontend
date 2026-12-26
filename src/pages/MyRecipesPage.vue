@@ -43,6 +43,9 @@ const filteredRecipes = computed(() => {
   );
 });
 
+const publishedCount = computed(() => recipes.value.filter((r) => r.isPublished).length);
+const draftCount = computed(() => recipes.value.filter((r) => !r.isPublished).length);
+
 async function handleDelete(recipe: MyRecipe) {
   const confirmed = await confirm.danger({
     title: 'Удалить рецепт?',
@@ -118,7 +121,7 @@ onMounted(() => {
         "
         @click="activeFilter = 'PUBLISHED'"
       >
-        Опубликованные
+        Опубликованные ({{ publishedCount }})
       </button>
       <button
         type="button"
@@ -130,7 +133,7 @@ onMounted(() => {
         "
         @click="activeFilter = 'DRAFT'"
       >
-        Черновики
+        Черновики ({{ draftCount }})
       </button>
     </div>
 
