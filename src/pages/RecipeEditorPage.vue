@@ -55,6 +55,15 @@ const form = reactive<RecipeFormValues>({
 
 const errors = ref<Record<string, string>>({});
 const serverError = ref<string | null>(null);
+const isPublishedRecipe = ref(false);
+
+const submitLabel = computed(() =>
+  isEditMode.value && isPublishedRecipe.value ? 'Сохранить изменения' : 'Опубликовать рецепт',
+);
+
+const draftLabel = computed(() =>
+  isEditMode.value && isPublishedRecipe.value ? 'Снять с публикации' : 'Сохранить в черновик',
+);
 
 // Ключ для localStorage и автосохранение
 const storageKey = computed(() =>
@@ -106,6 +115,7 @@ onMounted(async () => {
     form.coverImageUrl = data.coverImageUrl || null;
     form.categoryIds = data.categories?.map((c) => c.category.id) || [];
     form.tags = data.tags?.map((t) => t.tag.name) || [];
+    isPublishedRecipe.value = data.isPublished;
     form.ingredients = data.ingredients?.length
       ? data.ingredients.map((i) => ({
           name: i.name,
@@ -230,6 +240,7 @@ async function handleSubmit(isDraft = false) {
   }
 
   const {data: saved} = res.data;
+  isPublishedRecipe.value = saved.isPublished;
   clearDraft();
   void router.push(`/recipes/${saved.slug}`);
 }
@@ -649,7 +660,7 @@ async function handleSubmit(isDraft = false) {
               class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
               @click="handleSubmit(true)"
             >
-              Сохранить в черновик
+              {{ draftLabel }}
             </button>
 
             <button
@@ -662,7 +673,7 @@ async function handleSubmit(isDraft = false) {
                 :icon="['fas', 'spinner']"
                 class="animate-spin"
               />
-              <span>{{ isEditMode ? 'Сохранить изменения' : 'Опубликовать рецепт' }}</span>
+              <span>{{ submitLabel }}</span>
             </button>
           </div>
         </div>

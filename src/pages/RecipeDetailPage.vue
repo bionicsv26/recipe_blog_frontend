@@ -18,6 +18,7 @@ import {getErrorStatus} from '@/api/error';
 import {useConfirm} from '@/composables/useConfirm';
 import {useToast} from '@/composables/useToast';
 import {reportError, runAction} from '@/api/error-reporting';
+import RecipePublishToggle from '@/components/recipes/RecipePublishToggle.vue';
 
 const confirm = useConfirm();
 
@@ -143,6 +144,11 @@ async function handleDeleteRecipe() {
   void router.push({path: '/recipes'});
 }
 
+function handlePublishChange(value: boolean) {
+  if (!recipe.value) return;
+  recipe.value.isPublished = value;
+}
+
 onMounted(() => {
   const slug = route.params.slug as string;
   if (slug) {
@@ -225,6 +231,12 @@ watch(
           </div>
 
           <div class="flex items-center gap-2">
+            <RecipePublishToggle
+              v-if="canEditRecipe"
+              :recipe-id="recipe.id"
+              :is-published="recipe.isPublished"
+              @update:is-published="handlePublishChange"
+            />
             <RouterLink
               v-if="canEditRecipe"
               :to="`/recipes/${recipe.slug}/edit`"
