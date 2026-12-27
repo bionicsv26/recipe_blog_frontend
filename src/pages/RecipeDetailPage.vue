@@ -145,8 +145,16 @@ async function handleDeleteRecipe() {
 }
 
 function handlePublishChange(value: boolean) {
-  if (!recipe.value) return;
-  recipe.value.isPublished = value;
+  const current = recipe.value;
+  if (!current || current.isPublished === value) return;
+
+  current.isPublished = value;
+
+  // Счётчик автора приходит внутри ответа рецепта и сам не обновится:
+  // публикация добавляет рецепт в выдачу автора, снятие — убирает.
+  if (current.author) {
+    current.author.recipesCount = Math.max(0, current.author.recipesCount + (value ? 1 : -1));
+  }
 }
 
 onMounted(() => {
