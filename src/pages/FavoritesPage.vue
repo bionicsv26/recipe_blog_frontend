@@ -90,15 +90,14 @@ onMounted(() => {
         class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
         <div v-for="item in favoritesStore.favorites" :key="item.id" class="group relative">
-          <RecipeCard :recipe="item.recipe" />
+          <RecipeCard :recipe="item" />
 
-          <!-- Кнопка быстрого удаления из закладок поверх карточки -->
           <button
             type="button"
             class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-rose-500 shadow-md backdrop-blur-sm transition-all hover:bg-rose-50 hover:scale-110 dark:bg-slate-900/90 dark:hover:bg-slate-800"
             title="Удалить из избранного"
             aria-label="Удалить из избранного"
-            @click.prevent="handleRemoveFavorite(item.recipeId)"
+            @click.prevent="handleRemoveFavorite(item.id)"
           >
             <font-awesome-icon icon="trash" class="text-xs" />
           </button>

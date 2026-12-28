@@ -1,19 +1,19 @@
 import type {RecipeSummary} from './recipe';
 
-export interface FavoriteItem {
-  id: string;
-  recipeId: string;
-  userId: string;
-  createdAt: string;
-  recipe: RecipeSummary;
+/**
+ * GET /favorites отдаёт плоский рецепт с датой добавления, а не обёртку
+ * FavoriteItem. Прежний интерфейс описывал форму, которой сервер не возвращал.
+ */
+export type FavoriteRecipe = RecipeSummary & {addedAt: string};
+
+export interface FavoritesMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export interface FavoritesResponse {
-  data: FavoriteItem[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
+  items: FavoriteRecipe[];
+  meta: FavoritesMeta;
 }

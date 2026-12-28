@@ -177,6 +177,14 @@ watch(
     }
   },
 );
+
+watch(
+  () => recipe.value?.id,
+  (id) => {
+    if (id) void favoritesStore.checkFavoriteStatus(id);
+  },
+  {immediate: true},
+);
 </script>
 
 <template>
