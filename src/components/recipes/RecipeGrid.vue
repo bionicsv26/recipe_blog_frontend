@@ -54,16 +54,24 @@ const statusMessage = computed(() => {
         <div class="aspect-[16/10] w-full bg-slate-200 dark:bg-slate-800" />
 
         <div class="flex flex-1 flex-col p-4 sm:p-5">
-          <div class="mb-3 flex items-center justify-between">
+          <div class="mb-3 flex min-h-[1.5rem] items-center justify-between">
             <div class="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-800" />
             <div class="h-4 w-14 rounded bg-slate-200 dark:bg-slate-800" />
           </div>
 
-          <div class="mb-2 h-5 w-4/5 rounded bg-slate-200 dark:bg-slate-800" />
-          <div class="mb-4 h-4 w-3/5 rounded bg-slate-200 dark:bg-slate-800" />
+          <div
+            class="mb-2 flex min-h-[2.75em] flex-col justify-center gap-2 text-base leading-snug"
+          >
+            <div class="h-4 w-4/5 rounded bg-slate-200 dark:bg-slate-800" />
+            <div class="h-4 w-3/5 rounded bg-slate-200 dark:bg-slate-800" />
+          </div>
 
-          <div class="mb-2 h-3.5 w-full rounded bg-slate-200 dark:bg-slate-800" />
-          <div class="mb-4 h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+          <div
+            class="mb-4 flex min-h-[3.25em] flex-col justify-center gap-2 text-sm leading-relaxed"
+          >
+            <div class="h-3.5 w-full rounded bg-slate-200 dark:bg-slate-800" />
+            <div class="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
+          </div>
 
           <div
             class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800"
@@ -84,8 +92,8 @@ const statusMessage = computed(() => {
       role="list"
       class="grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
-      <li v-for="recipe in recipes" :key="recipe.id">
-        <RecipeCard :recipe="recipe" />
+      <li v-for="recipe in recipes" :key="recipe.id" class="flex h-full">
+        <RecipeCard :recipe="recipe" class="w-full" />
       </li>
     </ul>
 

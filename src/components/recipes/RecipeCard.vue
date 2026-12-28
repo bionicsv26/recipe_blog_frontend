@@ -109,7 +109,7 @@ const formattedRating = computed(() => {
 
 <template>
   <article
-    class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+    class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
   >
     <!-- Превью обложки -->
     <RouterLink
@@ -186,7 +186,7 @@ const formattedRating = computed(() => {
     <!-- Основное содержимое карточки -->
     <div class="flex flex-1 flex-col p-4 sm:p-5">
       <!-- Мета-информация (Сложность и Время) -->
-      <div class="mb-3 flex items-center justify-between gap-2 text-xs">
+      <div class="mb-3 flex min-h-[1.5rem] items-center justify-between gap-2 text-xs">
         <span
           class="inline-flex items-center rounded-md border px-2 py-0.5 font-medium"
           :class="difficultyConfig.badgeClass"
@@ -205,7 +205,7 @@ const formattedRating = computed(() => {
 
       <!-- Заголовок -->
       <h3
-        class="mb-2 line-clamp-2 text-base font-bold text-slate-900 transition-colors group-hover:text-emerald-600 dark:text-slate-100 dark:group-hover:text-emerald-400"
+        class="mb-2 min-h-[2.75em] line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-emerald-600 dark:text-slate-100 dark:group-hover:text-emerald-400"
       >
         <RouterLink :to="`/recipes/${recipe.slug}`">
           {{ recipe.title }}
@@ -214,10 +214,9 @@ const formattedRating = computed(() => {
 
       <!-- Краткое описание -->
       <p
-        v-if="recipe.description"
-        class="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
+        class="mb-4 min-h-[3.25em] line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
       >
-        {{ recipe.description }}
+        {{ recipe.description || '\u00A0' }}
       </p>
 
       <!-- Нижний блок (Автор и просмотры) -->

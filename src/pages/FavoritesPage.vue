@@ -131,13 +131,17 @@ onMounted(() => {
         v-else-if="favoritesStore.favorites.length > 0"
         class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
-        <div v-for="item in favoritesStore.favorites" :key="item.id" class="group relative">
-          <RecipeCard :recipe="item" />
+        <div
+          v-for="item in favoritesStore.favorites"
+          :key="item.id"
+          class="group relative flex h-full"
+        >
+          <RecipeCard :recipe="item" class="w-full" />
 
           <!-- Кнопка быстрого удаления из закладок поверх карточки -->
           <button
             type="button"
-            class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-rose-500 shadow-md backdrop-blur-sm transition-all hover:bg-rose-50 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100 dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950"
+            class="absolute right-3 top-12 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-rose-500 shadow-md backdrop-blur-sm transition-all hover:bg-rose-50 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100 dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950"
             title="Удалить из избранного"
             aria-label="Удалить из избранного"
             @click.prevent="handleRemoveFavorite(item.id)"
