@@ -7,6 +7,7 @@ import UserAvatar from '@/components/common/UserAvatar.vue';
 const props = defineProps<{
   recipe: RecipeDetail;
   isFavorite?: boolean;
+  pending?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -68,14 +69,33 @@ const difficultyLabel = computed(() => {
       </div>
 
       <!-- Кнопка «В закладки / Избранное» -->
+      <!-- Черновик не может лежать в закладках: и список, и add фильтруют по isPublished -->
+      <span
+        v-if="!recipe.isPublished"
+        class="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+      >
+        <font-awesome-icon :icon="['fas', 'pen-to-square']" />
+        <span>Черновик — закладки недоступны</span>
+      </span>
+
       <button
+        v-else
         type="button"
-        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        :disabled="pending"
+        :aria-pressed="isFavorite"
+        :title="isFavorite ? 'Убрать из избранного' : 'Сохранить в избранное'"
+        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950"
         @click="emit('toggle-favorite')"
       >
         <font-awesome-icon
-          icon="bookmark"
-          :class="isFavorite ? 'text-rose-500' : 'text-slate-400 dark:text-slate-500'"
+          :icon="['fas', pending ? 'spinner' : 'bookmark']"
+          :class="
+            pending
+              ? 'animate-spin text-slate-400 motion-reduce:animate-none'
+              : isFavorite
+                ? 'text-rose-500'
+                : 'text-slate-400 dark:text-slate-500'
+          "
         />
         <span>{{ isFavorite ? 'В избранном' : 'Сохранить' }}</span>
       </button>

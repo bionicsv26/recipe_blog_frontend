@@ -144,17 +144,20 @@ async function handleDeleteRecipe() {
   void router.push({path: '/recipes'});
 }
 
-function handlePublishChange(value: boolean) {
+async function handlePublishChange(value: boolean) {
   const current = recipe.value;
   if (!current || current.isPublished === value) return;
 
   current.isPublished = value;
 
-  // Счётчик автора приходит внутри ответа рецепта и сам не обновится:
-  // публикация добавляет рецепт в выдачу автора, снятие — убирает.
+  // Счётчик автора приходит внутри ответа рецепта и сам не обновится.
   if (current.author) {
     current.author.recipesCount = Math.max(0, current.author.recipesCount + (value ? 1 : -1));
   }
+
+  // Список закладок и checkStatus фильтруют по isPublished: снятый с публикации
+  // рецепт из него исчезает, поэтому флаг обязан пересчитаться сразу.
+  await favoritesStore.checkFavoriteStatus(current.id);
 }
 
 onMounted(() => {
@@ -281,6 +284,7 @@ watch(
         <RecipeHero
           :recipe="recipe"
           :is-favorite="isFavorite"
+          :pending="favoritesStore.isPending(recipe.id)"
           @toggle-favorite="handleToggleFavorite"
         />
 
