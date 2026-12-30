@@ -8,7 +8,7 @@
     >
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Модерация рецептов</h2>
-        <p class="text-xs text-slate-500">Всего в системе: {{ totalRecipes }}</p>
+        <p class="text-xs text-slate-500">Найдено: {{ totalRecipes }}</p>
       </div>
 
       <!-- Фильтры статуса публикации -->
@@ -51,6 +51,14 @@
         </button>
       </div>
     </div>
+    <AdminRecipeFilters
+      v-model:author-id="authorId"
+      v-model:created-from="createdFrom"
+      v-model:created-to="createdTo"
+      :authors="authors"
+      :disabled="isLoading"
+      @reset="resetFilters"
+    />
 
     <!-- Индикатор загрузки -->
     <div v-if="isLoading" class="flex justify-center py-12">
@@ -58,8 +66,20 @@
     </div>
 
     <!-- Список пуст -->
-    <div v-else-if="filteredRecipes.length === 0" class="py-12 text-center text-xs text-slate-500">
+    <div v-else-if="recipes.length === 0" class="py-12 text-center text-xs text-slate-500">
       Рецепты не найдены по выбранным критериям.
+    </div>
+
+    <div ref="listAnchor" class="scroll-mt-24">
+      <BasePagination
+        v-if="totalPages > 1"
+        compact
+        :page="page"
+        :total-pages="totalPages"
+        :disabled="isLoading"
+        class="mb-4"
+        @update:page="handlePageChange"
+      />
     </div>
 
     <LoadError v-if="loadError" :message="loadError" @retry="loadRecipes(page)" />
@@ -77,7 +97,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          <tr v-for="recipe in filteredRecipes" :key="recipe.id" class="group">
+          <tr v-for="recipe in recipes" :key="recipe.id" class="group">
             <!-- Обложка и название -->
             <td class="py-3 pr-4">
               <div class="flex items-center gap-3">
@@ -177,47 +197,39 @@
     </div>
 
     <!-- Пагинация -->
-    <div
+    <BasePagination
       v-if="totalPages > 1"
-      class="flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800"
-    >
-      <button
-        type="button"
-        :disabled="page <= 1"
-        class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-        @click="loadRecipes(page - 1)"
-      >
-        Назад
-      </button>
-      <span class="text-xs text-slate-500"> Страница {{ page }} из {{ totalPages }} </span>
-      <button
-        type="button"
-        :disabled="page >= totalPages"
-        class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-        @click="loadRecipes(page + 1)"
-      >
-        Вперед
-      </button>
-    </div>
+      :page="page"
+      :total-pages="totalPages"
+      :total="totalRecipes"
+      :limit="PAGE_SIZE"
+      :disabled="isLoading"
+      @update:page="handlePageChange"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-import {ref, computed, onMounted} from 'vue';
+import {ref, onMounted, onUnmounted, watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
 import {useConfirm} from '@/composables/useConfirm';
 import {runAction} from '@/api/error-reporting';
 import LoadError from '@/components/common/LoadError.vue';
+import BasePagination from '@/components/common/BasePagination.vue';
+import AdminRecipeFilters, {
+  type AdminAuthorOption,
+} from '@/components/admin/AdminRecipeFilters.vue';
+import {scrollToListTop} from '@/utils/scroll-to-anchor';
 
 const confirm = useConfirm();
 
 type AdminRecipeItem = Schema<'AdminRecipeListResponseDto'>['items'][number];
-
 type StatusFilter = 'all' | 'published' | 'drafts';
 
 const recipes = ref<AdminRecipeItem[]>([]);
+const authors = ref<AdminAuthorOption[]>([]);
 const isLoading = ref(false);
 const updatingId = ref<string | null>(null);
 const deletingId = ref<string | null>(null);
@@ -225,22 +237,30 @@ const deletingId = ref<string | null>(null);
 const page = ref(1);
 const totalPages = ref(1);
 const totalRecipes = ref(0);
-const statusFilter = ref<StatusFilter>('all');
 
-const filteredRecipes = computed(() => {
-  if (statusFilter.value === 'published') {
-    return recipes.value.filter((r) => r.isPublished);
-  }
-  if (statusFilter.value === 'drafts') {
-    return recipes.value.filter((r) => !r.isPublished);
-  }
-  return recipes.value;
-});
+const statusFilter = ref<StatusFilter>('all');
+const authorId = ref<string | null>(null);
+const createdFrom = ref('');
+const createdTo = ref('');
 
 const loadError = ref<string | null>(null);
+const PAGE_SIZE = 10;
+const listAnchor = ref<HTMLElement | null>(null);
 
 function setStatusFilter(filter: StatusFilter) {
   statusFilter.value = filter;
+}
+
+async function handlePageChange(target: number) {
+  if (target === page.value) return;
+  await loadRecipes(target);
+  scrollToListTop(listAnchor.value);
+}
+
+function resetFilters() {
+  authorId.value = null;
+  createdFrom.value = '';
+  createdTo.value = '';
 }
 
 async function loadRecipes(targetPage = 1) {
@@ -249,7 +269,14 @@ async function loadRecipes(targetPage = 1) {
   const res = await runAction(
     () =>
       apiClient.get<Schema<'AdminRecipeListResponseDto'>>('/admin/recipes', {
-        params: {page: targetPage, limit: 10},
+        params: {
+          page: targetPage,
+          limit: PAGE_SIZE,
+          status: statusFilter.value,
+          ...(authorId.value && {authorId: authorId.value}),
+          ...(createdFrom.value && {createdFrom: createdFrom.value}),
+          ...(createdTo.value && {createdTo: createdTo.value}),
+        },
       }),
     {
       fallback: 'Не удалось загрузить рецепты',
@@ -270,6 +297,23 @@ async function loadRecipes(targetPage = 1) {
   totalRecipes.value = data.meta.total;
 }
 
+async function loadAuthors() {
+  const res = await runAction(
+    () => apiClient.get<{items: AdminAuthorOption[]}>('/admin/recipes/authors'),
+    {fallback: 'Не удалось загрузить список авторов', channel: 'inline'},
+  );
+
+  if (res.ok) authors.value = res.data.data.items;
+}
+
+// Пресет даты меняет два поля подряд — без debounce ушло бы два запроса.
+let reloadTimer: number | undefined;
+
+watch([statusFilter, authorId, createdFrom, createdTo], () => {
+  window.clearTimeout(reloadTimer);
+  reloadTimer = window.setTimeout(() => void loadRecipes(1), 250);
+});
+
 async function togglePublishStatus(recipe: AdminRecipeItem) {
   const newStatus = !recipe.isPublished;
 
@@ -283,6 +327,9 @@ async function togglePublishStatus(recipe: AdminRecipeItem) {
   if (!res.ok) return;
 
   recipe.isPublished = newStatus;
+
+  // При активном фильтре статуса рецепт больше ему не соответствует.
+  if (statusFilter.value !== 'all') await loadRecipes(page.value);
 }
 
 async function deleteRecipe(recipe: AdminRecipeItem) {
@@ -298,8 +345,9 @@ async function deleteRecipe(recipe: AdminRecipeItem) {
   });
   if (!res.ok) return;
 
-  recipes.value = recipes.value.filter((r) => r.id !== recipe.id);
-  totalRecipes.value = Math.max(0, totalRecipes.value - 1);
+  const wasLastOnPage = recipes.value.length === 1 && page.value > 1;
+  await loadRecipes(wasLastOnPage ? page.value - 1 : page.value);
+  await loadAuthors();
 }
 
 function formatDate(dateStr?: string) {
@@ -313,5 +361,8 @@ function formatDate(dateStr?: string) {
 
 onMounted(() => {
   void loadRecipes(1);
+  void loadAuthors();
 });
+
+onUnmounted(() => window.clearTimeout(reloadTimer));
 </script>
