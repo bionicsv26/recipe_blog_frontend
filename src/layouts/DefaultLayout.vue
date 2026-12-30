@@ -46,7 +46,7 @@ const handleLogout = async () => {
               v-model="searchQuery"
               type="search"
               placeholder="Поиск рецептов или ингредиентов..."
-              class="w-full bg-gray-100 border border-transparent rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none transition"
+              class="w-full rounded-xl border border-transparent bg-gray-100 py-2 pl-9 pr-4 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 motion-reduce:transition-none dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-orange-500 dark:focus:bg-slate-900 dark:focus:ring-orange-900/50"
             />
             <font-awesome-icon
               :icon="['fas', 'magnifying-glass']"

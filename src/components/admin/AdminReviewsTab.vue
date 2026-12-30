@@ -4,21 +4,39 @@
   >
     <!-- Шапка и статистика -->
     <div
-      class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-5 dark:border-slate-800"
+      class="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800"
     >
       <div>
         <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Модерация отзывов</h2>
-        <p class="text-xs text-slate-500">Всего оставлено отзывов: {{ totalReviews }}</p>
+        <p class="text-xs tabular-nums text-slate-500 dark:text-slate-400" aria-live="polite">
+          {{ countLabel }}
+        </p>
       </div>
 
-      <!-- Поиск / Фильтр по автору или комментарию -->
-      <div class="w-full sm:w-64">
+      <div class="relative w-full sm:w-72">
+        <label for="admin-review-search" class="sr-only">Поиск отзывов</label>
+        <font-awesome-icon
+          :icon="['fas', 'magnifying-glass']"
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"
+          aria-hidden="true"
+        />
         <input
+          id="admin-review-search"
           v-model="searchQuery"
           type="search"
-          placeholder="Фильтр по тексту или автору..."
-          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-orange-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          autocomplete="off"
+          placeholder="Текст, автор или рецепт…"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-8 text-xs text-slate-900 outline-none transition-colors focus:border-orange-500 focus:bg-white focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-900 dark:focus-visible:ring-offset-slate-900"
         />
+        <button
+          v-if="hasQuery"
+          type="button"
+          class="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+          aria-label="Очистить поиск"
+          @click="clearSearch"
+        >
+          <font-awesome-icon :icon="['fas', 'xmark']" class="text-[10px]" />
+        </button>
       </div>
     </div>
 
@@ -28,8 +46,40 @@
     </div>
 
     <!-- Нет отзывов -->
-    <div v-else-if="filteredReviews.length === 0" class="py-12 text-center text-xs text-slate-500">
-      Отзывы не найдены.
+    <div
+      v-else-if="reviews.length === 0"
+      class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-200 py-12 text-center dark:border-slate-800"
+    >
+      <font-awesome-icon
+        :icon="['fas', hasQuery ? 'magnifying-glass' : 'comment-slash']"
+        class="text-2xl text-slate-300 dark:text-slate-600"
+        aria-hidden="true"
+      />
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        {{
+          hasQuery ? `По запросу «${searchQuery.trim()}» отзывов не найдено.` : 'Отзывов пока нет.'
+        }}
+      </p>
+      <button
+        v-if="hasQuery"
+        type="button"
+        class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-orange-800 dark:hover:bg-orange-950/40 dark:hover:text-orange-300 dark:focus-visible:ring-offset-slate-900"
+        @click="clearSearch"
+      >
+        Сбросить поиск
+      </button>
+    </div>
+
+    <div ref="listAnchor" class="scroll-mt-24">
+      <BasePagination
+        v-if="totalPages > 1"
+        compact
+        :page="page"
+        :total-pages="totalPages"
+        :disabled="isLoading"
+        class="mb-4"
+        @update:page="handlePageChange"
+      />
     </div>
 
     <LoadError v-if="loadError" :message="loadError" @retry="loadReviews(page)" />
@@ -49,7 +99,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          <tr v-for="review in filteredReviews" :key="review.id" class="group">
+          <tr v-for="review in reviews" :key="review.id" class="group">
             <!-- Автор -->
             <td class="py-3 pr-4">
               <div class="flex items-center gap-2">
@@ -138,28 +188,15 @@
     </div>
 
     <!-- Пагинация -->
-    <div
+    <BasePagination
       v-if="totalPages > 1"
-      class="flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800"
-    >
-      <button
-        type="button"
-        :disabled="page <= 1"
-        class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-        @click="loadReviews(page - 1)"
-      >
-        Назад
-      </button>
-      <span class="text-xs text-slate-500"> Страница {{ page }} из {{ totalPages }} </span>
-      <button
-        type="button"
-        :disabled="page >= totalPages"
-        class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-        @click="loadReviews(page + 1)"
-      >
-        Вперед
-      </button>
-    </div>
+      :page="page"
+      :total-pages="totalPages"
+      :total="totalReviews"
+      :limit="PAGE_SIZE"
+      :disabled="isLoading"
+      @update:page="handlePageChange"
+    />
 
     <!-- Модалка просмотра полноразмерного фото -->
     <Teleport to="body">
@@ -187,7 +224,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, onMounted} from 'vue';
+import {ref, computed, onMounted, onUnmounted, watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import apiClient from '@/api/client';
 import type {Schema} from '@/types/api';
@@ -195,41 +232,49 @@ import {useConfirm} from '@/composables/useConfirm';
 import {runAction} from '@/api/error-reporting';
 import LoadError from '@/components/common/LoadError.vue';
 import UserAvatar from '@/components/common/UserAvatar.vue';
+import BasePagination from '@/components/common/BasePagination.vue';
+import {scrollToListTop} from '@/utils/scroll-to-anchor';
 
 const confirm = useConfirm();
 
 type AdminReviewItem = Schema<'AdminReviewListResponseDto'>['items'][number];
+
+const PAGE_SIZE = 15;
 
 const reviews = ref<AdminReviewItem[]>([]);
 const isLoading = ref(false);
 const deletingId = ref<string | null>(null);
 const previewImage = ref<string | null>(null);
 const searchQuery = ref('');
+const listAnchor = ref<HTMLElement | null>(null);
 
 const page = ref(1);
 const totalPages = ref(1);
 const totalReviews = ref(0);
 
-const filteredReviews = computed(() => {
-  if (!searchQuery.value.trim()) return reviews.value;
-  const q = searchQuery.value.toLowerCase();
-  return reviews.value.filter(
-    (r) =>
-      (r.user.profile?.username ?? '').toLowerCase().includes(q) ||
-      (r.comment && r.comment.toLowerCase().includes(q)) ||
-      (r.recipe && r.recipe.title.toLowerCase().includes(q)),
-  );
-});
-
 const loadError = ref<string | null>(null);
+
+const hasQuery = computed(() => searchQuery.value.trim().length > 0);
+
+const countLabel = computed(() =>
+  hasQuery.value
+    ? `Найдено отзывов: ${totalReviews.value}`
+    : `Всего оставлено отзывов: ${totalReviews.value}`,
+);
 
 async function loadReviews(targetPage = 1) {
   loadError.value = null;
 
+  const term = searchQuery.value.trim();
+
   const res = await runAction(
     () =>
       apiClient.get<Schema<'AdminReviewListResponseDto'>>('/admin/reviews', {
-        params: {page: targetPage, limit: 15},
+        params: {
+          page: targetPage,
+          limit: PAGE_SIZE,
+          ...(term && {search: term}),
+        },
       }),
     {
       fallback: 'Не удалось загрузить отзывы',
@@ -250,6 +295,24 @@ async function loadReviews(targetPage = 1) {
   totalReviews.value = data.meta.total;
 }
 
+async function handlePageChange(target: number) {
+  if (target === page.value) return;
+  await loadReviews(target);
+  scrollToListTop(listAnchor.value);
+}
+
+function clearSearch() {
+  searchQuery.value = '';
+}
+
+// Поиск идёт по всей таблице, поэтому ввод debounce'ится и сбрасывает страницу.
+let searchTimer: number | undefined;
+
+watch(searchQuery, () => {
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => void loadReviews(1), 300);
+});
+
 async function deleteReview(reviewId: string) {
   const confirmed = await confirm.danger({
     title: 'Удалить отзыв?',
@@ -263,8 +326,8 @@ async function deleteReview(reviewId: string) {
   });
   if (!res.ok) return;
 
-  reviews.value = reviews.value.filter((r) => r.id !== reviewId);
-  totalReviews.value = Math.max(0, totalReviews.value - 1);
+  const wasLastOnPage = reviews.value.length === 1 && page.value > 1;
+  await loadReviews(wasLastOnPage ? page.value - 1 : page.value);
 }
 
 function formatDate(dateStr?: string) {
@@ -279,4 +342,6 @@ function formatDate(dateStr?: string) {
 onMounted(() => {
   void loadReviews(1);
 });
+
+onUnmounted(() => window.clearTimeout(searchTimer));
 </script>
