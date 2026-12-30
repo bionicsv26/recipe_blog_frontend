@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {tzLabel} from '@/utils/timezone';
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 
 export interface AdminAuthorOption {
@@ -48,6 +49,8 @@ const filtered = computed(() => {
   if (!term) return props.authors;
   return props.authors.filter((a) => a.username.toLowerCase().includes(term));
 });
+
+const zoneLabel = computed(() => tzLabel());
 
 watch(filtered, () => {
   activeIndex.value = 0;
@@ -352,6 +355,10 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocumentClick));
         </span>
       </button>
     </div>
+
+    <p class="text-[11px] text-slate-400 dark:text-slate-500">
+      Даты трактуются в вашем часовом поясе ({{ zoneLabel }}).
+    </p>
 
     <p v-if="rangeError" class="text-xs font-medium text-rose-600 dark:text-rose-400">
       {{ rangeError }}

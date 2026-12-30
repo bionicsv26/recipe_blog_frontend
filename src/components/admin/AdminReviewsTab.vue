@@ -234,6 +234,7 @@ import LoadError from '@/components/common/LoadError.vue';
 import UserAvatar from '@/components/common/UserAvatar.vue';
 import BasePagination from '@/components/common/BasePagination.vue';
 import {scrollToListTop} from '@/utils/scroll-to-anchor';
+import {currentTzOffset} from '@/utils/timezone';
 
 const confirm = useConfirm();
 
@@ -273,6 +274,7 @@ async function loadReviews(targetPage = 1) {
         params: {
           page: targetPage,
           limit: PAGE_SIZE,
+          tzOffset: currentTzOffset(),
           ...(term && {search: term}),
         },
       }),

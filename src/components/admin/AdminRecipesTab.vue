@@ -222,6 +222,7 @@ import AdminRecipeFilters, {
   type AdminAuthorOption,
 } from '@/components/admin/AdminRecipeFilters.vue';
 import {scrollToListTop} from '@/utils/scroll-to-anchor';
+import {currentTzOffset} from '@/utils/timezone';
 
 const confirm = useConfirm();
 
@@ -273,6 +274,7 @@ async function loadRecipes(targetPage = 1) {
           page: targetPage,
           limit: PAGE_SIZE,
           status: statusFilter.value,
+          tzOffset: currentTzOffset(),
           ...(authorId.value && {authorId: authorId.value}),
           ...(createdFrom.value && {createdFrom: createdFrom.value}),
           ...(createdTo.value && {createdTo: createdTo.value}),
