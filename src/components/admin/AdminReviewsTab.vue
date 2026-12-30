@@ -51,24 +51,40 @@
       class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-200 py-12 text-center dark:border-slate-800"
     >
       <font-awesome-icon
-        :icon="['fas', hasQuery ? 'magnifying-glass' : 'comment-slash']"
+        :icon="['fas', hasFilters ? 'magnifying-glass' : 'comment-slash']"
         class="text-2xl text-slate-300 dark:text-slate-600"
         aria-hidden="true"
       />
       <p class="text-xs text-slate-500 dark:text-slate-400">
         {{
-          hasQuery ? `По запросу «${searchQuery.trim()}» отзывов не найдено.` : 'Отзывов пока нет.'
+          hasQuery
+            ? `По запросу «${searchQuery.trim()}» отзывов не найдено.`
+            : hasFilters
+              ? 'Под выбранные фильтры отзывов нет.'
+              : 'Отзывов пока нет.'
         }}
       </p>
       <button
-        v-if="hasQuery"
+        v-if="hasFilters"
         type="button"
         class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-orange-800 dark:hover:bg-orange-950/40 dark:hover:text-orange-300 dark:focus-visible:ring-offset-slate-900"
-        @click="clearSearch"
+        @click="
+          clearSearch();
+          resetFilters();
+        "
       >
-        Сбросить поиск
+        Сбросить фильтры
       </button>
     </div>
+
+    <AdminReviewFilters
+      v-model:min-rating="minRating"
+      v-model:max-rating="maxRating"
+      v-model:photos="photosFilter"
+      v-model:text="textFilter"
+      :disabled="isLoading"
+      @reset="resetFilters"
+    />
 
     <div ref="listAnchor" class="scroll-mt-24">
       <BasePagination
@@ -233,6 +249,7 @@ import {runAction} from '@/api/error-reporting';
 import LoadError from '@/components/common/LoadError.vue';
 import UserAvatar from '@/components/common/UserAvatar.vue';
 import BasePagination from '@/components/common/BasePagination.vue';
+import AdminReviewFilters from '@/components/admin/AdminReviewFilters.vue';
 import {scrollToListTop} from '@/utils/scroll-to-anchor';
 import {currentTzOffset} from '@/utils/timezone';
 
@@ -247,6 +264,14 @@ const isLoading = ref(false);
 const deletingId = ref<string | null>(null);
 const previewImage = ref<string | null>(null);
 const searchQuery = ref('');
+
+type TriState = 'all' | 'with' | 'without';
+
+const minRating = ref<number | null>(null);
+const maxRating = ref<number | null>(null);
+const photosFilter = ref<TriState>('all');
+const textFilter = ref<TriState>('all');
+
 const listAnchor = ref<HTMLElement | null>(null);
 
 const page = ref(1);
@@ -257,8 +282,17 @@ const loadError = ref<string | null>(null);
 
 const hasQuery = computed(() => searchQuery.value.trim().length > 0);
 
+const hasFilters = computed(
+  () =>
+    hasQuery.value ||
+    minRating.value !== null ||
+    maxRating.value !== null ||
+    photosFilter.value !== 'all' ||
+    textFilter.value !== 'all',
+);
+
 const countLabel = computed(() =>
-  hasQuery.value
+  hasFilters.value
     ? `Найдено отзывов: ${totalReviews.value}`
     : `Всего оставлено отзывов: ${totalReviews.value}`,
 );
@@ -276,6 +310,10 @@ async function loadReviews(targetPage = 1) {
           limit: PAGE_SIZE,
           tzOffset: currentTzOffset(),
           ...(term && {search: term}),
+          ...(minRating.value !== null && {minRating: minRating.value}),
+          ...(maxRating.value !== null && {maxRating: maxRating.value}),
+          ...(photosFilter.value !== 'all' && {photos: photosFilter.value}),
+          ...(textFilter.value !== 'all' && {text: textFilter.value}),
         },
       }),
     {
@@ -307,10 +345,17 @@ function clearSearch() {
   searchQuery.value = '';
 }
 
-// Поиск идёт по всей таблице, поэтому ввод debounce'ится и сбрасывает страницу.
+function resetFilters() {
+  minRating.value = null;
+  maxRating.value = null;
+  photosFilter.value = 'all';
+  textFilter.value = 'all';
+}
+
+// Поиск и фильтры идут по всей таблице: ввод debounce'ится, страница сбрасывается.
 let searchTimer: number | undefined;
 
-watch(searchQuery, () => {
+watch([searchQuery, minRating, maxRating, photosFilter, textFilter], () => {
   window.clearTimeout(searchTimer);
   searchTimer = window.setTimeout(() => void loadReviews(1), 300);
 });
