@@ -21,6 +21,13 @@ const handleSearch = () => {
   }
 };
 
+const hasSearchQuery = computed(() => searchQuery.value.trim().length > 0);
+
+function clearSearch() {
+  searchQuery.value = '';
+  handleSearch();
+}
+
 const handleLogout = async () => {
   await authStore.logout();
 };
@@ -40,18 +47,28 @@ const handleLogout = async () => {
         </RouterLink>
 
         <!-- Поисковая строка -->
-        <div class="flex-1 max-w-md hidden sm:block">
+        <div class="hidden max-w-md flex-1 sm:block">
           <form class="relative" @submit.prevent="handleSearch">
             <input
               v-model="searchQuery"
               type="search"
               placeholder="Поиск рецептов или ингредиентов..."
-              class="w-full rounded-xl border border-transparent bg-gray-100 py-2 pl-9 pr-4 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 motion-reduce:transition-none dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-orange-500 dark:focus:bg-slate-900 dark:focus:ring-orange-900/50"
+              class="w-full rounded-xl border border-transparent bg-gray-100 py-2 pl-9 pr-9 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-orange-500 dark:focus:bg-slate-900 dark:focus:ring-orange-900/50"
             />
             <font-awesome-icon
               :icon="['fas', 'magnifying-glass']"
-              class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"
+              aria-hidden="true"
             />
+            <button
+              v-if="hasSearchQuery"
+              type="button"
+              class="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 motion-reduce:transition-none dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              aria-label="Очистить поиск"
+              @click="clearSearch"
+            >
+              <font-awesome-icon :icon="['fas', 'xmark']" class="text-[10px]" />
+            </button>
           </form>
         </div>
 
