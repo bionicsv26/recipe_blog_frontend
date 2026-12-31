@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref} from 'vue';
+import {computed, nextTick, onMounted, onUnmounted, ref, watch} from 'vue';
 import apiClient from '@/api/client';
 import {runAction} from '@/api/error-reporting';
 import type {Tag} from '@/types/recipe';
@@ -47,27 +47,76 @@ const unselected = computed(() =>
   catalog.value.filter((tag) => !selectedKeys.value.has(tag.name.toLowerCase())),
 );
 
-/** Бэкенд отдаёт теги отсортированными по числу рецептов — берём срез. */
+/**
+ * Популярность приходит с /tags/popular: /tags отдаёт первые 200 по алфавиту,
+ * и популярный тег за пределами этого среза локальной сортировкой не достать.
+ */
+const popularCatalog = ref<Tag[]>([]);
+
+async function loadPopular() {
+  const res = await runAction(
+    () => apiClient.get<Tag[]>('/tags/popular', {params: {limit: props.popularCount * 2}}),
+    {fallback: 'Не удалось загрузить популярные теги', channel: 'inline'},
+  );
+  if (res.ok) popularCatalog.value = res.data.data;
+}
+
 const popularTags = computed(() =>
-  unselected.value.filter((tag) => tag._count.recipes > 0).slice(0, props.popularCount),
+  popularCatalog.value
+    .filter((tag) => !selectedKeys.value.has(tag.name.toLowerCase()))
+    .slice(0, props.popularCount),
+);
+
+/** Поиск по всей таблице, а не по загруженному срезу каталога. */
+const searchResults = ref<Tag[]>([]);
+const isSearching = ref(false);
+let searchTimer: number | undefined;
+let searchSeq = 0;
+
+async function runSearch(term: string) {
+  const seq = ++searchSeq;
+  const res = await runAction(
+    () => apiClient.get<Tag[]>('/tags', {params: {search: term, limit: 20}}),
+    {fallback: 'Не удалось найти теги', channel: 'inline', loading: isSearching},
+  );
+  // Ответ устаревшего запроса не должен перетирать более свежий.
+  if (seq !== searchSeq) return;
+  searchResults.value = res.ok ? res.data.data : [];
+}
+
+watch(normalizedQuery, (term) => {
+  window.clearTimeout(searchTimer);
+  if (!term) {
+    searchSeq++;
+    searchResults.value = [];
+    isSearching.value = false;
+    return;
+  }
+  searchTimer = window.setTimeout(() => void runSearch(term), 250);
+});
+
+const searchUnselected = computed(() =>
+  searchResults.value.filter((tag) => !selectedKeys.value.has(tag.name.toLowerCase())),
 );
 
 const suggestions = computed(() =>
-  unselected.value
-    .filter((tag) => {
-      const q = normalizedQuery.value;
-      if (!q) return true;
-      return tag.name.toLowerCase().includes(q) || tag.slug.includes(q);
-    })
-    .slice(0, 8),
+  normalizedQuery.value ? searchUnselected.value.slice(0, 8) : unselected.value.slice(0, 8),
 );
 
 const canCreate = computed(() => {
   const value = normalizedQuery.value;
   if (value.length < props.minLength || value.length > props.maxLength) return false;
   if (selectedKeys.value.has(value)) return false;
-  return !catalog.value.some((tag) => tag.name.toLowerCase() === value);
+  // Совпадение может лежать вне загруженного среза — сверяемся и с выдачей поиска.
+  if (isSearching.value) return false;
+  const exists =
+    catalog.value.some((tag) => tag.name.toLowerCase() === value) ||
+    searchResults.value.some((tag) => tag.name.toLowerCase() === value);
+  return !exists;
 });
+
+onMounted(() => void loadPopular());
+onUnmounted(() => window.clearTimeout(searchTimer));
 
 const optionCount = computed(() => suggestions.value.length + (canCreate.value ? 1 : 0));
 const isAtLimit = computed(() => props.modelValue.length >= props.max);
