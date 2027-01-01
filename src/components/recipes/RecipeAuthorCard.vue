@@ -4,6 +4,7 @@ import {RouterLink} from 'vue-router';
 import {recipesLabel} from '@/utils/pluralize';
 import type {RecipeDetail} from '@/types/recipe';
 import UserAvatar from '@/components/common/UserAvatar.vue';
+import {RouteName} from '@/router/route-names';
 
 interface Props {
   author?: RecipeDetail['author'] | null;
@@ -67,7 +68,7 @@ const countLabel = computed(() => {
     <!-- Кнопка перехода к рецептам автора -->
     <RouterLink
       v-if="author.id"
-      :to="{path: '/recipes', query: {authorId: author.id}}"
+      :to="{name: RouteName.recipes, query: {authorId: author.id}}"
       class="relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-800 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-200 dark:focus-visible:ring-offset-slate-900"
     >
       <font-awesome-icon icon="book-open" aria-hidden="true" />

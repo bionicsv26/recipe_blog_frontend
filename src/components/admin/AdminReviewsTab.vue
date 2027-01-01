@@ -134,7 +134,7 @@
             <td class="py-3 pr-4 max-w-[160px] truncate">
               <RouterLink
                 v-if="review.recipe"
-                :to="`/recipes/${review.recipe.slug}`"
+                :to="{name: RouteName.recipeDetail, params: {slug: review.recipe.slug}}"
                 class="font-medium text-orange-600 hover:underline dark:text-orange-400"
                 :title="review.recipe.title"
               >
@@ -251,6 +251,7 @@ import UserAvatar from '@/components/common/UserAvatar.vue';
 import BasePagination from '@/components/common/BasePagination.vue';
 import AdminReviewFilters from '@/components/admin/AdminReviewFilters.vue';
 import {scrollToListTop} from '@/utils/scroll-to-anchor';
+import {RouteName} from '@/router/route-names';
 import {currentTzOffset} from '@/utils/timezone';
 
 const confirm = useConfirm();

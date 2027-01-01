@@ -6,6 +6,7 @@ import {loginSchema, type LoginFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
 import {getErrorStatus} from '@/api/error';
 import {reportError} from '@/api/error-reporting';
+import {RouteName} from '@/router/route-names';
 
 const router = useRouter();
 const route = useRoute();
@@ -125,7 +126,7 @@ const handleLogin = async () => {
         <!-- Ссылка восстановления пароля -->
         <div class="flex justify-end mt-1.5">
           <RouterLink
-            to="/auth/forgot-password"
+            :to="{name: RouteName.forgotPassword}"
             class="text-xs font-medium text-orange-600 hover:text-orange-700 transition"
           >
             Забыли пароль?
@@ -148,7 +149,7 @@ const handleLogin = async () => {
     <div class="mt-6 text-center text-sm text-gray-500">
       Нет аккаунта?
       <RouterLink
-        to="/auth/register"
+        :to="{name: RouteName.register}"
         class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
       >
         Зарегистрироваться

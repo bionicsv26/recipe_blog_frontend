@@ -3,6 +3,7 @@ import {computed, ref} from 'vue';
 import {RouterLink} from 'vue-router';
 import type {RecipeDetail, RecipeDifficulty} from '@/types/recipe';
 import UserAvatar from '@/components/common/UserAvatar.vue';
+import {RouteName} from '@/router/route-names';
 
 const props = defineProps<{
   recipe: RecipeDetail;
@@ -51,7 +52,7 @@ const difficultyLabel = computed(() => {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
         <RouterLink
-          to="/recipes"
+          :to="{name: RouteName.recipes}"
           class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400"
         >
           <font-awesome-icon icon="arrow-left" />

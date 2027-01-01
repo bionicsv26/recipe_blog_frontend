@@ -6,6 +6,7 @@ import {Action, subject} from '@/plugins/casl';
 import type {RecipeSummary, RecipeDifficulty} from '@/types/recipe';
 import {useConfirm} from '@/composables/useConfirm';
 import UserAvatar from '@/components/common/UserAvatar.vue';
+import {RouteName} from '@/router/route-names';
 
 const confirm = useConfirm();
 
@@ -113,7 +114,7 @@ const formattedRating = computed(() => {
   >
     <!-- Превью обложки -->
     <RouterLink
-      :to="`/recipes/${recipe.slug}`"
+      :to="{name: RouteName.recipeDetail, params: {slug: recipe.slug}}"
       class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
       :aria-label="recipe.title"
     >
@@ -207,7 +208,7 @@ const formattedRating = computed(() => {
       <h3
         class="mb-2 min-h-[2.75em] line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-emerald-600 dark:text-slate-100 dark:group-hover:text-emerald-400"
       >
-        <RouterLink :to="`/recipes/${recipe.slug}`">
+        <RouterLink :to="{name: RouteName.recipeDetail, params: {slug: recipe.slug}}">
           {{ recipe.title }}
         </RouterLink>
       </h3>

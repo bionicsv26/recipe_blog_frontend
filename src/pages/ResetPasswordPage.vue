@@ -6,6 +6,7 @@ import {resetPasswordSchema, type ResetPasswordFormValues} from '@/validation/au
 import {AppButton, AppInput} from '@/components/ui';
 import {getErrorStatus} from '@/api/error';
 import {reportError} from '@/api/error-reporting';
+import {RouteName} from '@/router/route-names';
 
 const route = useRoute();
 const token = computed(() => (route.query.token as string) || '');
@@ -85,7 +86,7 @@ const handleResetPassword = async () => {
         </p>
       </div>
       <div class="pt-4">
-        <RouterLink to="/auth/login">
+        <RouterLink :to="{name: RouteName.login}">
           <AppButton full-width> Перейти ко входу </AppButton>
         </RouterLink>
       </div>
@@ -105,11 +106,11 @@ const handleResetPassword = async () => {
         </p>
       </div>
       <div class="pt-4 flex flex-col gap-2">
-        <RouterLink to="/auth/forgot-password">
+        <RouterLink :to="{name: RouteName.forgotPassword}">
           <AppButton full-width> Запросить новую ссылку </AppButton>
         </RouterLink>
         <RouterLink
-          to="/auth/login"
+          :to="{name: RouteName.login}"
           class="text-sm font-medium text-gray-600 hover:text-gray-900 transition"
         >
           Вернуться ко входу
@@ -181,7 +182,7 @@ const handleResetPassword = async () => {
       <div class="mt-6 text-center text-sm text-gray-500">
         Вспомнили пароль?
         <RouterLink
-          to="/auth/login"
+          :to="{name: RouteName.login}"
           class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
         >
           Вернуться ко входу

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {RouterLink} from 'vue-router';
+import {RouteName} from '@/router/route-names';
 </script>
 
 <template>
@@ -17,7 +18,7 @@ import {RouterLink} from 'vue-router';
         У вашего аккаунта недостаточно прав для просмотра этого раздела.
       </p>
       <RouterLink
-        to="/"
+        :to="{name: RouteName.recipes}"
         class="inline-block px-6 py-2.5 bg-orange-600 text-white rounded-xl font-medium hover:bg-orange-700 transition"
       >
         Вернуться на главную

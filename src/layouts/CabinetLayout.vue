@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import {RouterLink, useRouter} from 'vue-router';
+import {RouterLink, useRouter, type RouteLocationRaw} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import UserAvatar from '@/components/common/UserAvatar.vue';
+import {RouteName} from '@/router/route-names';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -11,16 +12,22 @@ const user = computed(() => authStore.user);
 const isChef = computed(() => authStore.isChef);
 const isAdmin = computed(() => authStore.isAdmin);
 
-const navItems = computed(() => {
-  const items = [
+interface CabinetNavItem {
+  name: string;
+  to: RouteLocationRaw;
+  icon: string[];
+}
+
+const navItems = computed<CabinetNavItem[]>(() => {
+  const items: CabinetNavItem[] = [
     {
       name: 'Профиль',
-      to: '/cabinet/profile',
+      to: {name: RouteName.cabinetProfile},
       icon: ['fas', 'user'],
     },
     {
       name: 'Избранное',
-      to: '/cabinet/favorites',
+      to: {name: RouteName.cabinetFavorites},
       icon: ['fas', 'bookmark'],
     },
   ];
@@ -28,7 +35,7 @@ const navItems = computed(() => {
   if (isChef.value) {
     items.push({
       name: 'Мои рецепты',
-      to: '/cabinet/recipes',
+      to: {name: RouteName.cabinetRecipes},
       icon: ['fas', 'book-open'],
     });
   }
@@ -36,7 +43,7 @@ const navItems = computed(() => {
   if (isAdmin.value) {
     items.push({
       name: 'Админ-панель',
-      to: '/admin',
+      to: {name: RouteName.adminDashboard},
       icon: ['fas', 'shield-halved'],
     });
   }
@@ -46,7 +53,7 @@ const navItems = computed(() => {
 
 const handleLogout = async () => {
   await authStore.logout();
-  void router.push('/auth/login');
+  void router.push({name: RouteName.login});
 };
 </script>
 
@@ -55,14 +62,17 @@ const handleLogout = async () => {
     <!-- Шапка сайта -->
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <RouterLink to="/" class="text-xl font-bold text-orange-600 flex items-center gap-2">
+        <RouterLink
+          :to="{name: RouteName.recipes}"
+          class="text-xl font-bold text-orange-600 flex items-center gap-2"
+        >
           <font-awesome-icon :icon="['fas', 'utensils']" />
           <span>RecipeBlog</span>
         </RouterLink>
 
         <div class="flex items-center gap-4">
           <RouterLink
-            to="/recipes"
+            :to="{name: RouteName.recipes}"
             class="text-sm font-medium text-gray-600 hover:text-orange-600 transition hidden sm:inline"
           >
             К рецептам
@@ -109,7 +119,7 @@ const handleLogout = async () => {
           <nav class="space-y-1">
             <RouterLink
               v-for="item in navItems"
-              :key="item.to"
+              :key="item.name"
               :to="item.to"
               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-orange-600 transition"
               active-class="bg-orange-50 text-orange-600 font-semibold"

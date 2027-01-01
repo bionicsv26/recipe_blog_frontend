@@ -115,7 +115,7 @@
                 </div>
                 <div class="flex flex-col">
                   <RouterLink
-                    :to="`/recipes/${recipe.slug}`"
+                    :to="{name: RouteName.recipeDetail, params: {slug: recipe.slug}}"
                     class="font-semibold text-slate-900 hover:text-orange-600 dark:text-slate-100 dark:hover:text-orange-400"
                   >
                     {{ recipe.title }}
@@ -169,7 +169,7 @@
             <td class="py-3 text-right">
               <div class="inline-flex items-center gap-1">
                 <RouterLink
-                  :to="`/recipes/${recipe.slug}/edit`"
+                  :to="{name: RouteName.recipeEdit, params: {slug: recipe.slug}}"
                   class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   title="Редактировать"
                 >
@@ -223,6 +223,7 @@ import AdminRecipeFilters, {
 } from '@/components/admin/AdminRecipeFilters.vue';
 import {scrollToListTop} from '@/utils/scroll-to-anchor';
 import {currentTzOffset} from '@/utils/timezone';
+import {RouteName} from '@/router/route-names';
 
 const confirm = useConfirm();
 

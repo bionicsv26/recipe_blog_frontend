@@ -185,7 +185,7 @@ const handleRegister = async () => {
     <div class="mt-6 text-center text-sm text-gray-500">
       Уже есть аккаунт?
       <RouterLink
-        to="/auth/login"
+        :to="{name: RouteName.login}"
         class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
       >
         Войти

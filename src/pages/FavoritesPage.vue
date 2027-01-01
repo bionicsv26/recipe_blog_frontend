@@ -7,6 +7,7 @@ import BasePagination from '@/components/common/BasePagination.vue';
 import {runAction} from '@/api/error-reporting';
 import {recipesLabel} from '@/utils/pluralize';
 import {scrollToListTop} from '@/utils/scroll-to-anchor';
+import {RouteName} from '@/router/route-names';
 
 const favoritesStore = useFavoritesStore();
 const currentPage = ref(1);
@@ -85,7 +86,7 @@ onMounted(() => {
 
         <RouterLink
           v-if="total > 0"
-          to="/recipes"
+          :to="{name: RouteName.recipes}"
           class="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 motion-reduce:transition-none sm:self-auto dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-800 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-200 dark:focus-visible:ring-offset-slate-950"
         >
           <font-awesome-icon :icon="['fas', 'utensils']" />
@@ -173,7 +174,7 @@ onMounted(() => {
           Сохраняйте понравившиеся рецепты с помощью кнопки «Сохранить», чтобы не потерять их.
         </p>
         <RouterLink
-          to="/recipes"
+          :to="{name: RouteName.recipes}"
           class="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
         >
           <font-awesome-icon icon="utensils" />

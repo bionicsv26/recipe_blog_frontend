@@ -58,7 +58,7 @@ const handleLogout = async () => {
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <!-- Логотип -->
         <RouterLink
-          to="/"
+          :to="{name: RouteName.recipes}"
           class="text-xl font-bold text-orange-600 flex items-center gap-2 shrink-0"
         >
           <font-awesome-icon :icon="['fas', 'utensils']" />
@@ -94,7 +94,7 @@ const handleLogout = async () => {
         <!-- Навигация -->
         <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-gray-600">
           <RouterLink
-            to="/"
+            :to="{name: RouteName.recipes}"
             class="hover:text-orange-600 transition"
             active-class="text-orange-600"
           >
@@ -103,7 +103,7 @@ const handleLogout = async () => {
 
           <RouterLink
             v-if="canCreateRecipe"
-            to="/recipes/create"
+            :to="{name: RouteName.recipeCreate}"
             class="hover:text-orange-600 transition"
             active-class="text-orange-600"
           >
@@ -112,7 +112,7 @@ const handleLogout = async () => {
 
           <RouterLink
             v-if="isAdmin"
-            to="/admin"
+            :to="{name: RouteName.adminDashboard}"
             class="hover:text-orange-600 transition"
             active-class="text-orange-600"
           >
@@ -124,7 +124,7 @@ const handleLogout = async () => {
         <div class="flex items-center gap-3">
           <template v-if="isAuthenticated">
             <RouterLink
-              to="/cabinet/profile"
+              :to="{name: RouteName.cabinetProfile}"
               class="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-orange-600 transition"
             >
               <div
@@ -144,13 +144,13 @@ const handleLogout = async () => {
           </template>
           <template v-else>
             <RouterLink
-              to="/auth/login"
+              :to="{name: RouteName.login}"
               class="px-3.5 py-1.5 text-sm font-medium text-gray-700 hover:text-orange-600 transition"
             >
               Вход
             </RouterLink>
             <RouterLink
-              to="/auth/register"
+              :to="{name: RouteName.register}"
               class="px-3.5 py-1.5 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition shadow-sm"
             >
               Регистрация

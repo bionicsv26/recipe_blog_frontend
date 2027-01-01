@@ -5,6 +5,7 @@ import {authApi} from '@/api/auth.api';
 import {forgotPasswordSchema, type ForgotPasswordFormValues} from '@/validation/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
 import {runAction} from '@/api/error-reporting';
+import {RouteName} from '@/router/route-names';
 
 const form = reactive<ForgotPasswordFormValues>({
   email: '',
@@ -74,7 +75,7 @@ const handleForgotPassword = async () => {
           Отправить повторно
         </AppButton>
         <RouterLink
-          to="/auth/login"
+          :to="{name: RouteName.login}"
           class="text-sm font-medium text-orange-600 hover:text-orange-700 transition"
         >
           Вернуться ко входу
@@ -121,7 +122,7 @@ const handleForgotPassword = async () => {
       <div class="mt-6 text-center text-sm text-gray-500">
         Вспомнили пароль?
         <RouterLink
-          to="/auth/login"
+          :to="{name: RouteName.login}"
           class="font-medium text-orange-600 hover:text-orange-700 transition ml-1"
         >
           Вернуться ко входу

@@ -6,6 +6,7 @@ import {recipesApi} from '@/api/recipes.api';
 import type {MyRecipe} from '@/types/recipe';
 import {useConfirm} from '@/composables/useConfirm';
 import {runAction} from '@/api/error-reporting';
+import {RouteName} from '@/router/route-names';
 
 const confirm = useConfirm();
 
@@ -89,7 +90,7 @@ onMounted(() => {
       </div>
 
       <RouterLink
-        to="/recipes/create"
+        :to="{name: RouteName.recipeCreate}"
         class="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-orange-700 active:scale-95"
       >
         <font-awesome-icon :icon="['fas', 'plus']" />
@@ -173,7 +174,7 @@ onMounted(() => {
 
           <div class="flex flex-col">
             <RouterLink
-              :to="`/recipes/${recipe.slug}`"
+              :to="{name: RouteName.recipeDetail, params: {slug: recipe.slug}}"
               class="text-sm font-bold text-gray-900 transition-colors hover:text-orange-600"
             >
               {{ recipe.title }}
@@ -198,7 +199,7 @@ onMounted(() => {
         <!-- Кнопки действий -->
         <div class="flex items-center gap-2 self-end sm:self-center">
           <RouterLink
-            :to="`/recipes/${recipe.slug}/edit`"
+            :to="{name: RouteName.recipeEdit, params: {slug: recipe.slug}}"
             class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900"
             title="Редактировать рецепт"
           >
@@ -238,7 +239,7 @@ onMounted(() => {
         Поделитесь своим авторским блюдом с сообществом прямо сейчас!
       </p>
       <RouterLink
-        to="/recipes/create"
+        :to="{name: RouteName.recipeCreate}"
         class="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-700"
       >
         <font-awesome-icon :icon="['fas', 'plus']" />
