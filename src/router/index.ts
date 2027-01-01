@@ -1,6 +1,7 @@
 import {createRouter, createWebHistory, type RouteRecordRaw} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
 import {Role} from '@/types/auth.types';
+import {RouteName} from '@/router/route-names';
 
 // Расширение типов RouteMeta для строгой типизации TypeScript
 declare module 'vue-router' {
@@ -19,30 +20,31 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/recipes',
-    name: 'recipes',
+    name: RouteName.recipes,
     component: () => import('@/pages/RecipesPage.vue'),
     meta: {layout: 'default'},
   },
-  // ВАЖНО: /recipes/create должен быть ОБЯЗАТЕЛЬНО перед /recipes/:slug
   {
     path: '/recipes/create',
-    name: 'recipe-create',
+    name: RouteName.recipeCreate,
     component: () => import('@/pages/RecipeEditorPage.vue'),
     meta: {
       requiresAuth: true,
-      // roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
+      // USER не имеет Create Recipe в CASL: без roles он доходит до формы
+      // и получает 403 только на отправке.
+      roles: [Role.CHEF, Role.MODERATOR, Role.ADMIN],
       layout: 'default',
     },
   },
   {
     path: '/recipes/:slug',
-    name: 'recipe-detail',
+    name: RouteName.recipeDetail,
     component: () => import('@/pages/RecipeDetailPage.vue'),
     meta: {layout: 'default'},
   },
   {
     path: '/recipes/:slug/edit',
-    name: 'recipe-edit',
+    name: RouteName.recipeEdit,
     component: () => import('@/pages/RecipeEditorPage.vue'),
     meta: {
       requiresAuth: true,
@@ -52,7 +54,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/admin',
-    name: 'admin-dashboard',
+    name: RouteName.adminDashboard,
     component: () => import('@/pages/admin/AdminDashboardPage.vue'),
     meta: {
       requiresAuth: true,
@@ -62,7 +64,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cabinet/profile',
-    name: 'cabinet-profile',
+    name: RouteName.cabinetProfile,
     component: () => import('@/pages/ProfilePage.vue'),
     meta: {
       requiresAuth: true,
@@ -71,7 +73,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cabinet/favorites',
-    name: 'cabinet-favorites',
+    name: RouteName.cabinetFavorites,
     component: () => import('@/pages/FavoritesPage.vue'),
     meta: {
       requiresAuth: true,
@@ -80,7 +82,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cabinet/recipes',
-    name: 'cabinet-recipes',
+    name: RouteName.cabinetRecipes,
     component: () => import('@/pages/MyRecipesPage.vue'),
     meta: {
       requiresAuth: true,
@@ -90,19 +92,19 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/auth/login',
-    name: 'login',
+    name: RouteName.login,
     component: () => import('@/pages/LoginPage.vue'),
     meta: {guestOnly: true, layout: 'auth'},
   },
   {
     path: '/auth/register',
-    name: 'register',
+    name: RouteName.register,
     component: () => import('@/pages/RegisterPage.vue'),
     meta: {guestOnly: true, layout: 'auth'},
   },
   {
     path: '/auth/forgot-password',
-    name: 'forgot-password',
+    name: RouteName.forgotPassword,
     component: () => import('@/pages/ForgotPasswordPage.vue'),
     meta: {
       guestOnly: true,
@@ -111,7 +113,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/auth/reset-password',
-    name: 'reset-password',
+    name: RouteName.resetPassword,
     component: () => import('@/pages/ResetPasswordPage.vue'),
     meta: {
       guestOnly: true,
@@ -120,12 +122,12 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/forbidden',
-    name: 'forbidden',
+    name: RouteName.forbidden,
     component: () => import('@/pages/ForbiddenPage.vue'),
   },
   {
     path: '/:pathMatch(.*)*',
-    name: 'not-found',
+    name: RouteName.notFound,
     component: () => import('@/pages/NotFoundPage.vue'),
   },
 ];
@@ -133,7 +135,19 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    // Назад/вперёд должны возвращать на прежнее место, а не в начало.
+    if (savedPosition) return savedPosition;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (to.hash) {
+      return {el: to.hash, behavior: reduce ? 'auto' : 'smooth'};
+    }
+
+    // Смена только query — пагинация или фильтр: прокруткой управляет страница.
+    if (to.path === from.path) return false;
+
     return {top: 0};
   },
 });
@@ -152,18 +166,18 @@ router.beforeEach(async (to) => {
 
   // 1. Проверка требования авторизации
   if (to.meta.requiresAuth && !isAuthenticated) {
-    return {name: 'login', query: {redirect: to.fullPath}};
+    return {name: RouteName.login, query: {redirect: to.fullPath}};
   }
 
   // 2. Проверка маршрутов только для неавторизованных
   if (to.meta.guestOnly && isAuthenticated) {
-    return {name: 'recipes'};
+    return {name: RouteName.recipes};
   }
 
   // 3. Проверка прав доступа по ролям
   if (to.meta.roles && to.meta.roles.length > 0) {
     if (!userRole || !to.meta.roles.includes(userRole)) {
-      return {name: 'forbidden'};
+      return {name: RouteName.forbidden};
     }
   }
 

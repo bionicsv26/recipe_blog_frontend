@@ -19,6 +19,7 @@ import {useConfirm} from '@/composables/useConfirm';
 import {useToast} from '@/composables/useToast';
 import {reportError, runAction} from '@/api/error-reporting';
 import RecipePublishToggle from '@/components/recipes/RecipePublishToggle.vue';
+import {RouteName} from '@/router/route-names';
 
 const confirm = useConfirm();
 
@@ -99,7 +100,7 @@ async function loadRecipe(slug: string) {
 
 async function handleToggleFavorite() {
   if (!authStore.isAuthenticated) {
-    void router.push({name: 'login', query: {redirect: route.fullPath}});
+    void router.push({name: RouteName.login, query: {redirect: route.fullPath}});
     return;
   }
 

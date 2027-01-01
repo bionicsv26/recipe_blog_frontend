@@ -6,6 +6,7 @@ import {registerSchema, type RegisterFormValues} from '@/validation/auth.schema'
 import {AppButton, AppInput} from '@/components/ui';
 import {getErrorStatus} from '@/api/error';
 import {reportError} from '@/api/error-reporting';
+import {RouteName} from '@/router/route-names';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -50,7 +51,7 @@ const handleRegister = async () => {
       email: result.data.email,
       password: result.data.password,
     });
-    void router.push({name: 'home'});
+    void router.push({name: RouteName.recipes});
   } catch (err: unknown) {
     serverError.value =
       getErrorStatus(err) === 409

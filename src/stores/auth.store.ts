@@ -13,6 +13,7 @@ import {
   type LoginDto,
   type RegisterDto,
 } from '@/types/auth.types';
+import {RouteName} from '@/router/route-names';
 
 export const useAuthStore = defineStore('auth', () => {
   // State
@@ -123,7 +124,7 @@ export const useAuthStore = defineStore('auth', () => {
       accessToken.value = null;
       tokenStorage.clearTokens();
       syncCaslRules(null);
-      void router.push({name: 'login'});
+      void router.push({name: RouteName.login});
     }
   };
 

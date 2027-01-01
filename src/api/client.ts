@@ -1,6 +1,7 @@
 import axios, {type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig} from 'axios';
 import {tokenStorage} from '@/utils/token';
 import {router} from '@/router';
+import {RouteName} from '@/router/route-names';
 
 interface FailedRequestPromise {
   resolve: (token: string) => void;
@@ -62,7 +63,7 @@ apiClient.interceptors.response.use(
     if (originalRequest.url?.includes('/auth/refresh') || originalRequest._retry) {
       tokenStorage.clearTokens();
       void router.push({
-        name: 'login',
+        name: RouteName.login,
         query: {redirect: router.currentRoute.value.fullPath},
       });
       return Promise.reject(error);
@@ -102,7 +103,7 @@ apiClient.interceptors.response.use(
       processQueue(refreshError, null);
       tokenStorage.clearTokens();
       void router.push({
-        name: 'login',
+        name: RouteName.login,
         query: {redirect: router.currentRoute.value.fullPath},
       });
       return refreshError;

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue';
-import {RouterLink, useRouter} from 'vue-router';
+import {computed, ref, watch} from 'vue';
+import {RouterLink, useRoute, useRouter} from 'vue-router';
 import {useAbility} from '@casl/vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {Action} from '@/plugins/casl';
+import {RouteName} from '@/router/route-names';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -16,9 +17,27 @@ const isAdmin = computed(() => authStore.isAdmin);
 const canCreateRecipe = computed(() => can(Action.Create, 'Recipe'));
 
 const handleSearch = () => {
-  if (searchQuery.value.trim()) {
-    void router.push({path: '/', query: {search: searchQuery.value.trim()}});
-  }
+  const term = searchQuery.value.trim();
+
+  const route = useRoute();
+
+  // Поле отражает поиск каталога: глубокая ссылка и «назад» не должны
+  // оставлять строку пустой при отфильтрованном каталоге.
+  watch(
+    () => [route.name, route.query.search] as const,
+    ([name, search]) => {
+      if (name !== RouteName.recipes) return;
+      searchQuery.value = typeof search === 'string' ? search : '';
+    },
+    {immediate: true},
+  );
+
+  // Пустой запрос — сброс фильтра, а не выход: иначе крестик очищает поле,
+  // но каталог остаётся отфильтрованным.
+  void router.push({
+    name: RouteName.recipes,
+    query: term ? {search: term} : {},
+  });
 };
 
 const hasSearchQuery = computed(() => searchQuery.value.trim().length > 0);
