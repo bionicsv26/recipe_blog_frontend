@@ -1,43 +1,24 @@
 <script setup lang="ts">
-import {ref, computed, watch} from 'vue';
+import {computed, ref, watch} from 'vue';
 import type {Ingredient} from '@/types/recipe';
+import {useServings} from '@/composables/useServings';
 
 const props = defineProps<{
   ingredients: Ingredient[];
   baseServings: number;
 }>();
 
-// Текущее выбранное количество порций со сбросом при смене рецепта
-const currentServings = ref(props.baseServings || 1);
+const {servings, base, isScaled, setServings, scaleAmount} = useServings(() => props.baseServings);
 
-watch(
-  () => props.baseServings,
-  (newBase) => {
-    if (newBase) {
-      currentServings.value = newBase;
-    }
-  },
-);
-
-// Сброс отмеченных ингредиентов при переходе на другой рецепт
-watch(
-  () => props.ingredients,
-  () => {
-    checkedIngredients.value.clear();
-  },
-  {deep: true},
-);
-
-// Множество выбранных ингредиентов для режима готовки
 const checkedIngredients = ref<Set<number>>(new Set());
 
-function incrementServings() {
-  if (currentServings.value < 50) currentServings.value++;
-}
+// Сброс только при смене рецепта: deep-watch по массиву стирал отметки
+// при повторной загрузке того же рецепта, посреди готовки.
+const ingredientsKey = computed(() => props.ingredients.map((i) => i.id ?? i.name).join('|'));
 
-function decrementServings() {
-  if (currentServings.value > 1) currentServings.value--;
-}
+watch(ingredientsKey, () => {
+  checkedIngredients.value.clear();
+});
 
 function toggleIngredient(index: number) {
   if (checkedIngredients.value.has(index)) {
@@ -47,19 +28,11 @@ function toggleIngredient(index: number) {
   }
 }
 
-/**
- * Динамический пересчет веса/количества ингредиента под количество порций
- */
-function calculateAmount(baseAmount: number | string): string {
-  const numericAmount = Number(baseAmount);
-  if (!numericAmount || isNaN(numericAmount)) return '';
-
-  const ratio = currentServings.value / (props.baseServings || 1);
-  const calculated = numericAmount * ratio;
-
-  return Number.isInteger(calculated)
-    ? calculated.toString()
-    : calculated.toFixed(1).replace(/\.0$/, '');
+/** Количество под выбранные порции с кухонным округлением по единице измерения. */
+function displayAmount(item: Ingredient): string {
+  const amount = Number(item.amount);
+  if (!Number.isFinite(amount) || amount <= 0) return '';
+  return scaleAmount(amount, item.unit);
 }
 
 const progressPercentage = computed(() => {
@@ -87,32 +60,46 @@ const progressPercentage = computed(() => {
       <div
         class="flex items-center gap-3 self-start rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800"
       >
-        <span class="pl-2 text-xs font-semibold text-slate-600 dark:text-slate-300"> Порции: </span>
+        <span class="pl-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Порции:</span>
         <div class="flex items-center gap-2">
           <button
             type="button"
-            :disabled="currentServings <= 1"
-            class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+            :disabled="servings <= 1"
+            class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
             aria-label="Уменьшить порции"
-            @click="decrementServings"
+            @click="setServings(servings - 1)"
           >
             <font-awesome-icon :icon="['fas', 'minus']" class="text-xs" />
           </button>
 
-          <span class="w-6 text-center text-sm font-bold text-slate-900 dark:text-slate-100">
-            {{ currentServings }}
+          <span
+            class="w-6 text-center text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100"
+            aria-live="polite"
+          >
+            {{ servings }}
           </span>
 
           <button
             type="button"
-            :disabled="currentServings >= 50"
-            class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+            :disabled="servings >= 50"
+            class="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
             aria-label="Увеличить порции"
-            @click="incrementServings"
+            @click="setServings(servings + 1)"
           >
             <font-awesome-icon :icon="['fas', 'plus']" class="text-xs" />
           </button>
         </div>
+
+        <button
+          v-if="isScaled"
+          type="button"
+          class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:bg-white hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+          :aria-label="`Вернуть исходные порции: ${base}`"
+          @click="setServings(base)"
+        >
+          <font-awesome-icon :icon="['fas', 'rotate-left']" class="text-[10px]" />
+          {{ base }}
+        </button>
       </div>
     </div>
 
@@ -124,9 +111,17 @@ const progressPercentage = computed(() => {
         <span>Собрано продуктов: {{ checkedIngredients.size }} из {{ ingredients.length }}</span>
         <span>{{ progressPercentage }}%</span>
       </div>
-      <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div
+        class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+        role="progressbar"
+        :aria-valuenow="progressPercentage"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuetext="`${checkedIngredients.size} из ${ingredients.length}`"
+        aria-label="Собрано продуктов"
+      >
         <div
-          class="h-full bg-emerald-500 transition-all duration-300"
+          class="h-full bg-emerald-500 transition-all duration-300 motion-reduce:transition-none"
           :style="{width: `${progressPercentage}%`}"
         />
       </div>
@@ -138,6 +133,8 @@ const progressPercentage = computed(() => {
         v-for="(item, index) in ingredients"
         :key="item.id || index"
         tabindex="0"
+        role="checkbox"
+        :aria-checked="checkedIngredients.has(index)"
         class="group flex cursor-pointer items-center justify-between py-3.5 transition-colors select-none focus:outline-none"
         @click="toggleIngredient(index)"
         @keydown.space.prevent="toggleIngredient(index)"
@@ -182,7 +179,7 @@ const progressPercentage = computed(() => {
               : 'text-slate-900 dark:text-slate-100'
           "
         >
-          <span>{{ calculateAmount(item.amount) }}</span>
+          <span>{{ displayAmount(item) }}</span>
           <span class="ml-1 text-slate-500 dark:text-slate-400">{{ item.unit }}</span>
         </div>
       </li>
