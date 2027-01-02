@@ -2,7 +2,7 @@
 import {reactive, ref} from 'vue';
 import {RouterLink, useRoute, useRouter} from 'vue-router';
 import {useAuthStore} from '@/stores/auth.store';
-import {loginSchema, type LoginFormValues} from '@/validation/auth.schema';
+import {loginSchema, type LoginFormValues} from '@/schemas/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
 import {getErrorStatus} from '@/api/error';
 import {reportError} from '@/api/error-reporting';

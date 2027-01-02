@@ -1,6 +1,6 @@
 import apiClient from './client';
 import type {LoginDto, RegisterDto, AuthResponse} from '@/types/auth.types';
-import type {ChangePasswordFormValues, ForgotPasswordFormValues} from '@/validation/auth.schema';
+import type {ChangePasswordFormValues, ForgotPasswordFormValues} from '@/schemas/auth.schema';
 
 export type ChangePasswordPayload = Omit<ChangePasswordFormValues, 'confirmPassword'>;
 

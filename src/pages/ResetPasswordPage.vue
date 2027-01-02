@@ -2,7 +2,7 @@
 import {computed, reactive, ref} from 'vue';
 import {RouterLink, useRoute} from 'vue-router';
 import {authApi} from '@/api/auth.api';
-import {resetPasswordSchema, type ResetPasswordFormValues} from '@/validation/auth.schema';
+import {resetPasswordSchema, type ResetPasswordFormValues} from '@/schemas/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
 import {getErrorStatus} from '@/api/error';
 import {reportError} from '@/api/error-reporting';

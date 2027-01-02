@@ -2,7 +2,7 @@
 import {reactive, ref} from 'vue';
 import {RouterLink} from 'vue-router';
 import {authApi} from '@/api/auth.api';
-import {forgotPasswordSchema, type ForgotPasswordFormValues} from '@/validation/auth.schema';
+import {forgotPasswordSchema, type ForgotPasswordFormValues} from '@/schemas/auth.schema';
 import {AppButton, AppInput} from '@/components/ui';
 import {runAction} from '@/api/error-reporting';
 import {RouteName} from '@/router/route-names';

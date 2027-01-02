@@ -3,8 +3,8 @@ import {ref, reactive, onMounted} from 'vue';
 import {useAuthStore} from '@/stores/auth.store';
 import {userApi} from '@/api/user.api';
 import {authApi} from '@/api/auth.api';
-import {changePasswordSchema, type ChangePasswordFormValues} from '@/validation/auth.schema';
-import {updateProfileSchema, type UpdateProfileFormValues} from '@/validation/profile.schema';
+import {changePasswordSchema, type ChangePasswordFormValues} from '@/schemas/auth.schema';
+import {updateProfileSchema, type UpdateProfileFormValues} from '@/schemas/profile.schema';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import {runAction} from '@/api/error-reporting';
 
